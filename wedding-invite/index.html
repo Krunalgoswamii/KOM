@@ -3,22 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="Wedding invitation of Krunal and Krishna, Thursday 25 February 2027, Dharampur.">
-<meta property="og:title" content="Krunal weds Krishna">
-<meta property="og:description" content="With love, we invite you to celebrate our wedding. Thursday 25 February 2027.">
+<meta name="description" id="m-desc" content="Wedding invitation of Krunal and Krishna, Thursday 25 February 2027, Dharampur.">
+<meta property="og:title" id="m-ogt" content="Krunal weds Krishna">
+<meta property="og:description" id="m-ogd" content="With love, we invite you to celebrate our wedding. Thursday 25 February 2027.">
 <meta property="og:image" content="photos/photo-1.jpg">
 <link rel="icon" type="image/png" href="photos/ganesh.png">
 <title>Krunal weds Krishna</title>
 <meta name="theme-color" content="#f6dcd8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Noto+Sans+Devanagari:wght@300;400;500;600&family=Noto+Serif+Devanagari:wght@400;500;600;700&family=Noto+Sans+Gujarati:wght@300;400;500;600&family=Noto+Serif+Gujarati:wght@400;500;600;700&display=swap">
 <style>
 /* Layout concept: a velvet book opens onto one continuous blush-and-ivory scroll, framed by fixed roses and hanging marigolds. */
 :root{
   --wine:#6e1f2f; --wine-deep:#44101c; --gold:#c9a24b; --gold-lt:#ecd69b; --gold-dk:#8f6e22;
   --ivory:#fff8ef; --blush:#f6dcd8; --ink:#3b1a22; --muted:#7d5560;
-  --serif:'Playfair Display','Times New Roman',serif; --sans:'Montserrat',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --serif:'Playfair Display','Noto Serif Devanagari','Noto Serif Gujarati','Times New Roman',serif; --sans:'Montserrat','Noto Sans Devanagari','Noto Sans Gujarati',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
   color-scheme:light;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -37,6 +37,19 @@ body{
 img{display:block;max-width:100%}
 [hidden]{display:none!important}
 .gold-text{background:linear-gradient(135deg,#f2dc95,#c9a24b 45%,#8f6e22 70%,#e9cf86);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* ---------- language switcher (always visible) ---------- */
+#lang{position:fixed;z-index:320;left:calc(12px + env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;gap:2px;padding:4px;border-radius:999px;background:rgba(255,248,239,.94);border:1px solid rgba(201,162,75,.85);box-shadow:0 6px 16px -6px rgba(110,31,47,.45)}
+#lang button{min-width:34px;height:32px;padding:0 8px;border:0;border-radius:999px;background:transparent;color:var(--wine);font:600 12px/1 var(--sans);cursor:pointer;transition:background .3s ease,color .3s ease}
+#lang button.on{background:linear-gradient(180deg,#8a2a3d,#6e1f2f);color:#f6e3ae}
+#lang button:active{transform:scale(.94)}
+/* Hindi / Gujarati: no letter-spacing (it breaks conjunct letters) and a bit more line height */
+html[lang="hi"] body *,html[lang="gu"] body *{letter-spacing:0!important}
+html[lang="hi"] h2,html[lang="gu"] h2{line-height:1.4}
+html[lang="hi"] .rf-fb h3,html[lang="gu"] .rf-fb h3{line-height:1.35}
+html[lang="hi"] .namez,html[lang="gu"] .namez{line-height:1.25}
+html[lang="hi"] .recep .big2,html[lang="gu"] .recep .big2{line-height:1.45}
+html[lang="hi"] .invl,html[lang="gu"] .invl{max-width:310px;line-height:1.55}
 
 /* ---------- loader ---------- */
 #loader{position:fixed;inset:0;z-index:300;display:grid;place-items:center;align-content:center;gap:18px;background:radial-gradient(circle at 50% 40%,#fdeee8,#f3cfcf 75%);transition:opacity .7s ease}
@@ -171,7 +184,7 @@ h2{margin:8px 0 0;font:600 30px/1.2 var(--serif);color:var(--wine);text-wrap:bal
 .roll{position:absolute;left:-6px;right:-6px;top:0;height:26px;border-radius:13px;z-index:5;background:linear-gradient(180deg,#fff6e6 0%,#f1dcc0 45%,#cdae82 100%);box-shadow:0 4px 8px -3px rgba(80,40,10,.45),inset 0 -2px 3px rgba(120,80,30,.3);will-change:transform}
 .roll::before,.roll::after{content:"";position:absolute;top:3px;width:12px;height:20px;border-radius:6px;background:linear-gradient(90deg,#f1d98f,#a67f2b)}
 .roll::before{left:-5px}.roll::after{right:-5px}
-.ghost{position:absolute;left:0;right:0;top:48px;height:300px;border:1.5px dashed rgba(201,162,75,.6);border-radius:6px;display:grid;place-items:center;color:rgba(143,110,34,.6);font:italic 500 17px var(--serif);z-index:1;transition:opacity .4s ease}
+.ghost{position:absolute;left:0;right:0;top:48px;height:300px;border:1.5px dashed rgba(201,162,75,.6);border-radius:6px;display:grid;place-items:center;color:rgba(143,110,34,.6);font:italic 500 17px var(--serif);z-index:1;transition:opacity .4s ease;padding:0 16px}
 .pullg{position:absolute;left:50%;top:0;width:60px;margin-left:-30px;z-index:7;will-change:transform;touch-action:none;cursor:grab;padding-top:24px}
 .pullg .tin{display:flex;flex-direction:column;align-items:center;animation:tug 2.2s ease-in-out infinite}
 .pulled .pullg .tin,.pulled .finger{animation:none}
@@ -282,30 +295,36 @@ h2{margin:8px 0 0;font:600 30px/1.2 var(--serif);color:var(--wine);text-wrap:bal
 </style>
 </head>
 <body>
-<div id="loader"><div class="ring"></div><p>Preparing your invitation</p></div>
+<div id="loader"><div class="ring"></div><p data-i18n="loader">Preparing your invitation</p></div>
 
-<div id="stage" aria-label="Wedding invitation cover">
+<div id="lang" role="group" aria-label="Language" data-i18n-attr="aria-label:lang_aria">
+  <button type="button" data-lang="en" aria-label="English" title="English">EN</button>
+  <button type="button" data-lang="hi" aria-label="हिन्दी" title="हिन्दी">हि</button>
+  <button type="button" data-lang="gu" aria-label="ગુજરાતી" title="ગુજરાતી">ગુ</button>
+</div>
+
+<div id="stage" aria-label="Wedding invitation cover" data-i18n-attr="aria-label:stage_aria">
   <div class="rl back" id="rlb"></div>
-  <div class="scene"><div class="world" id="world"><div class="float"><div class="book" id="book" role="button" tabindex="0" aria-label="Tap the book to open">
+  <div class="scene"><div class="world" id="world"><div class="float"><div class="book" id="book" role="button" tabindex="0" aria-label="Tap the book to open" data-i18n-attr="aria-label:book_aria">
     <div class="face bk-back"></div>
     <div class="pg" style="transform:translateZ(-14px)"></div>
     <div class="pg" style="transform:translateZ(-10px)"></div>
     <div class="pg" style="transform:translateZ(-6px)"></div>
-    <div class="pg pgtop" style="transform:translateZ(-1px)"><img class="gan" data-r="gan" alt=""><span>Shubh Vivah</span></div>
+    <div class="pg pgtop" style="transform:translateZ(-1px)"><img class="gan" data-r="gan" alt=""><span data-i18n="shubh">Shubh Vivah</span></div>
     <div class="spine"></div>
     <div class="cover">
-      <div class="cv cv-front"><img class="mg" data-r="mono" alt="Krishna monogram"><small>Wedding Invitation</small><b>Krunal &amp; Krishna</b></div>
+      <div class="cv cv-front"><img class="mg" data-r="mono" alt="Krishna monogram" data-i18n-attr="alt:mono_alt"><small data-i18n="wedinv">Wedding Invitation</small><b data-i18n="names">Krunal &amp; Krishna</b></div>
       <div class="cv cv-in"></div>
     </div>
   </div></div></div></div>
   <div class="rl front" id="rlf"></div>
-  <div id="hint">Tap the book to open</div>
+  <div id="hint" data-i18n="hint">Tap the book to open</div>
 </div>
 
 <canvas id="fx"></canvas>
 <div id="fixroses"></div>
 <div id="garland"></div>
-<a id="song" href="https://www.youtube.com/watch?v=5lSNoZQL2_A" target="_blank" rel="noopener"><i><b></b><b></b><b></b></i>Our song</a>
+<a id="song" href="https://www.youtube.com/watch?v=5lSNoZQL2_A" target="_blank" rel="noopener"><i><b></b><b></b><b></b></i><span data-i18n="song">Our song</span></a>
 
 <button id="music" type="button" hidden aria-label="Play or pause music"><i><b></b><b></b><b></b></i></button>
 
@@ -317,14 +336,14 @@ h2{margin:8px 0 0;font:600 30px/1.2 var(--serif);color:var(--wine);text-wrap:bal
       <img class="bg" src="photos/bg-soft.jpg" alt="">
       <div class="wash"></div>
       <div class="fin">
-        <img class="medal gan glow fp" id="f0" data-r="gan" alt="Ganesh ji">
-        <div class="togtxt fp" id="f1">|| Shree Ganeshay Namah ||<br>Together with their families</div>
+        <img class="medal gan glow fp" id="f0" data-r="gan" alt="Ganesh ji" data-i18n-attr="alt:gan_alt">
+        <div class="togtxt fp" id="f1" data-i18n-h="tog">|| Shree Ganeshay Namah ||<br>Together with their families</div>
         <div class="namez" id="gname" aria-label="Krunal"></div>
-        <div class="rel fp" id="gson"><em>Son of</em>Manojgiri &amp; Sonalben</div>
+        <div class="rel fp" id="gson" data-i18n-h="son"><em>Son of</em>Manojgiri &amp; Sonalben</div>
         <div class="amp fp" id="amp">&amp;</div>
         <div class="namez" id="bname" aria-label="Krishna"></div>
-        <div class="rel fp" id="bdau"><em>Daughter of</em>Hirengiri &amp; Archnaben</div>
-        <div class="invl fp" id="finv">invite you to bless the wedding of their beloved children and celebrate with love.</div>
+        <div class="rel fp" id="bdau" data-i18n-h="dau"><em>Daughter of</em>Hirengiri &amp; Archnaben</div>
+        <div class="invl fp" id="finv" data-i18n="finv">invite you to bless the wedding of their beloved children and celebrate with love.</div>
         <svg class="arrow fp" id="farrow" viewBox="0 0 26 38" fill="none" stroke="#8f6e22" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3v26M4 22l9 10 9-10"/></svg>
       </div>
     </div>
@@ -332,21 +351,21 @@ h2{margin:8px 0 0;font:600 30px/1.2 var(--serif);color:var(--wine);text-wrap:bal
 
   <!-- 3. SAVE THE DATE -->
   <section class="sec" id="std">
-    <div class="rv"><div class="eyebrow">Save the Date</div><h2>Pull the tassel</h2><p class="sub">to reveal our special day</p></div>
+    <div class="rv"><div class="eyebrow" data-i18n="std_eye">Save the Date</div><h2 data-i18n="std_h2">Pull the tassel</h2><p class="sub" data-i18n="std_sub">to reveal our special day</p></div>
     <div class="rodwrap" id="rodwrap">
       <div class="rod"></div>
-      <div class="ghost">Our date awaits</div>
+      <div class="ghost" data-i18n="ghost">Our date awaits</div>
       <div class="paper" id="paper">
         <img class="pr tl" data-r="rose_a" alt=""><img class="pr tr" data-r="rose_b" alt="">
         <img class="pr bl2" data-r="rose_b" alt=""><img class="pr br" data-r="rose_a" alt="">
         <img class="g gan" data-r="gan" alt="">
-        <div class="t1">Save the Date</div>
-        <div class="day">Thursday</div>
+        <div class="t1" data-i18n="std_eye">Save the Date</div>
+        <div class="day" data-i18n="day_thu">Thursday</div>
         <div class="big">25</div>
-        <div class="mon">February 2027</div>
-        <div class="tm">Hasta Melap at 6:40 PM</div>
-        <div class="pl">At Dharampur</div>
-        <a href="#loc" class="loc-link">Location below ↓</a>
+        <div class="mon" data-i18n="mon">February 2027</div>
+        <div class="tm" data-i18n="tm">Hasta Melap at 6:40 PM</div>
+        <div class="pl" data-i18n="pl">At Dharampur</div>
+        <a href="#loc" class="loc-link" data-i18n="locl">Location below ↓</a>
       </div>
       <div class="roll" id="roll"></div>
       <div class="pullg" id="pullg"><div class="tin"><div class="cord"></div><div class="bead"></div><div class="tuft"></div></div></div>
@@ -354,20 +373,20 @@ h2{margin:8px 0 0;font:600 30px/1.2 var(--serif);color:var(--wine);text-wrap:bal
     </div>
     <div class="cdwrap rv">
       <div class="cd" id="cd" aria-live="off">-- days · -- hrs · -- min · -- sec</div>
-      <div style="margin-top:18px"><a class="btn" id="cal" target="_blank" rel="noopener" href="#">Add to calendar</a></div>
+      <div style="margin-top:18px"><a class="btn" id="cal" target="_blank" rel="noopener" href="#" data-i18n="addcal">Add to calendar</a></div>
     </div>
   </section>
 
   <!-- 4. FESTIVITIES -->
   <section class="sec" id="fest">
-    <div class="rv"><div class="eyebrow">Wedding functions</div><h2>Celebrate with us</h2><p class="sub">Swipe through the days of joy</p></div>
+    <div class="rv"><div class="eyebrow" data-i18n="fest_eye">Wedding functions</div><h2 data-i18n="fest_h2">Celebrate with us</h2><p class="sub" data-i18n="fest_sub">Swipe through the days of joy</p></div>
     <div class="rf-car" id="car1"></div>
 <div class="rf-dots" id="dots1"></div>
   </section>
 
   <!-- 5. OUR STORY -->
   <section class="sec" id="story">
-    <div class="rv"><div class="eyebrow">Our Story</div><h2>Moments we treasure</h2><div class="orn"><i></i><i></i><i></i></div></div>
+    <div class="rv"><div class="eyebrow" data-i18n="story_eye">Our Story</div><h2 data-i18n="story_h2">Moments we treasure</h2><div class="orn"><i></i><i></i><i></i></div></div>
     <div class="car photo" id="car2"></div>
     <div class="dots" id="dots2"></div>
   </section>
@@ -376,20 +395,20 @@ h2{margin:8px 0 0;font:600 30px/1.2 var(--serif);color:var(--wine);text-wrap:bal
   <section class="sec" id="recept">
     <div class="recep rvs" id="recep">
       <img class="fl a" data-r="rose_c" alt=""><img class="fl b" data-r="rose_a" alt="">
-      <div class="eyebrow">Join us for the</div>
-      <h2>Grand Wedding Celebration</h2>
-      <div class="big2">Thursday, 25 February 2027</div>
-      <p>Hasta Melap at 6:40 PM</p>
-      <p>Samdi Chawk, Dharampur</p>
-      <p style="margin-top:14px;font-style:italic;font-family:var(--serif);letter-spacing:.02em;font-size:15px">Your blessings make our day complete.</p>
+      <div class="eyebrow" data-i18n="rec_eye">Join us for the</div>
+      <h2 data-i18n="rec_h2">Grand Wedding Celebration</h2>
+      <div class="big2" data-i18n="rec_date">Thursday, 25 February 2027</div>
+      <p data-i18n="tm">Hasta Melap at 6:40 PM</p>
+      <p data-i18n="addr">Samdi Chawk, Dharampur</p>
+      <p style="margin-top:14px;font-style:italic;font-family:var(--serif);letter-spacing:.02em;font-size:15px" data-i18n="rec_bless">Your blessings make our day complete.</p>
     </div>
   </section>
 
   <!-- 7. LOCATION -->
   <section class="sec" id="loc">
-    <div class="rv"><div class="eyebrow">Wedding Location</div><h2>Where we celebrate</h2><div class="orn"><i></i><i></i><i></i></div></div>
-    <a class="map rvs" id="mapcard" href="https://maps.app.goo.gl/waGXjjmo8YrgF4Qg9?g_st=ic" target="_blank" rel="noopener" aria-label="Open the venue in Google Maps">
-      <svg viewBox="0 0 320 230" role="img" aria-label="Illustrated map from Ramnath Ghela Mandir to Samdi Chawk, Dharampur">
+    <div class="rv"><div class="eyebrow" data-i18n="loc_eye">Wedding Location</div><h2 data-i18n="loc_h2">Where we celebrate</h2><div class="orn"><i></i><i></i><i></i></div></div>
+    <a class="map rvs" id="mapcard" href="https://maps.app.goo.gl/waGXjjmo8YrgF4Qg9?g_st=ic" target="_blank" rel="noopener" aria-label="Open the venue in Google Maps" data-i18n-attr="aria-label:map_aria">
+      <svg viewBox="0 0 320 230" role="img" aria-label="Illustrated map from Ramnath Ghela Mandir to Samdi Chawk, Dharampur" data-i18n-attr="aria-label:map_svg">
         <rect width="320" height="230" fill="#f2e5d3"/>
         <path d="M0 170C60 150 90 190 150 176S250 150 320 168V230H0Z" fill="#cfe3dc"/>
         <path d="M0 184C60 166 92 202 150 190S250 166 320 182" fill="none" stroke="#b7d4cb" stroke-width="3"/>
@@ -398,27 +417,27 @@ h2{margin:8px 0 0;font:600 30px/1.2 var(--serif);color:var(--wine);text-wrap:bal
         <g stroke="#fffaf2" stroke-linecap="round" fill="none"><path d="M-10 120C60 112 110 140 170 120S280 96 330 112" stroke-width="13"/><path d="M96 -10C106 50 84 100 110 150S130 220 126 240" stroke-width="11"/><path d="M214 -10C206 40 232 80 218 130S226 200 236 240" stroke-width="11"/><path d="M-10 60C40 66 70 52 110 58" stroke-width="6"/><path d="M230 60C270 54 300 60 330 52" stroke-width="6"/></g>
         <path class="route" d="M46 124C74 118 96 134 126 128S196 112 224 124S244 96 258 92" fill="none" stroke="#6e1f2f" stroke-width="4" stroke-linecap="round"/>
         <circle cx="46" cy="124" r="8" fill="#fffaf2" stroke="#6e1f2f" stroke-width="3"/>
-        <text x="55" y="150" text-anchor="middle" font-size="8" font-weight="600" fill="#6e1f2f" font-family="Montserrat,sans-serif">Ramnath Ghela Mandir</text>
+        <text x="55" y="150" text-anchor="middle" font-size="8" font-weight="600" fill="#6e1f2f" font-family="Montserrat,'Noto Sans Devanagari','Noto Sans Gujarati',sans-serif" data-i18n="map_from">Ramnath Ghela Mandir</text>
         <circle class="pulse" cx="258" cy="92" r="12" fill="#c9a24b"/>
         <g class="pin"><path d="M258 92c-13-17-20-26-20-38a20 20 0 0 1 40 0c0 12-7 21-20 38z" fill="#6e1f2f" stroke="#e7cf8e" stroke-width="2.5"/><circle cx="258" cy="54" r="7.500" fill="#fff8ef"/></g>
-        <text x="280" y="110" text-anchor="middle" font-size="9.5" font-weight="600" fill="#6e1f2f" font-family="Montserrat,sans-serif">Dharampur</text>
+        <text x="280" y="110" text-anchor="middle" font-size="9.5" font-weight="600" fill="#6e1f2f" font-family="Montserrat,'Noto Sans Devanagari','Noto Sans Gujarati',sans-serif" data-i18n="map_to">Dharampur</text>
       </svg>
-      <span class="tap">Tap to open in Google Maps</span>
+      <span class="tap" data-i18n="tap">Tap to open in Google Maps</span>
     </a>
-    <p class="addr">Samdi Chawk, Dharampur</p>
+    <p class="addr" data-i18n="addr">Samdi Chawk, Dharampur</p>
     <div class="btns rv">
-      <a class="btn" href="https://maps.app.goo.gl/waGXjjmo8YrgF4Qg9?g_st=ic" target="_blank" rel="noopener">Get directions</a>
-      <button class="btn alt" id="copyaddr" type="button">Copy address</button>
+      <a class="btn" href="https://maps.app.goo.gl/waGXjjmo8YrgF4Qg9?g_st=ic" target="_blank" rel="noopener" data-i18n="dir">Get directions</a>
+      <button class="btn alt" id="copyaddr" type="button" data-i18n="copy">Copy address</button>
     </div>
   </section>
 
   <!-- 8. CLOSING -->
   <section class="sec bye" id="bye">
-    <img class="mono rv" data-r="logo" alt="Krishna monogram">
-    <h2 class="rv" style="margin-top:22px">We can't wait to celebrate with you</h2>
-    <div class="fam rv"><small>With the blessings of</small><span>Manojgiri &amp; Sonalben</span><span>Hirengiri &amp; Archnaben</span></div>
-    <div class="love rv">With love</div>
-    <div class="rv" style="margin-top:8px;font:600 15px var(--serif);letter-spacing:.2em;color:var(--gold-dk)">KRUNAL &amp; KRISHNA</div>
+    <img class="mono rv" data-r="logo" alt="Krishna monogram" data-i18n-attr="alt:mono_alt">
+    <h2 class="rv" style="margin-top:22px" data-i18n="bye_h2">We can't wait to celebrate with you</h2>
+    <div class="fam rv"><small data-i18n="bless">With the blessings of</small><span data-i18n="fam1">Manojgiri &amp; Sonalben</span><span data-i18n="fam2">Hirengiri &amp; Archnaben</span></div>
+    <div class="love rv" data-i18n="love">With love</div>
+    <div class="rv" style="margin-top:8px;font:600 15px var(--serif);letter-spacing:.2em;color:var(--gold-dk)" data-i18n="sign">KRUNAL &amp; KRISHNA</div>
   </section>
 </main>
 
@@ -430,6 +449,15 @@ var wait=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
 var HTML=document.documentElement; HTML.classList.add('lock');
 if(!('IntersectionObserver' in window)) HTML.classList.add('noio');
 window.scrollTo(0,0);
+
+/* ---------- language (en / hi / gu) ---------- */
+var LANG='en',I18N={};
+(function(){
+  var q=/[?&]lang=(en|hi|gu)\b/.exec(location.search),s=null;
+  try{s=localStorage.getItem('lang')}catch(e){}
+  LANG=q?q[1]:(s&&/^(en|hi|gu)$/.test(s)?s:'en');
+})();
+function T(k){var d=I18N[LANG],v=d?d[k]:null;return v==null?I18N.en[k]:v}
 
 /* ---------- raster helpers (everything drawn once, then reused as images) ---------- */
 function mk(w,h,fn){var c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);return c}
@@ -556,7 +584,7 @@ function ftick(now){
 /* ---------- carousels ---------- */
 function Carousel(root,dotsEl,n){
   var cards=$$('.cc',root),pos=0,cur=0,anim=0,sx=0,sy=0,sp=0,down=false,lock=0,dots=[];
-  for(var i=0;i<n;i++){(function(i){var b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Go to card '+(i+1));b.onclick=function(){var d=((i-cur)%n+n+n/2)%n-n/2;go(cur+Math.round(d))};dotsEl.appendChild(b);dots.push(b)})(i)}
+  for(var i=0;i<n;i++){(function(i){var b=document.createElement('button');b.type='button';b.setAttribute('aria-label',T('goto')+' '+(i+1));b.onclick=function(){var d=((i-cur)%n+n+n/2)%n-n/2;go(cur+Math.round(d))};dotsEl.appendChild(b);dots.push(b)})(i)}
   function step(){return cards[0].offsetWidth*.64}
   function off(i,p){return (((i-p)%n)+n+n/2)%n-n/2}
   function layout(){
@@ -640,7 +668,103 @@ var FN=[
  {n:'Hasta Melap',day:'Thursday · 25 Feb 2027',t:'6:40 PM',pl:'Dharampur',sc:'phera',ic:'phera',note:'Seven steps into forever'}
 ];
 var PH=[['photos/photo-1.jpg','Every glance, a promise'],['photos/photo-2.jpg','Wherever you are, home'],['photos/photo-3.jpg','Our forever begins']];
-function sw(c){return /^any/i.test(c)?'<i class="sw any"></i>':'<i class="sw" style="background:'+c+'"></i>'}
+
+/* ---------- translations (numbers always stay as they are) ---------- */
+var hiD1='बुधवार · 24 फरवरी 2027',hiD2='गुरुवार · 25 फरवरी 2027',hiMandir='रामनाथ घेला मंदिर';
+var guD1='બુધવાર · 24 ફેબ્રુઆરી 2027',guD2='ગુરુવાર · 25 ફેબ્રુઆરી 2027',guMandir='રામનાથ ઘેલા મંદિર';
+I18N.en={
+ title:'Krunal weds Krishna',
+ desc:'Wedding invitation of Krunal and Krishna, Thursday 25 February 2027, Dharampur.',
+ ogdesc:'With love, we invite you to celebrate our wedding. Thursday 25 February 2027.',
+ loader:'Preparing your invitation',stage_aria:'Wedding invitation cover',book_aria:'Tap the book to open',mono_alt:'Krishna monogram',
+ wedinv:'Wedding Invitation',names:'Krunal & Krishna',shubh:'Shubh Vivah',hint:'Tap the book to open',gan_alt:'Ganesh ji',
+ tog:'|| Shree Ganeshay Namah ||<br>Together with their families',gname:'Krunal',bname:'Krishna',
+ son:'<em>Son of</em>Manojgiri &amp; Sonalben',dau:'<em>Daughter of</em>Hirengiri &amp; Archnaben',
+ finv:'invite you to bless the wedding of their beloved children and celebrate with love.',
+ std_eye:'Save the Date',std_h2:'Pull the tassel',std_sub:'to reveal our special day',ghost:'Our date awaits',
+ day_thu:'Thursday',mon:'February 2027',tm:'Hasta Melap at 6:40 PM',pl:'At Dharampur',locl:'Location below ↓',
+ cd_d:'days',cd_h:'hrs',cd_m:'min',cd_s:'sec',cd_today:'Today is the day',addcal:'Add to calendar',pull_aria:'Pull the tassel to reveal the date',
+ fest_eye:'Wedding functions',fest_h2:'Celebrate with us',fest_sub:'Swipe through the days of joy',
+ story_eye:'Our Story',story_h2:'Moments we treasure',
+ rec_eye:'Join us for the',rec_h2:'Grand Wedding Celebration',rec_date:'Thursday, 25 February 2027',rec_bless:'Your blessings make our day complete.',
+ loc_eye:'Wedding Location',loc_h2:'Where we celebrate',
+ map_svg:'Illustrated map from Ramnath Ghela Mandir to Samdi Chawk, Dharampur',map_aria:'Open the venue in Google Maps',
+ map_from:'Ramnath Ghela Mandir',map_to:'Dharampur',tap:'Tap to open in Google Maps',addr:'Samdi Chawk, Dharampur',
+ dir:'Get directions',copy:'Copy address',copied:'Copied',
+ bye_h2:"We can't wait to celebrate with you",bless:'With the blessings of',fam1:'Manojgiri & Sonalben',fam2:'Hirengiri & Archnaben',love:'With love',sign:'KRUNAL & KRISHNA',
+ song:'Our song',play:'Play music',pause:'Pause music',goto:'Go to card',lang_aria:'Language',
+ cal_title:'Krunal weds Krishna',
+ cal_det:'Hasta Melap at 6:40 PM. With love, the families of Manojgiri & Sonalben and Hirengiri & Archnaben.',
+ fest:FN.map(function(f){return {n:f.n,d:f.day,t:f.t,p:f.pl,note:f.note}}),
+ ph:PH.map(function(p){return p[1]})
+};
+I18N.hi={
+ title:'कृणाल और कृष्णा का विवाह',
+ desc:'कृणाल और कृष्णा के विवाह का निमंत्रण, गुरुवार 25 फरवरी 2027, धरमपुर।',
+ ogdesc:'प्रेम सहित, हम आपको अपने विवाह में आमंत्रित करते हैं। गुरुवार 25 फरवरी 2027।',
+ loader:'आपका निमंत्रण तैयार हो रहा है',stage_aria:'विवाह निमंत्रण का कवर',book_aria:'खोलने के लिए पुस्तक पर टैप करें',mono_alt:'कृष्णा मोनोग्राम',
+ wedinv:'विवाह निमंत्रण',names:'कृणाल & कृष्णा',shubh:'शुभ विवाह',hint:'खोलने के लिए पुस्तक पर टैप करें',gan_alt:'गणेश जी',
+ tog:'|| श्री गणेशाय नमः ||<br>अपने परिवारों के साथ',gname:'कृणाल',bname:'कृष्णा',
+ son:'<em>सुपुत्र</em>मनोजगिरि और सोनलबेन',dau:'<em>सुपुत्री</em>हीरेनगिरि और अर्चनाबेन',
+ finv:'आपको अपने प्रिय बच्चों के विवाह में आशीर्वाद देने और प्रेम से जश्न मनाने के लिए सादर आमंत्रित करते हैं।',
+ std_eye:'तारीख याद रखें',std_h2:'फुंदना खींचिए',std_sub:'हमारा खास दिन देखने के लिए',ghost:'हमारी तारीख आपकी राह देख रही है',
+ day_thu:'गुरुवार',mon:'फरवरी 2027',tm:'हस्त मेलाप, शाम 6:40 बजे',pl:'धरमपुर में',locl:'स्थान नीचे ↓',
+ cd_d:'दिन',cd_h:'घंटे',cd_m:'मिनट',cd_s:'सेकंड',cd_today:'आज वही दिन है',addcal:'कैलेंडर में जोड़ें',pull_aria:'तारीख देखने के लिए फुंदना खींचिए',
+ fest_eye:'विवाह के कार्यक्रम',fest_h2:'हमारे साथ उत्सव मनाएँ',fest_sub:'खुशियों के दिनों को स्वाइप करें',
+ story_eye:'हमारी कहानी',story_h2:'वो पल जो हमें प्रिय हैं',
+ rec_eye:'हमारे साथ जुड़ें',rec_h2:'भव्य विवाह समारोह',rec_date:'गुरुवार, 25 फरवरी 2027',rec_bless:'आपके आशीर्वाद से हमारा दिन पूर्ण होगा।',
+ loc_eye:'विवाह स्थल',loc_h2:'जहाँ हम उत्सव मनाएँगे',
+ map_svg:'रामनाथ घेला मंदिर से समदी चौक, धरमपुर तक का नक्शा',map_aria:'स्थान Google Maps में खोलें',
+ map_from:hiMandir,map_to:'धरमपुर',tap:'Google Maps में खोलने के लिए टैप करें',addr:'समदी चौक, धरमपुर',
+ dir:'रास्ता देखें',copy:'पता कॉपी करें',copied:'कॉपी हो गया',
+ bye_h2:'हम आपके साथ जश्न मनाने के लिए बेताब हैं',bless:'आशीर्वाद से',fam1:'मनोजगिरि और सोनलबेन',fam2:'हीरेनगिरि और अर्चनाबेन',love:'प्रेम सहित',sign:'कृणाल & कृष्णा',
+ song:'हमारा गाना',play:'संगीत चलाएँ',pause:'संगीत रोकें',goto:'कार्ड पर जाएँ',lang_aria:'भाषा',
+ cal_title:'कृणाल और कृष्णा का विवाह',
+ cal_det:'हस्त मेलाप, शाम 6:40 बजे। प्रेम सहित, मनोजगिरि और सोनलबेन तथा हीरेनगिरि और अर्चनाबेन के परिवार।',
+ fest:[
+  {n:'गणेश स्थापना',d:hiD1,t:'सुबह 8:11 बजे',p:hiMandir,note:'दिव्य शुरुआत और कृपा'},
+  {n:'मंडप मुहूर्त',d:hiD1,t:'सुबह 8:30 बजे',p:hiMandir,note:'मंडप के नीचे पवित्र वचन'},
+  {n:'हल्दी',d:hiD1,t:'सुबह 9:30 बजे',p:hiMandir,note:'सुनहरी हँसी और हल्दी'},
+  {n:'ग्रह शांति',d:hiD1,t:'दोपहर 3:30 बजे',p:hiMandir,note:'शांति, सद्भाव और आशीर्वाद'},
+  {n:'जान प्रस्थान',d:hiD2,t:'दोपहर 2:15 बजे',p:'रामनाथ घेला मंदिर से धरमपुर',note:'आनंदमयी बारात और ढोल की थाप'},
+  {n:'हस्त मेलाप',d:hiD2,t:'शाम 6:40 बजे',p:'धरमपुर',note:'अनंत की ओर सात कदम'}
+ ],
+ ph:['हर नज़र, एक वादा','जहाँ तुम हो, वहीं घर','हमारा सदा का साथ शुरू होता है']
+};
+I18N.gu={
+ title:'કૃણાલ અને કૃષ્ણાના લગ્ન',
+ desc:'કૃણાલ અને કૃષ્ણાના લગ્નનું આમંત્રણ, ગુરુવાર 25 ફેબ્રુઆરી 2027, ધરમપુર.',
+ ogdesc:'પ્રેમ સહિત, અમે તમને અમારા લગ્નમાં આમંત્રિત કરીએ છીએ. ગુરુવાર 25 ફેબ્રુઆરી 2027.',
+ loader:'તમારું આમંત્રણ તૈયાર થઈ રહ્યું છે',stage_aria:'લગ્ન આમંત્રણનું કવર',book_aria:'ખોલવા માટે પુસ્તક પર ટેપ કરો',mono_alt:'કૃષ્ણા મોનોગ્રામ',
+ wedinv:'લગ્ન આમંત્રણ',names:'કૃણાલ & કૃષ્ણા',shubh:'શુભ વિવાહ',hint:'ખોલવા માટે પુસ્તક પર ટેપ કરો',gan_alt:'ગણેશજી',
+ tog:'|| શ્રી ગણેશાય નમઃ ||<br>પોતાના પરિવારો સાથે',gname:'કૃણાલ',bname:'કૃષ્ણા',
+ son:'<em>સુપુત્ર</em>મનોજગિરિ અને સોનલબેન',dau:'<em>સુપુત્રી</em>હીરેનગિરિ અને અર્ચનાબેન',
+ finv:'તમને તેમનાં વહાલાં સંતાનોનાં લગ્નમાં આશીર્વાદ આપવા અને પ્રેમથી ઉજવણી કરવા સાદર આમંત્રિત કરે છે.',
+ std_eye:'તારીખ યાદ રાખો',std_h2:'ફૂમતું ખેંચો',std_sub:'અમારો ખાસ દિવસ જોવા માટે',ghost:'અમારી તારીખ તમારી રાહ જુએ છે',
+ day_thu:'ગુરુવાર',mon:'ફેબ્રુઆરી 2027',tm:'હસ્તમેળાપ, સાંજે 6:40 વાગ્યે',pl:'ધરમપુરમાં',locl:'સ્થળ નીચે ↓',
+ cd_d:'દિવસ',cd_h:'કલાક',cd_m:'મિનિટ',cd_s:'સેકન્ડ',cd_today:'આજે એ જ દિવસ છે',addcal:'કેલેન્ડરમાં ઉમેરો',pull_aria:'તારીખ જોવા માટે ફૂમતું ખેંચો',
+ fest_eye:'લગ્નના કાર્યક્રમો',fest_h2:'અમારી સાથે ઉજવણી કરો',fest_sub:'આનંદના દિવસો સ્વાઇપ કરો',
+ story_eye:'અમારી વાર્તા',story_h2:'અમને વહાલી ક્ષણો',
+ rec_eye:'અમારી સાથે જોડાઓ',rec_h2:'ભવ્ય લગ્ન સમારંભ',rec_date:'ગુરુવાર, 25 ફેબ્રુઆરી 2027',rec_bless:'તમારા આશીર્વાદથી અમારો દિવસ પૂર્ણ થશે.',
+ loc_eye:'લગ્ન સ્થળ',loc_h2:'જ્યાં અમે ઉજવણી કરીશું',
+ map_svg:'રામનાથ ઘેલા મંદિરથી સમદી ચોક, ધરમપુર સુધીનો નકશો',map_aria:'સ્થળ Google Maps માં ખોલો',
+ map_from:guMandir,map_to:'ધરમપુર',tap:'Google Maps માં ખોલવા ટેપ કરો',addr:'સમદી ચોક, ધરમપુર',
+ dir:'દિશા મેળવો',copy:'સરનામું કૉપિ કરો',copied:'કૉપિ થયું',
+ bye_h2:'અમે તમારી સાથે ઉજવણી કરવા આતુર છીએ',bless:'આશીર્વાદથી',fam1:'મનોજગિરિ અને સોનલબેન',fam2:'હીરેનગિરિ અને અર્ચનાબેન',love:'પ્રેમ સહિત',sign:'કૃણાલ & કૃષ્ણા',
+ song:'અમારું ગીત',play:'સંગીત ચલાવો',pause:'સંગીત અટકાવો',goto:'કાર્ડ પર જાઓ',lang_aria:'ભાષા',
+ cal_title:'કૃણાલ અને કૃષ્ણાના લગ્ન',
+ cal_det:'હસ્તમેળાપ, સાંજે 6:40 વાગ્યે. પ્રેમ સહિત, મનોજગિરિ અને સોનલબેન તથા હીરેનગિરિ અને અર્ચનાબેનના પરિવારો.',
+ fest:[
+  {n:'ગણેશ સ્થાપના',d:guD1,t:'સવારે 8:11 વાગ્યે',p:guMandir,note:'દિવ્ય શરૂઆત અને કૃપા'},
+  {n:'મંડપ મુહૂર્ત',d:guD1,t:'સવારે 8:30 વાગ્યે',p:guMandir,note:'મંડપ નીચે પવિત્ર વચનો'},
+  {n:'હલ્દી',d:guD1,t:'સવારે 9:30 વાગ્યે',p:guMandir,note:'સોનેરી હાસ્ય અને હળદર'},
+  {n:'ગ્રહ શાંતિ',d:guD1,t:'બપોરે 3:30 વાગ્યે',p:guMandir,note:'શાંતિ, સંવાદિતા અને આશીર્વાદ'},
+  {n:'જાન પ્રસ્થાન',d:guD2,t:'બપોરે 2:15 વાગ્યે',p:'રામનાથ ઘેલા મંદિરથી ધરમપુર',note:'આનંદમય જાન અને ઢોલના તાલ'},
+  {n:'હસ્તમેળાપ',d:guD2,t:'સાંજે 6:40 વાગ્યે',p:'ધરમપુર',note:'અનંત તરફ સાત પગલાં'}
+ ],
+ ph:['દરેક નજર, એક વચન','તમે જ્યાં, ત્યાં ઘર','અમારો સદાનો સાથ શરૂ થાય છે']
+};
+
 function build(){
   $('#car1').innerHTML=FN.map(function(f){
   
@@ -660,6 +784,52 @@ function build(){
     makeCar($('#car1'),$('#dots1'),{spread:215,z:90,rot:22,auto:true});
   Carousel($('#car2'),$('#dots2'),PH.length);
 }
+
+/* ---------- apply a language to the whole page ---------- */
+var nm={g:0,b:0};
+function graphemes(t){
+  var a;
+  if(window.Intl&&Intl.Segmenter){a=Array.from(new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(t),function(x){return x.segment})}
+  else{a=t.match(/[^\u0300-\u036f\u0900-\u0903\u093a-\u094f\u0951-\u0957\u0962\u0963\u0a81-\u0a83\u0abc\u0abe-\u0acd][\u0300-\u036f\u0900-\u0903\u093a-\u094f\u0951-\u0957\u0962\u0963\u0a81-\u0a83\u0abc\u0abe-\u0acd]*/g)||[t]}
+  var out=[];a.forEach(function(g){var p=out[out.length-1];if(p&&/[\u094d\u0acd]$/.test(p))out[out.length-1]=p+g;else out.push(g)});
+  return out;
+}
+function letters(el,txt){el.setAttribute('aria-label',txt);el.innerHTML='';graphemes(txt).forEach(function(ch){var s=document.createElement('span');s.className='lt';s.setAttribute('aria-hidden','true');s.textContent=ch;el.appendChild(s)})}
+function markNames(){
+  $$('#gname .lt').forEach(function(s,i){s.classList.toggle('on',i<nm.g)});
+  $$('#bname .lt').forEach(function(s,i){s.classList.toggle('on',i<nm.b)});
+}
+function setCal(){
+  $('#cal').href='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(T('cal_title'))+'&dates=20270225T130000Z/20270225T163000Z&details='+encodeURIComponent(T('cal_det'))+'&location='+encodeURIComponent(T('addr'));
+}
+function applyFest(){
+  var d=I18N[LANG];
+  $$('.rf-card').forEach(function(el,i){var f=d.fest[i];if(!f)return;
+    $('.rf-when',el).textContent=f.d;$('.rf-time',el).textContent=f.t;$('h3',el).textContent=f.n;$('.rf-place span',el).textContent=f.p;$('.rf-note',el).textContent=f.note});
+  $$('#car2 .cc').forEach(function(el,i){var p=d.ph[i];if(p==null)return;$('img',el).alt=p;$('p',el).textContent=p});
+  $$('#dots2 button').forEach(function(b,i){b.setAttribute('aria-label',T('goto')+' '+(i+1))});
+}
+function applyLang(c){
+  if(!I18N[c])c='en';
+  LANG=c;HTML.lang=c;
+  $$('[data-i18n]').forEach(function(el){var v=T(el.getAttribute('data-i18n'));if(v!=null)el.textContent=v});
+  $$('[data-i18n-h]').forEach(function(el){var v=T(el.getAttribute('data-i18n-h'));if(v!=null)el.innerHTML=v});
+  $$('[data-i18n-attr]').forEach(function(el){el.getAttribute('data-i18n-attr').split(',').forEach(function(p){var a=p.split(':'),v=T(a[1]);if(v!=null)el.setAttribute(a[0],v)})});
+  document.title=T('title');
+  $('#m-desc').setAttribute('content',T('desc'));$('#m-ogt').setAttribute('content',T('title'));$('#m-ogd').setAttribute('content',T('ogdesc'));
+  var pg=$('#pullg');if(pg)pg.setAttribute('aria-label',T('pull_aria'));
+  letters($('#gname'),T('gname'));letters($('#bname'),T('bname'));markNames();
+  applyFest();setCal();cd();musicUI();
+  $$('#lang button').forEach(function(b){var on=b.getAttribute('data-lang')===c;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false')});
+  try{localStorage.setItem('lang',c)}catch(e){}
+}
+function setLang(c){
+  if(c===LANG)return;
+  var m=$('#app');m.style.transition='opacity .18s ease';m.style.opacity='0';
+  setTimeout(function(){applyLang(c);m.style.opacity='1'},180);
+}
+$$('#lang button').forEach(function(b){b.addEventListener('click',function(){setLang(this.getAttribute('data-lang'))})});
+
 /* ---------- save the date: pull the tassel ---------- */
 var H=352,prog=0,pulled=false,pAnim=0;
 function setP(p){prog=p;var off=12+H*p;$('#paper').style.clipPath='inset(0 0 '+((1-p)*100).toFixed(2)+'% 0)';$('#roll').style.transform='translate3d(0,'+off+'px,0)';$('#pullg').style.transform='translate3d(0,'+(off+8)+'px,0)';$('#finger').style.top=(92)+'px'}
@@ -671,18 +841,17 @@ function initPull(){
   g.addEventListener('pointermove',function(e){if(!moving||pulled)return;var dy=e.clientY-sy;dragged=Math.max(dragged,Math.abs(dy));setP(Math.max(0,Math.min(1,dy/(H*.9))))});
   function up(){if(!moving||pulled)return;moving=false;if(dragged<8||prog>.32)reveal();else{animP(0,350,function(){if(!pulled)$('#rodwrap').classList.remove('pulled')})}}
   g.addEventListener('pointerup',up);g.addEventListener('pointercancel',up);
-  g.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' ')reveal()});g.tabIndex=0;g.setAttribute('role','button');g.setAttribute('aria-label','Pull the tassel to reveal the date');
+  g.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' ')reveal()});g.tabIndex=0;g.setAttribute('role','button');g.setAttribute('aria-label',T('pull_aria'));
 }
 
 /* ---------- countdown + calendar ---------- */
 var TARGET=Date.UTC(2027,1,25,13,0,0); /* 6:30 PM IST */
 function p2(n){return n<10?'0'+n:''+n}
-function cd(){var d=TARGET-Date.now(),el=$('#cd');if(d<=0){el.textContent='Today is the day';return}var s=Math.floor(d/1000);el.textContent=Math.floor(s/86400)+' days · '+p2(Math.floor(s%86400/3600))+' hrs · '+p2(Math.floor(s%3600/60))+' min · '+p2(s%60)+' sec'}
+function cd(){var d=TARGET-Date.now(),el=$('#cd');if(d<=0){el.textContent=T('cd_today');return}var s=Math.floor(d/1000);el.textContent=Math.floor(s/86400)+' '+T('cd_d')+' · '+p2(Math.floor(s%86400/3600))+' '+T('cd_h')+' · '+p2(Math.floor(s%3600/60))+' '+T('cd_m')+' · '+p2(s%60)+' '+T('cd_s')}
 var cdT=0;
-$('#cal').href='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('Krunal weds Krishna')+'&dates=20270225T130000Z/20270225T163000Z&details='+encodeURIComponent('Hasta Melap at 6:40 PM. With love, the families of Manojgiri & Sonalben and Hirengiri & Archnaben.')+'&location='+encodeURIComponent('Samdi Chawk, Dharampur');
 
 /* ---------- copy address ---------- */
-$('#copyaddr').addEventListener('click',function(){var b=this,t='Samdi Chawk, Dharampur';function ok(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy address'},1800)}
+$('#copyaddr').addEventListener('click',function(){var b=this,t=T('addr');function ok(){b.textContent=T('copied');setTimeout(function(){b.textContent=T('copy')},1800)}
   function fb(){var r=document.createRange();r.selectNodeContents($('.addr'));var s=window.getSelection();s.removeAllRanges();s.addRange(r);try{document.execCommand('copy')}catch(e){}ok()}
   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,fb)}else fb()});
 
@@ -698,21 +867,20 @@ function observe(){
 }
 
 /* ---------- first page sequence ---------- */
-function letters(el){var t=el.getAttribute('aria-label');el.innerHTML='';return t.split('').map(function(ch){var s=document.createElement('span');s.className='lt';s.setAttribute('aria-hidden','true');s.textContent=ch;el.appendChild(s);return s})}
-async function type(el){var ls=letters(el);return ls}
 async function intro(){
-  var gl=letters($('#gname')),bl=letters($('#bname'));
   var on=function(id){$(id).classList.add('on')};
   await wait(350);on('#f0');await wait(500);on('#f1');await wait(900);
-  for(var i=0;i<gl.length;i++){gl[i].classList.add('on');await wait(95)}
+  while(nm.g<$$('#gname .lt').length){nm.g++;markNames();await wait(95)}
+  nm.g=999;markNames();
   await wait(250);on('#gson');await wait(600);on('#amp');await wait(450);
-  for(var j=0;j<bl.length;j++){bl[j].classList.add('on');await wait(105)}
+  while(nm.b<$$('#bname .lt').length){nm.b++;markNames();await wait(105)}
+  nm.b=999;markNames();
   await wait(250);on('#bdau');await wait(600);on('#finv');await wait(700);on('#farrow');
 }
 
 /* ---------- music: song/song.mp3 (optional) ---------- */
 var AUD=null,audOK=false,wantPlay=false,fT=0;
-function musicUI(){var b=$('#music');if(!b)return;var on=AUD&&!AUD.paused;b.classList.toggle('playing',!!on);b.setAttribute('aria-label',on?'Pause music':'Play music')}
+function musicUI(){var b=$('#music');if(!b)return;var on=AUD&&!AUD.paused;b.classList.toggle('playing',!!on);b.setAttribute('aria-label',on?T('pause'):T('play'))}
 function fade(to,ms){clearInterval(fT);if(!AUD)return;var from=AUD.volume,t0=Date.now();fT=setInterval(function(){var k=Math.min(1,(Date.now()-t0)/ms);try{AUD.volume=from+(to-from)*k}catch(e){}if(k>=1)clearInterval(fT)},60)}
 function playMusic(){if(!audOK)return;wantPlay=true;try{AUD.volume=0}catch(e){}var p=AUD.play();if(p&&p.catch)p.catch(function(){wantPlay=false;musicUI()});fade(.55,3500);musicUI()}
 function loadAudio(){return new Promise(function(res){
@@ -747,9 +915,11 @@ $('#stage').addEventListener('click',function(e){if(e.target.closest&&e.target.c
 
 /* ---------- boot: preload everything behind the loader ---------- */
 (async function(){
+  applyLang(LANG);
   var fonts=Promise.race([Promise.all(['400 16px "Montserrat"','500 14px "Montserrat"','600 14px "Montserrat"','400 40px "Playfair Display"','600 40px "Playfair Display"','700 40px "Playfair Display"','italic 400 20px "Playfair Display"','italic 500 20px "Playfair Display"'].map(function(f){return document.fonts?document.fonts.load(f).catch(function(){}):0})).then(function(){return document.fonts&&document.fonts.ready}),wait(7000)]);
   await rasters();
   mountRoses();mountFixed();build();initPull();observe();
+  applyLang(LANG);
   $$('[data-r]').forEach(function(im){im.src=R[im.getAttribute('data-r')]});
   await Promise.all($$('img').map(function(im){return im.decode?im.decode().catch(function(){}):0}));
   await fonts;
