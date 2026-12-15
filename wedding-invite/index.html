@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" id="m-desc" content="Wedding invitation of Krunal and Krishna, Thursday 25 February 2027, Dharampur.">
+<meta name="description" id="m-desc" content="Wedding invitation of Krunal and Krishna, 24/25 February 2027, Dharampur.">
 <meta property="og:title" id="m-ogt" content="Krunal weds Krishna">
-<meta property="og:description" id="m-ogd" content="With love, we invite you to celebrate our wedding. Thursday 25 February 2027.">
+<meta property="og:description" id="m-ogd" content="With love, we invite you to celebrate our wedding. 24/25 February 2027.">
 <meta property="og:image" content="photos/photo-1.jpg">
 <link rel="icon" type="image/png" href="photos/ganesh.png">
 <title>Krunal weds Krishna</title>
@@ -311,6 +311,19 @@ h2{margin:8px 0 0;font:600 30px/1.2 var(--serif);color:var(--wine);text-wrap:bal
 #sh span{font:600 9.5px var(--sans);letter-spacing:.22em;text-transform:uppercase;color:var(--wine)}
 #sh svg{width:18px;height:18px;margin-top:-1px;animation:shb 1.4s ease-in-out infinite}
 @keyframes shb{0%,100%{transform:translateY(-2px);opacity:.5}50%{transform:translateY(4px);opacity:1}}
+.rf-sc{height:164px}
+.rf-fb{padding:0 20px}
+.rf-dt{display:flex;align-items:center;justify-content:center;gap:12px}
+.rf-dd{font:600 48px/1 var(--serif);color:var(--wine)}
+.rf-dm{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:4px;border-left:1px solid var(--gold);padding-left:12px}
+.rf-dm em{font:600 14px/1.2 var(--serif);font-style:normal;color:var(--wine-deep)}
+.rf-dm small{font:600 10px/1.2 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--gold-dk)}
+.rf-time{font:600 28px/1.2 var(--serif);color:var(--wine-deep);letter-spacing:.02em;margin-top:6px}
+.rf-fb h3{font-size:23px;margin-top:6px}
+.rf-place{margin-top:6px;min-height:0}
+.rf-note{margin-top:8px}
+html[lang="hi"] .rf-time{font-size:22px}html[lang="gu"] .rf-time{font-size:20px}
+.rf-meal{position:relative;z-index:2;margin:18px auto 0;font:600 11px/1.4 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--gold-dk)}
 </style>
 </head>
 <body>
@@ -404,6 +417,7 @@ h2{margin:8px 0 0;font:600 30px/1.2 var(--serif);color:var(--wine);text-wrap:bal
     <div class="rv"><div class="eyebrow" data-i18n="fest_eye">Wedding functions</div><h2 data-i18n="fest_h2">Celebrate with us</h2><p class="sub" data-i18n="fest_sub">Swipe through the days of joy</p></div>
     <div class="rf-car" id="car1"></div>
 <div class="rf-dots" id="dots1"></div>
+    <div class="rf-meal rv" data-i18n="meal">Followed by Lunch &amp; Dinner</div>
   </section>
 
   <!-- 5. OUR STORY -->
@@ -789,19 +803,16 @@ I18N.gu={
  ph:['દરેક નજર, એક વચન','તમે જ્યાં, ત્યાં ઘર','અમારો સદાનો સાથ શરૂ થાય છે']
 };
 
+I18N.en.meal='Followed by Lunch & Dinner';I18N.hi.meal='इसके बाद लंच और डिनर';I18N.gu.meal='ત્યારબાદ લંચ અને ડિનર';
 var car1=null,car2=null;
 function build(){
   $('#car1').innerHTML=FN.map(function(f){
-  
     return '<article class="rf-cc rf-card">'
       +'<div class="rf-sc"><img class="sc" alt="" src="'+R['sc_'+f.sc]+'"><div class="rf-ic">'+ICON[f.ic]()+'</div></div>'
-      +'<div class="rf-fb">'
-        +'<div class="rf-when">'+f.day+'</div>'
-        +'<div class="rf-time">'+f.t+'</div>'
-        +'<h3>'+f.n+'</h3>'
-        +'<div class="rf-place">'+PIN+'<span>'+f.pl+'</span></div>'
-        +'<div class="rf-note">'+f.note+'</div>'
-      +'</div></article>';
+      +'<div class="rf-fb"><div class="rf-dt"><b class="rf-dd"></b><span class="rf-dm"><em></em><small></small></span></div>'
+      +'<div class="rf-time">'+f.t+'</div><h3>'+f.n+'</h3>'
+      +'<div class="rf-place">'+PIN+'<span>'+f.pl+'</span></div>'
+      +'<div class="rf-note">'+f.note+'</div></div></article>';
   }).join('');
 
   $('#car2').innerHTML=PH.map(function(p){return '<div class="cc" style="--cw:min(68vw,272px)"><figure class="pcard" style="margin:0"><img alt="'+p[1]+'" src="'+p[0]+'"><p>'+p[1]+'</p></figure><div class="veil"></div></div>'}).join('');
@@ -830,7 +841,7 @@ function setCal(){
 function applyFest(){
   var d=I18N[LANG];
   $$('.rf-card').forEach(function(el,i){var f=d.fest[i];if(!f)return;
-    $('.rf-when',el).textContent=f.d;$('.rf-time',el).textContent=f.t;$('h3',el).textContent=f.n;$('.rf-place span',el).textContent=f.p;$('.rf-note',el).textContent=f.note});
+    var pr=f.d.split(' · '),mm=(pr[1]||'').match(/^(\d+)\s+(.*)$/);$('.rf-dd',el).textContent=mm?mm[1]:'';$('.rf-dm em',el).textContent=pr[0];$('.rf-dm small',el).textContent=mm?mm[2]:'';$('.rf-time',el).textContent=f.t;$('h3',el).textContent=f.n;$('.rf-place span',el).textContent=f.p;$('.rf-note',el).textContent=f.note});
   $$('#car2 .cc').forEach(function(el,i){var p=d.ph[i];if(p==null)return;$('img',el).alt=p;$('p',el).textContent=p});
   $$('#dots2 button').forEach(function(b,i){b.setAttribute('aria-label',T('goto')+' '+(i+1))});
 }
@@ -991,7 +1002,7 @@ async function autoRun(my){
         if(!pulled)reveal();
         return W(5200,my)}},
       {id:'#fest',run:async function(){
-        for(var i=0;i<4;i++){if(!(await W(1500,my)))return false;if(car1)car1.next()}
+        for(var i=0;i<5;i++){if(!(await W(1500,my)))return false;if(car1)car1.next()}
         return W(800,my)}},
       {id:'#story',run:async function(){
         for(var i=0;i<3;i++){if(!(await W(1400,my)))return false;if(car2)car2.next()}
