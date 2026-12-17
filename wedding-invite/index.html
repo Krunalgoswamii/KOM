@@ -962,7 +962,7 @@ $('#book').addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' 
 $('#stage').addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#book'))return;openBook()});
 
 /* ---------- scroll hint + auto play (starts after 5s of no activity) ---------- */
-var tok=0,idleT=0,hintT=0,autoRunning=false,lastProg=0,IDLE_MS=7000;
+var tok=0,idleT=0,hintT=0,autoRunning=false,lastProg=0,IDLE_MS=7500;
 function maxScroll(){return Math.max(0,document.documentElement.scrollHeight-window.innerHeight)}
 function showHint(on){var h=$('#sh');if(h)h.classList.toggle('show',!!on)}
 function armHint(){
@@ -1005,7 +1005,7 @@ async function autoRun(my){
   try{
     if(!opened){openBook()}
     while(!introDone){if(!(await W(200,my)))return}
-    if(!(await W(2500,my)))return;
+    if(!(await W(3000,my)))return;
     var steps=[
       {id:'#std',run:async function(){
         if(!(await W(3000,my)))return false;
