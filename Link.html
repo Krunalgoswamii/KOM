@@ -6,10 +6,15 @@ button{margin-top:14px;padding:11px 16px;border:0;border-radius:999px;background
 <label>Guest name(s)</label><input id="n" placeholder="Ramesh & Sita">
 <label>Language</label><select id="l"><option value="">English</option><option value="hi">हिन्दी</option><option value="gu">ગુજરાતી</option></select>
 <button id="m">Make link</button> <button id="w" style="background:#25a244">Send on WhatsApp</button>
-<div class="o" id="o">Link yahan dikhega</div></div>
+<div class="o" id="o">Link yahan dikhega</div>
+<button id="cp" style="background:#a98552" hidden>Copy link</button></div>
 <script>
 const BASE='https://krunalgoswamii.github.io/KOM/wedding-invite/index.html';
 function mk(){const n=document.getElementById('n').value.trim(),l=document.getElementById('l').value;const u=new URLSearchParams();if(n)u.set('to',n);if(l)u.set('lang',l);const q=u.toString();return BASE+(q?'?'+q:'')}
-document.getElementById('m').onclick=()=>{const u=mk();document.getElementById('o').textContent=u;try{navigator.clipboard.writeText(u)}catch(e){}};
+let cur='';
+function copyTxt(t){const ta=document.createElement('textarea');ta.value=t;ta.style.cssText='position:fixed;opacity:0;top:0';document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}ta.remove();return ok}
+document.getElementById('m').onclick=()=>{cur=mk();document.getElementById('o').textContent=cur;document.getElementById('cp').hidden=false;document.getElementById('cp').textContent='Copy link'};
+document.getElementById('cp').onclick=()=>{const b=document.getElementById('cp');const done=()=>{b.textContent='Copied \u2713';setTimeout(()=>b.textContent='Copy link',1800)};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(cur).then(done,()=>{if(copyTxt(cur))done()});else if(copyTxt(cur))done()};
 document.getElementById('w').onclick=()=>{const u=mk();window.open('https://wa.me/?text='+encodeURIComponent(u),'_blank')};
 </script></body></html>
