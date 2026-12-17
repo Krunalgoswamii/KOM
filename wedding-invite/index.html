@@ -1005,7 +1005,7 @@ async function autoRun(my){
   try{
     if(!opened){openBook()}
     while(!introDone){if(!(await W(200,my)))return}
-    if(!(await W(1500,my)))return;
+    if(!(await W(2500,my)))return;
     var steps=[
       {id:'#std',run:async function(){
         if(!(await W(3000,my)))return false;
