@@ -97,10 +97,11 @@ html[lang="hi"] .invl,html[lang="gu"] .invl{max-width:310px;line-height:1.55}
 .cv-front small{font-size:12px;letter-spacing:.23em;text-transform:uppercase;color:#ecd69b;font-weight:500}
 .cv-front b{font:italic 500 15px var(--serif);color:#f3dfa6}
 .cv-in{transform:rotateY(180deg);background:linear-gradient(90deg,#5a1624,#7c2335);box-shadow:inset 0 0 0 8px #7c2335,inset 0 0 0 9px rgba(201,162,75,.8)}
-#guest{position:absolute;left:0;right:0;bottom:calc(9svh + 40px + env(safe-area-inset-bottom,0px));z-index:4;text-align:center;padding:0 24px;font:italic 500 24px/1.35 var(--serif);color:var(--wine);overflow-wrap:anywhere;pointer-events:none}
+#guest{transition:opacity .6s ease;position:absolute;left:0;right:0;bottom:calc(9svh + 40px + env(safe-area-inset-bottom,0px));z-index:4;text-align:center;padding:0 24px;font:italic 500 24px/1.35 var(--serif);color:var(--wine);overflow-wrap:anywhere;pointer-events:none}
 #guest small{display:block;margin-bottom:2px;font:600 10px/1.2 var(--sans);letter-spacing:.3em;text-transform:uppercase;color:var(--gold-dk,#8f6e22);font-style:normal}
 #hint{position:absolute;left:0;right:0;bottom:calc(9svh + env(safe-area-inset-bottom,0px));z-index:4;text-align:center;font-size:12px;letter-spacing:.32em;text-transform:uppercase;color:var(--wine);opacity:0;transition:opacity .8s ease}
 #hint.on{opacity:1;animation:pulse 2.2s ease-in-out infinite}
+.opening #guest{opacity:0}
 .opening #hint{opacity:0!important;animation:none}
 @keyframes pulse{50%{transform:scale(1.05);opacity:.65}}
 
@@ -163,6 +164,8 @@ h2{margin:8px 0 0;font:600 30px/1.2 var(--serif);color:var(--wine);text-wrap:bal
 .rel{font-size:clamp(11px,1.75svh,13px);letter-spacing:.06em;color:var(--ink);font-weight:500}
 .rel em{font:italic 500 clamp(13px,2.1svh,16px) var(--serif);display:block;color:var(--muted);margin-bottom:2px}
 .amp{font:italic 400 clamp(28px,5.4svh,44px) var(--serif);color:var(--gold-dk)}
+.fguest{max-width:290px;margin-top:2px;font:italic 500 19px/1.4 var(--serif);color:var(--wine);overflow-wrap:anywhere}
+.fguest span{display:block;margin-top:3px;font:400 12px/1.5 var(--sans);font-style:normal;letter-spacing:.06em;color:var(--ink)}
 .invl{font-size:clamp(11px,1.7svh,13px);line-height:1.6;color:var(--ink);max-width:270px}
 .arrow{width:26px;height:38px;animation:ar 1.7s ease-in-out infinite}
 @keyframes ar{0%,100%{transform:translateY(-3px);opacity:.45}50%{transform:translateY(7px);opacity:1}}
@@ -382,6 +385,7 @@ html[lang="hi"] .rf-time{font-size:22px}html[lang="gu"] .rf-time{font-size:20px}
         <div class="namez" id="bname" aria-label="Krishna"></div>
         <div class="rel fp" id="bdau" data-i18n-h="dau"><em>Daughter of</em>Hirengiri &amp; Archnaben</div>
         <div class="invl fp" id="finv" data-i18n="finv">invite you to bless the wedding of their beloved children and celebrate with love.</div>
+        <div class="fguest fp" id="fguest" hidden></div>
         <div class="scrollcue fp" id="farrow"><span data-i18n="sh">Scroll down</span><svg class="arrow" viewBox="0 0 26 38" fill="none" stroke="#8f6e22" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3v26M4 22l9 10 9-10"/></svg></div>
       </div>
     </div>
@@ -735,7 +739,7 @@ I18N.en={
  map_from:'Ramnath Ghela Mandir',map_to:'Dharampur',tap:'Tap to open in Google Maps',addr:'Samdi Chawk, Dharampur',
  dir:'Get directions',copy:'Copy address',copied:'Copied',
  bye_h2:"We can't wait to celebrate with you",bless:'With the blessings of',fam1:'Manojgiri & Sonalben',fam2:'Hirengiri & Archnaben',love:'With love',sign:'KRUNAL & KRISHNA',
- song:'Our song',play:'Play music',pause:'Pause music',goto:'Go to card',dear:'Dear',lang_aria:'Language',sh:'Scroll down',
+ song:'Our song',play:'Play music',pause:'Pause music',goto:'Go to card',dear:'Dear',gline:'your presence will make our celebration complete.',lang_aria:'Language',sh:'Scroll down',
  cal_title:'Krunal weds Krishna',
  cal_det:'Hasta Melap at 6:40 PM. With love, the families of Manojgiri & Sonalben and Hirengiri & Archnaben.',
  fest:FN.map(function(f){return {n:f.n,d:f.day,t:f.t,p:f.pl,note:f.note}}),
@@ -761,7 +765,7 @@ I18N.hi={
  map_from:hiMandir,map_to:'धरमपुर',tap:'Google Maps में खोलने के लिए टैप करें',addr:'समदी चौक, धरमपुर',
  dir:'रास्ता देखें',copy:'पता कॉपी करें',copied:'कॉपी हो गया',
  bye_h2:'हम आपके साथ जश्न मनाने के लिए बेताब हैं',bless:'आशीर्वाद से',fam1:'मनोजगिरि और सोनलबेन',fam2:'हीरेनगिरि और अर्चनाबेन',love:'प्रेम सहित',sign:'कृणाल & क्रिष्ना',
- song:'हमारा गाना',play:'संगीत चलाएँ',pause:'संगीत रोकें',goto:'कार्ड पर जाएँ',dear:'प्रिय',lang_aria:'भाषा',sh:'नीचे स्क्रॉल करें',
+ song:'हमारा गाना',play:'संगीत चलाएँ',pause:'संगीत रोकें',goto:'कार्ड पर जाएँ',dear:'प्रिय',gline:'आपकी उपस्थिति हमारे उत्सव को पूर्ण करेगी।',lang_aria:'भाषा',sh:'नीचे स्क्रॉल करें',
  cal_title:'कृणाल और क्रिष्ना का विवाह',
  cal_det:'हस्त मेलाप, शाम 6:40 बजे। प्रेम सहित, मनोजगिरि और सोनलबेन तथा हीरेनगिरि और अर्चनाबेन के परिवार।',
  fest:[
@@ -794,7 +798,7 @@ I18N.gu={
  map_from:guMandir,map_to:'ધરમપુર',tap:'Google Maps માં ખોલવા ટેપ કરો',addr:'સમદી ચોક, ધરમપુર',
  dir:'દિશા મેળવો',copy:'સરનામું કૉપિ કરો',copied:'કૉપિ થયું',
  bye_h2:'અમે તમારી સાથે ઉજવણી કરવા આતુર છીએ',bless:'આશીર્વાદથી',fam1:'મનોજગિરિ અને સોનલબેન',fam2:'હીરેનગિરિ અને અર્ચનાબેન',love:'પ્રેમ સહિત',sign:'કૃણાલ & ક્રિષ્ના',
- song:'અમારું ગીત',play:'સંગીત ચલાવો',pause:'સંગીત અટકાવો',goto:'કાર્ડ પર જાઓ',dear:'પ્રિય',lang_aria:'ભાષા',sh:'નીચે સ્ક્રોલ કરો',
+ song:'અમારું ગીત',play:'સંગીત ચલાવો',pause:'સંગીત અટકાવો',goto:'કાર્ડ પર જાઓ',dear:'પ્રિય',gline:'તમારી હાજરી અમારા ઉત્સવને પૂર્ણ કરશે.',lang_aria:'ભાષા',sh:'નીચે સ્ક્રોલ કરો',
  cal_title:'કૃણાલ અને ક્રિષ્નાના લગ્ન',
  cal_det:'હસ્તમેળાપ, સાંજે 6:40 વાગ્યે. પ્રેમ સહિત, મનોજગિરિ અને સોનલબેન તથા હીરેનગિરિ અને અર્ચનાબેનના પરિવારો.',
  fest:[
@@ -857,7 +861,7 @@ function applyLang(c){
   $$('[data-i18n-h]').forEach(function(el){var v=T(el.getAttribute('data-i18n-h'));if(v!=null)el.innerHTML=v});
   $$('[data-i18n-attr]').forEach(function(el){el.getAttribute('data-i18n-attr').split(',').forEach(function(p){var a=p.split(':'),v=T(a[1]);if(v!=null)el.setAttribute(a[0],v)})});
   document.title=T('title');
-  (function(){var g=$('#guest');if(!g)return;if(GUEST){g.hidden=false;g.innerHTML='<small></small><span></span>';g.firstChild.textContent=T('dear');g.lastChild.textContent=GUEST}else g.hidden=true})();
+  (function(){var g=$('#guest');if(!g)return;if(GUEST){g.hidden=false;g.innerHTML='<small></small><span></span>';g.firstChild.textContent=T('dear');g.lastChild.textContent=GUEST}else g.hidden=true;var f=$('#fguest');if(f){if(GUEST){f.hidden=false;f.innerHTML='<b></b><span></span>';f.firstChild.textContent=GUEST;f.lastChild.textContent=T('gline')}else f.hidden=true}})();
   $('#m-desc').setAttribute('content',T('desc'));$('#m-ogt').setAttribute('content',T('title'));$('#m-ogd').setAttribute('content',T('ogdesc'));
   var pg=$('#pullg');if(pg)pg.setAttribute('aria-label',T('pull_aria'));
   letters($('#gname'),T('gname'));letters($('#bname'),T('bname'));markNames();
@@ -917,7 +921,7 @@ async function intro(){
   await wait(250);on('#gson');await wait(600);on('#amp');await wait(450);
   while(nm.b<$$('#bname .lt').length){nm.b++;markNames();await wait(105)}
   nm.b=999;markNames();
-  await wait(250);on('#bdau');await wait(600);on('#finv');await wait(700);on('#farrow');
+  await wait(250);on('#bdau');await wait(600);on('#finv');await wait(500);if(GUEST)on('#fguest');await wait(700);on('#farrow');
   introDone=true;armHint();
 }
 var introDone=false;
