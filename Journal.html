@@ -407,6 +407,12 @@ tr.click:hover{background:#f8fafc}
           <label>Close Price</label><input type="number" id="tClosePrice" step="any" inputmode="decimal">
         </div>
 
+        <div class="span2">
+          <label>Broker PnL (loss ho to minus, e.g. -48.45)</label>
+          <input type="number" id="tPnl" step="any" placeholder="Khali chhodo to auto calculate hoga" oninput="calcLive()">
+          <small id="pnlWarn"></small>
+        </div>
+
         <div>
           <label>Lot</label>
           <input type="number" id="tLot" step="0.01" value="0.01" inputmode="decimal">
@@ -438,7 +444,24 @@ tr.click:hover{background:#f8fafc}
         </div>
 
         <div class="live-pnl span2"><span style="font-weight:700;color:#166534;font-size:.75rem">LIVE PnL:</span><b id="livePnlDisplay">0.00</b></div>
-        <div class="span2"><small id="multiHint"></small></div>
+        <div class="span2"><small id="multiHint"></small>
+          <div class="chips" style="margin-top:8px">
+            <button type="button" class="chip" onclick="openScriptBox(false)">＋ New Script</button>
+            <button type="button" class="chip" onclick="openScriptBox(true)">✎ Edit Selected</button>
+          </div>
+          <div id="scriptBox" style="display:none;background:#f1f5f9;padding:14px;border-radius:12px;margin-top:8px">
+            <div class="form-grid">
+              <div><label>Script Name</label><input type="text" id="qsName" placeholder="e.g. SILVER" oninput="calcLive()"></div>
+              <div><label>Multiplier</label><input type="number" id="qsMulti" step="any" inputmode="decimal" placeholder="e.g. 50" oninput="qsManual=true;calcLive()"></div>
+              <div class="span2 chips"><button type="button" class="chip" onclick="setQuickMulti(1)">1</button><button type="button" class="chip" onclick="setQuickMulti(10)">10</button><button type="button" class="chip" onclick="setQuickMulti(100)">100</button><button type="button" class="chip" onclick="setQuickMulti(1000)">1000</button><button type="button" class="chip" onclick="setQuickMulti(100000)">100000</button></div>
+            </div>
+            <div id="qsExample" style="font-size:.8rem;color:var(--primary);font-weight:700;margin:10px 0"></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+              <button type="button" class="btn btn-outline" style="background:#fff" onclick="closeScriptBox()">Cancel</button>
+              <button type="button" class="btn btn-primary" onclick="saveQuickScript()">Save Script</button>
+            </div>
+          </div>
+        </div>
 
         <div class="span2">
           <label>Mistake Tag</label>
@@ -1160,14 +1183,52 @@ function buildTagUI() {
   const opts = '<option value="All">All Mistake Tags</option>' + TAGS.map(t => `<option value="${t[0]}">${t[1]}</option>`).join('');
   $('filterMistake').innerHTML = opts;
 }
+/* quick add / edit script inside trade form */
+let qsManual = false;
+function openScriptBox(edit) {
+  const sym = $('tSymbol').value;
+  if (edit && !scriptConfig[sym]) return toast('Pehle koi saved script select karo', 'err');
+  $('qsName').value = edit ? sym : ''; $('qsName').readOnly = edit;
+  $('qsMulti').value = edit ? scriptConfig[sym] : ''; qsManual = edit;
+  $('scriptBox').style.display = 'block'; calcLive();
+  $(edit ? 'qsMulti' : 'qsName').focus();
+}
+function closeScriptBox() { $('scriptBox').style.display = 'none'; calcLive(); }
+function setQuickMulti(v) { qsManual = true; $('qsMulti').value = v; calcLive(); }
+function scriptPreview() {
+  if ($('scriptBox').style.display === 'none') return;
+  const o = parseFloat($('tOpenPrice').value), c = parseFloat($('tClosePrice').value), lot = parseFloat($('tLot').value);
+  const ready = o > 0 && c > 0 && lot > 0;
+  const points = ready ? ($('tType').value === 'BUY' ? c - o : o - c) : 10;
+  const useLot = lot > 0 ? lot : 1, broker = parseFloat($('tPnl').value), out = $('qsExample');
+  if (!qsManual) $('qsMulti').value = ready && points && broker ? +(Math.abs(broker) / (Math.abs(points) * useLot)).toFixed(6) : '';
+  const multi = parseFloat($('qsMulti').value);
+  if (!(multi > 0)) { out.textContent = 'Multiplier daalo to live example dikhega'; return; }
+  out.textContent = `${ready ? 'Is trade ka' : 'Example'}: ${+points.toFixed(5)} Points × ${useLot} Lot × ${multi} = ${money(points * useLot * multi)}`;
+}
+function saveQuickScript() {
+  const name = $('qsName').value.toUpperCase().trim(), multi = parseFloat($('qsMulti').value);
+  if (!name || !(multi > 0)) return toast('Script name aur multiplier daalo', 'err');
+  if (!$('qsName').readOnly && scriptConfig[name] && !confirm(`${name} pehle se hai (multiplier ${scriptConfig[name]}). Update kare?`)) return;
+  scriptConfig[name] = multi; saveLS('tj_scripts', scriptConfig);
+  renderSymbolChips(); $('tSymbol').value = name;
+  closeScriptBox(); syncChips(); calcLive(); toast(`${name} saved ✓`);
+}
+
 function calcLive() {
   const sym = $('tSymbol').value.toUpperCase().trim(), o = parseFloat($('tOpenPrice').value), c = parseFloat($('tClosePrice').value), lot = parseFloat($('tLot').value);
-  const multi = scriptConfig[sym], d = $('livePnlDisplay');
+  scriptPreview();
+  const trying = $('scriptBox').style.display !== 'none' ? parseFloat($('qsMulti').value) : NaN;
+  const multi = trying > 0 ? trying : scriptConfig[sym], d = $('livePnlDisplay');
   $('multiHint').textContent = sym && !multi ? `⚠️ ${sym} ka multiplier set nahi hai (1 use hoga). Settings me add karo.` : '';
   if (o > 0 && c > 0 && lot > 0) {
     const pnl = ($('tType').value === 'BUY' ? c - o : o - c) * lot * (multi || 1);
     d.textContent = money(pnl); d.style.color = pnl >= 0 ? '#166534' : '#b91c1c';
   } else { d.textContent = money(0); d.style.color = '#166534'; }
+  const actual = parseFloat($('tPnl').value);
+  if (!isNaN(actual)) { d.textContent = money(actual); d.style.color = actual >= 0 ? '#166534' : '#b91c1c'; }
+  const dir = ($('tType').value === 'BUY' ? 1 : -1) * (c - o);
+  $('pnlWarn').textContent = actual * dir < 0 ? '⚠️ PnL ka +/- price direction se match nahi ho raha' : '';
   const a = inputToTs($('tOpen').value), b = inputToTs($('tClose').value);
   $('durHint').textContent = isNaN(a) || isNaN(b) ? '' : (b < a ? '⚠️ Close time open se pehle hai' : '⏱ Duration: ' + duration(a, b));
 }
@@ -1186,8 +1247,10 @@ function onOpenChange() {
 function setTzLabels() { document.querySelectorAll('.tzName').forEach(e => e.textContent = S.tz); }
 
 function fillForm(t) {
+  closeScriptBox();
   $('tType').value = t.type || 'BUY'; $('tSymbol').value = t.symbol || ''; $('tTF').value = t.tf || '15m';
   $('tStrat').value = t.strategy || ''; $('tLot').value = t.lot || 0.01;
+  $('tPnl').value = t.manualPnl ? t.pnl : '';
   $('tOpenPrice').value = t.openPrice ?? ''; $('tClosePrice').value = t.closePrice ?? '';
   $('tOpen').value = tsToInput(t.openTs); $('tClose').value = tsToInput(t.closeTs ?? t.openTs); lastOpenVal = $('tOpen').value;
   $('tReason').value = t.reason || ''; $('tTag').value = t.tag || 'Perfect Entry'; $('tMistakeDetail').value = t.mistakeDetail || '';
@@ -1213,7 +1276,7 @@ async function copyTrade(id) {
   const t = trades.find(x => x.id === id); if (!t) return;
   openTradeModal();
   const now = Date.now();
-  fillForm({ ...t, openTs: now, closeTs: now, openPrice: '', closePrice: '', reason: '', mistakeDetail: '', tag: 'Perfect Entry' });
+  fillForm({ ...t, openTs: now, closeTs: now, openPrice: '', closePrice: '', manualPnl: false, reason: '', mistakeDetail: '', tag: 'Perfect Entry' });
   toast('Trade copy ho gaya, bas prices daalo');
 }
 
@@ -1231,6 +1294,7 @@ async function saveTrade(close) {
   const symbol = $('tSymbol').value.toUpperCase().trim();
   const openP = parseFloat($('tOpenPrice').value), closeP = parseFloat($('tClosePrice').value), lot = parseFloat($('tLot').value);
   const openTs = inputToTs($('tOpen').value), closeTs = inputToTs($('tClose').value), type = $('tType').value;
+  if ($('scriptBox').style.display !== 'none') return toast('Pehle Save Script ya Cancel dabao', 'err');
   if (!symbol) return toast('Script select karo', 'err');
   if (isNaN(openTs) || isNaN(closeTs)) return toast('Open / Close time daalo', 'err');
   if (closeTs < openTs) return toast('Close time open se pehle nahi ho sakta', 'err');
@@ -1239,11 +1303,12 @@ async function saveTrade(close) {
   if (!scriptConfig[symbol] && !confirm(`${symbol} ka multiplier set nahi hai, PnL 1x se calculate hoga. Continue?`)) return;
 
   const multi = scriptConfig[symbol] || 1;
-  const pnl = (type === 'BUY' ? closeP - openP : openP - closeP) * lot * multi;
+  const actual = parseFloat($('tPnl').value), manualPnl = !isNaN(actual);
+  const pnl = manualPnl ? actual : (type === 'BUY' ? closeP - openP : openP - closeP) * lot * multi;
   const id = editId || uid();
   const t = {
     id, symbol, openTs, closeTs, strategy: $('tStrat').value.trim(), tf: $('tTF').value, type, lot,
-    openPrice: openP, closePrice: closeP, pnl, reason: $('tReason').value, tag: $('tTag').value,
+    openPrice: openP, closePrice: closeP, pnl, manualPnl, reason: $('tReason').value, tag: $('tTag').value,
     mistakeDetail: $('tMistakeDetail').value.trim(), hasImg: formImages.length > 0
   };
 
@@ -1255,8 +1320,8 @@ async function saveTrade(close) {
 
   if (close) { closeModal('tradeModal'); toast('Trade saved ✓'); }
   else {                                             // next trade: symbol/strategy/time rakho, baaki clear
-    editId = null; formImages = []; renderThumbs(); renderStratList();
-    $('tOpenPrice').value = ''; $('tClosePrice').value = ''; $('tReason').value = ''; $('tMistakeDetail').value = '';
+    editId = null; formImages = []; renderThumbs(); renderStratList(); closeScriptBox();
+    $('tOpenPrice').value = ''; $('tClosePrice').value = ''; $('tPnl').value = ''; $('tReason').value = ''; $('tMistakeDetail').value = '';
     $('tTag').value = 'Perfect Entry'; $('modalTitle').textContent = 'New Trade';
     syncChips(); calcLive(); toast('Saved ✓ — next trade daalo'); $('tOpenPrice').focus();
   }
@@ -1414,7 +1479,7 @@ function importJSON(ev) {
   $('tradeModal').addEventListener('click', e => {
     const b = e.target.closest('.chip[data-val]'); if (!b) return;
     const inp = $(b.parentElement.dataset.input); if (!inp) return;
-    inp.value = b.dataset.val; syncChips(); calcLive();
+    inp.value = b.dataset.val; if (inp.id === 'tSymbol') closeScriptBox(); syncChips(); calcLive();
   });
   ['tOpenPrice', 'tClosePrice', 'tLot', 'tClose'].forEach(id => $(id).addEventListener('input', () => { syncChips(); calcLive(); }));
   $('tOpen').addEventListener('change', onOpenChange);
