@@ -89,13 +89,13 @@ small{color:var(--text-muted)}
 .fc .fc-col-header-cell-cushion{font-size:.7rem;color:var(--text-muted);text-transform:uppercase;padding:6px 0;text-decoration:none}
 .fc .fc-daygrid-day-top{display:block}
 .fc .fc-daygrid-day-number{display:block;padding:0;width:100%;color:inherit;text-decoration:none}
-.fc .fc-daygrid-day-frame{min-height:58px}
+.fc .fc-daygrid-day-frame{min-height:46px}
 .fc .fc-day-other{opacity:.4}
 .fc .fc-daygrid-day.fc-day-today .cal-d{color:var(--primary);font-weight:800}
-.cal-cell{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px 2px;min-height:56px}
+.cal-cell{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:3px 1px;min-height:46px;line-height:1.2}
 .cal-d{font-size:.68rem;color:var(--text-muted);font-weight:600}
 .cal-p{font-size:.8rem;font-weight:800}
-.cal-n{font-size:.6rem;color:var(--text-muted)}
+.cal-n{font-size:.58rem;color:var(--text-muted);white-space:nowrap}
 .cal-sum{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:12px;font-size:.8rem;justify-content:space-between}
 @media (max-width:1200px){
   .span-7,.span-5{grid-column:span 12}
@@ -114,7 +114,17 @@ td{padding:12px 14px;border-top:1px solid #f1f5f9;font-size:.88rem}
 tr.click{cursor:pointer}
 tr.click:hover{background:#f8fafc}
 #calendar{font-size:.8rem}
+.fc table{min-width:0}
+.fc th,.fc td{padding:0}
+.fc .fc-daygrid-day-events,.fc .fc-daygrid-day-bottom{display:none}
 .fc-daygrid-event{background:transparent!important;justify-content:center}
+
+/* ---------- Funded account ---------- */
+.funded-check{display:flex;align-items:center;justify-content:center;gap:8px;text-transform:none;margin:0;cursor:pointer}
+.funded-check input{width:auto;margin:0}
+.lot-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.lot-item{border:1px solid var(--border);border-radius:12px;padding:10px 12px;overflow-wrap:anywhere}
+.lot-item b{display:block;font-size:1.15rem;margin:2px 0}
 
 /* ---------- Review view ---------- */
 .rev-toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:20px}
@@ -200,10 +210,10 @@ tr.click:hover{background:#f8fafc}
   .main{padding:14px}
   .dash-grid{gap:14px}
   .chartbox.lg{height:300px}
-  .fc .fc-daygrid-day-frame{min-height:50px}
-  .cal-cell{min-height:46px}
+  .fc .fc-daygrid-day-frame{min-height:44px}
+  .cal-cell{min-height:44px}
   .cal-p{font-size:.68rem}
-  .cal-n{display:none}
+  .cal-n{font-size:.52rem}
   .review-container{grid-template-columns:1fr;height:auto}
   .review-left{border-right:none;padding-right:0;overflow:visible}
   .period-nav{margin-left:0;width:100%;justify-content:space-between}
@@ -317,6 +327,7 @@ tr.click:hover{background:#f8fafc}
         <button class="btn btn-sm btn-outline" onclick="openAcc('Deposit')">💵 Deposit</button>
         <button class="btn btn-sm btn-outline" style="color:#ef4444" onclick="openAcc('Withdraw')">💸 Withdraw</button>
         <button class="btn btn-sm btn-outline" onclick="openTxns()">📋 Deposit / Withdraw List</button>
+        <label class="btn btn-sm btn-outline funded-check"><input type="checkbox" id="chkFunded" onchange="toggleFunded(this.checked)"> Funded Account</label>
       </div>
     </div>
     <div>
@@ -365,6 +376,11 @@ tr.click:hover{background:#f8fafc}
       </div>
 
       <div class="span-12 kpi-grid" id="metricsGrid"></div>
+
+      <div class="card span-12" id="fundedCard" style="display:none">
+        <h3>Minimum Lot <small style="text-transform:none">(max allowed = 5x, shown in brackets)</small></h3>
+        <div id="lotList" class="lot-grid"></div>
+      </div>
 
       <div class="card span-7"><h3>Equity Curve</h3><div class="chartbox lg"><canvas id="equityChart"></canvas></div></div>
       <div class="card span-5"><h3>Calendar <small style="text-transform:none">(click day = Daily Review)</small></h3><div id="calendar"></div><div id="calSummary" class="cal-sum"></div></div>
@@ -955,8 +971,25 @@ setInterval(() => { if (appReady && curView === 'dashboard') renderOpen(); }, 30
 /* =====================================================================
    DASHBOARD
    ===================================================================== */
+function toggleFunded(on) { S.funded = on; persistSettings(); renderFunded(); }
+function renderFunded() {
+  $('chkFunded').checked = !!S.funded;
+  $('fundedCard').style.display = S.funded ? 'block' : 'none';
+  if (!S.funded) return;
+  const by = {}, num = v => +v.toFixed(4);
+  trades.filter(t => !t.isAdjustment && t.lot > 0).forEach(t => {       // running trades bhi count
+    const x = by[t.symbol] || (by[t.symbol] = { min: t.lot, max: t.lot });
+    x.min = Math.min(x.min, t.lot); x.max = Math.max(x.max, t.lot);
+  });
+  $('lotList').innerHTML = Object.keys(by).sort().map(k => {
+    const x = by[k], limit = num(x.min * 5);
+    return `<div class="lot-item"><small>${esc(k)}</small><b>${num(x.min)} <span style="color:var(--primary)">(${limit})</span></b>` +
+      (x.max > limit + 1e-9 ? `<small class="down">⚠️ ${num(x.max)} lot used, above limit</small>` : '<small class="up">✓ Within limit</small>') + '</div>';
+  }).join('') || '<small>No trades yet</small>';
+}
 function loadStats() {
   renderOpen();
+  renderFunded();
   const from = $('fFrom').value, to = $('fTo').value;
   const all = tradesOnly().sort(byTime), list = all.filter(t => inRange(t, from, to));
   const st = statsOf(list);
