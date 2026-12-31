@@ -7,6 +7,9 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
 <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+<script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore-compat.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -152,6 +155,25 @@ tr.click:hover{background:#f8fafc}
 #toast.err{background:#b91c1c}
 .fab{display:none}
 
+/* ---------- Login ---------- */
+#authScreen{position:fixed;inset:0;background:var(--sidebar);z-index:5000;display:flex;overflow-y:auto;padding:16px}
+.auth-box{background:#fff;border-radius:18px;padding:26px;width:100%;max-width:400px;margin:auto}
+.auth-box h2{margin-bottom:6px}
+.auth-box input{width:100%;margin-bottom:12px}
+.auth-box .btn-primary{width:100%;padding:13px}
+.auth-tabs{display:flex;gap:6px;margin:16px 0}
+.auth-tabs .chip{flex:1;padding:10px}
+.auth-link{background:none;border:none;color:var(--primary);font-weight:600;cursor:pointer;padding:8px 0;font-size:.85rem}
+.auth-msg{font-size:.82rem;font-weight:600;margin:10px 0 0;color:#b91c1c;line-height:1.5}
+.auth-msg.ok{color:#15803d}
+.show-pass{display:flex;align-items:center;gap:6px;text-transform:none;margin:0 0 14px;cursor:pointer}
+.auth-box .show-pass input,.show-pass input{width:auto;margin:0}
+.user-box{background:#1e293b;border-radius:10px;padding:10px 12px;margin:-12px 0 8px;font-size:.8rem;overflow-wrap:anywhere}
+.user-box b{display:block}
+.user-box span{color:#94a3b8;display:block}
+#syncState{margin-top:4px;font-weight:700}
+#toast{z-index:6000!important}
+
 /* ---------- Privacy ---------- */
 .privacy .money,.privacy .metric-card div{filter:blur(6px);user-select:none}
 
@@ -187,6 +209,45 @@ tr.click:hover{background:#f8fafc}
 </head>
 <body>
 
+<div id="authScreen">
+  <div class="auth-box">
+    <h2>📈 TradeBook</h2>
+    <div id="authWait">Load ho raha he...</div>
+    <div id="authForms" style="display:none">
+      <div class="auth-tabs chips">
+        <button type="button" class="chip" id="tabLogin" onclick="authMode('login')">Login</button>
+        <button type="button" class="chip" id="tabSignup" onclick="authMode('signup')">New User</button>
+      </div>
+      <form id="authForm" onsubmit="submitAuth(event)">
+        <div id="rowName"><label>Naam</label><input type="text" id="auName" autocomplete="name" maxlength="50"></div>
+        <label>Email</label><input type="email" id="auEmail" autocomplete="username" required>
+        <div id="rowPass"><label>Password</label><input type="password" id="auPass" autocomplete="current-password"></div>
+        <div id="rowPass2"><label>Password dobara</label><input type="password" id="auPass2" autocomplete="new-password"></div>
+        <label class="show-pass" id="rowShow"><input type="checkbox" onchange="showPass(this.checked,['auPass','auPass2'])"> Password dikhao</label>
+        <button type="submit" class="btn btn-primary" id="auBtn">Login</button>
+      </form>
+      <button type="button" class="auth-link" id="auForgot" onclick="authMode('reset')">Password bhool gaye?</button>
+      <button type="button" class="auth-link" id="auBack" onclick="authMode('login')">← Login par wapas</button>
+    </div>
+    <div class="auth-msg" id="authMsg"></div>
+    <button type="button" class="auth-link" id="authOut" style="display:none" onclick="logout()">Logout</button>
+  </div>
+</div>
+
+<div id="passModal" class="modal">
+  <div class="modal-content" style="max-width:420px">
+    <h2 style="margin-bottom:16px">🔑 Change Password</h2>
+    <form class="form-grid" onsubmit="changePassword(event)">
+      <div class="span2"><label>Purana Password</label><input type="password" id="pwOld" autocomplete="current-password" required></div>
+      <div class="span2"><label>Naya Password (kam se kam 6)</label><input type="password" id="pwNew" autocomplete="new-password" required minlength="6"></div>
+      <div class="span2"><label>Naya Password dobara</label><input type="password" id="pwNew2" autocomplete="new-password" required minlength="6"></div>
+      <label class="span2 show-pass"><input type="checkbox" style="width:auto" onchange="showPass(this.checked,['pwOld','pwNew','pwNew2'])"> Password dikhao</label>
+      <button type="button" class="btn btn-outline" onclick="closeModal('passModal')">Cancel</button>
+      <button type="submit" class="btn btn-primary" id="pwBtn">Change</button>
+    </form>
+  </div>
+</div>
+
 <div class="mobile-bar">
   <button class="icon-btn" onclick="openSidebar()">☰</button>
   <span>📈 TradeBook</span>
@@ -203,6 +264,8 @@ tr.click:hover{background:#f8fafc}
     </div>
   </div>
 
+  <div class="user-box"><b id="userName"></b><span id="userEmail"></span><div id="syncState"></div></div>
+
   <button class="nav-btn active" data-view="dashboard" onclick="showView('dashboard')">📊 Dashboard</button>
   <button class="nav-btn" data-view="logs" onclick="showView('logs')">📜 Trade Logs</button>
   <button class="nav-btn" data-view="review" onclick="showView('review')">📝 Review</button>
@@ -215,6 +278,7 @@ tr.click:hover{background:#f8fafc}
         <button class="btn btn-sm btn-outline" onclick="$('importTxtFile').click()">📄 Import TXT</button>
         <button class="btn btn-sm btn-outline" onclick="$('importFile').click()">📤 Import JSON</button>
         <button class="btn btn-sm btn-outline" onclick="exportJSON()">📥 Export Backup</button>
+        <button class="btn btn-sm btn-outline" id="btnLegacy" style="display:none" onclick="uploadLegacy()">☁️ Purana device data upload</button>
       </div>
     </div>
     <div>
@@ -224,6 +288,13 @@ tr.click:hover{background:#f8fafc}
         <button class="btn btn-sm btn-outline" onclick="openAcc('Deposit')">💵 Deposit</button>
         <button class="btn btn-sm btn-outline" style="color:#ef4444" onclick="openAcc('Withdraw')">💸 Withdraw</button>
         <button class="btn btn-sm btn-outline" onclick="openTxns()">📋 Deposit / Withdraw List</button>
+      </div>
+    </div>
+    <div>
+      <button class="btn dd-btn" onclick="toggleDropdown('userMenu')">👤 Profile <span>▼</span></button>
+      <div id="userMenu" class="dd-menu">
+        <button class="btn btn-sm btn-outline" onclick="openPass()">🔑 Change Password</button>
+        <button class="btn btn-sm btn-outline" style="color:#ef4444" onclick="logout()">🚪 Logout</button>
       </div>
     </div>
     <input type="file" id="importTxtFile" accept=".txt" hidden onchange="importFromTxt(event)">
@@ -586,7 +657,7 @@ tr.click:hover{background:#f8fafc}
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const loadLS = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch { return d; } };
-const saveLS = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { toast('Storage full! Backup export karo.', 'err'); } };
+const saveLS = (k, v) => cloudSave(k, v);      // ab data logged-in user ke cloud account me jata hai
 let toastT;
 function toast(msg, type) {
   const t = $('toast'); t.textContent = msg; t.className = 'show' + (type === 'err' ? ' err' : '');
@@ -607,13 +678,13 @@ const NON_MISTAKE = ['Perfect Entry','Old Data','Bulk',''];
 const tagLabel = v => (TAGS.find(t => t[0] === v) || [v, v || '-'])[1];
 const DEFAULT_SCRIPTS = { GOLD:100, NIFTY:50, BANKNIFTY:15, CRUDEOIL:100 };
 
-let S = Object.assign({ tz:'Asia/Kolkata', brokerTz:'Asia/Kolkata', cur:'$' }, loadLS('tj_settings', {}));
-let trades = loadLS('tj_trades', null) ?? loadLS('tj_v3_trades_Krunal', []);     // purana Krunal data auto-migrate
-let config = Object.assign({ target:5000 }, loadLS('tj_config', null) ?? loadLS('tj_v3_config_Krunal', {}));
-delete config.balance;                                                           // balance ab hamesha trades se calculate hota hai
-let scriptConfig = loadLS('tj_scripts', null) ?? loadLS('tj_v3_script_config_Krunal', null) ?? { ...DEFAULT_SCRIPTS };
-let reviews = loadLS('tj_reviews', {});
-let lastEntry = loadLS('tj_last_entry', {});
+const defaultSettings = () => ({ tz:'Asia/Kolkata', brokerTz:'Asia/Kolkata', cur:'$' });
+let S = defaultSettings();
+let trades = [];
+let config = { target:5000 };                       // balance hamesha trades se calculate hota hai
+let scriptConfig = { ...DEFAULT_SCRIPTS };
+let reviews = {};
+let lastEntry = {};
 
 let curView = 'dashboard', editId = null, formImages = [], logLimit = 100;
 let eChart, wlChart, mChart, wChart, revChartObj, candleChart, calendar;
@@ -716,32 +787,39 @@ function normalizeTrade(t) {
 }
 function saveAll() { saveLS('tj_trades', trades); saveLS('tj_config', config); }
 function persistSettings() { saveLS('tj_settings', S); }
-trades.forEach(normalizeTrade);
-saveAll(); persistSettings(); saveLS('tj_scripts', scriptConfig);
 
 /* =====================================================================
    IndexedDB (images)  - same DB name, purani images safe rahengi
    ===================================================================== */
-let db;
-const dbReady = new Promise(res => {
-  const r = indexedDB.open('TradeBookDB', 1);
-  r.onupgradeneeded = e => { const d = e.target.result; if (!d.objectStoreNames.contains('images')) d.createObjectStore('images', { keyPath: 'tradeId' }); };
-  r.onsuccess = e => { db = e.target.result; res(db); };
-  r.onerror = () => res(null);
-});
-async function dbTx(mode, fn) {
-  await dbReady; if (!db) return undefined;
-  return new Promise(res => {
-    const tx = db.transaction('images', mode), st = tx.objectStore('images');
-    let out; const rq = fn(st); if (rq) rq.onsuccess = () => out = rq.result;
-    tx.oncomplete = () => res(out); tx.onerror = () => res(undefined);
-  });
+const imgCol = () => udoc().collection('images');
+const imgDocs = async id => (await imgCol().where('tradeId', '==', id).get()).docs;
+const hadImages = id => !!(known.trades.get(String(id)) || {}).hasImg;
+const getImagesFromDB = async id => {
+  try { return (await imgDocs(id)).map(d => d.data()).sort((a, b) => a.i - b.i).map(x => x.data); }
+  catch (e) { console.error(e); return []; }
+};
+async function saveImagesToDB(id, arr) {
+  let old = [];
+  if (hadImages(id)) { try { old = await imgDocs(id); } catch (e) { console.error(e); } }
+  for (let i = 0; i < arr.length; i++) {
+    let data = arr[i], q = 0.5;                          // Firestore me ek document max 1 MB
+    while (data.length > 900000 && q > 0.05) { data = await compressImage(data, q); q -= 0.15; }
+    if (data.length > 900000) { toast('Ek image bahut badi hai, save nahi hui', 'err'); continue; }
+    track(imgCol().doc(`${id}_${i}`).set({ tradeId: id, i, data }));
+  }
+  old.filter(d => d.data().i >= arr.length).forEach(d => track(d.ref.delete()));
 }
-const getImagesFromDB = async id => { const r = await dbTx('readonly', st => st.get(id)); return r ? r.data : []; };
-const saveImagesToDB = (id, arr) => dbTx('readwrite', st => st.put({ tradeId: id, data: arr }));
-const deleteImagesFromDB = id => dbTx('readwrite', st => st.delete(id));
-const clearImagesDB = () => dbTx('readwrite', st => st.clear());
-const getAllImages = async () => (await dbTx('readonly', st => st.getAll())) || [];
+async function deleteImagesFromDB(id) {
+  if (!hadImages(id)) return;
+  try { (await imgDocs(id)).forEach(d => track(d.ref.delete())); } catch (e) { console.error(e); }
+}
+async function clearImagesDB() { (await imgCol().get()).docs.forEach(d => track(d.ref.delete())); }
+async function getAllImages() {
+  const map = {};
+  (await imgCol().get()).docs.map(d => d.data()).sort((a, b) => a.i - b.i)
+    .forEach(x => (map[x.tradeId] = map[x.tradeId] || []).push(x.data));
+  return Object.keys(map).map(k => ({ tradeId: Number(k), data: map[k] }));
+}
 
 function fileToDataURL(f) { return new Promise(res => { const r = new FileReader(); r.onload = e => res(e.target.result); r.readAsDataURL(f); }); }
 function compressImage(src, quality = 0.6) {
@@ -770,7 +848,7 @@ function openSidebar() { $('sidebar').classList.add('open'); $('scrim').classLis
 function closeSidebar() { $('sidebar').classList.remove('open'); $('scrim').classList.remove('open'); }
 function toggleDropdown(id) {
   const m = $(id), show = m.style.display !== 'flex';
-  $('dataMenu').style.display = 'none'; $('accMenu').style.display = 'none';
+  ['dataMenu', 'accMenu', 'userMenu'].forEach(x => $(x).style.display = 'none');
   m.style.display = show ? 'flex' : 'none';
 }
 function openModal(id) { $(id).style.display = 'flex'; }
@@ -1270,6 +1348,7 @@ async function editTrade(id) {
   $('modalTitle').textContent = 'Edit Trade'; $('btnNext').style.display = 'none';
   fillForm(t);                                       // symbol, tag, mistakeDetail sab prefill
   formImages = [...(await getImagesFromDB(id))]; renderThumbs();
+  if (t.hasImg && !formImages.length) return toast('Images load nahi hui. Internet check karke dobara Edit karo', 'err');
   openModal('tradeModal');
 }
 async function copyTrade(id) {
@@ -1313,7 +1392,7 @@ async function saveTrade(close) {
   };
 
   if (formImages.length) await saveImagesToDB(id, formImages); else await deleteImagesFromDB(id);
-  if (editId) { const i = trades.findIndex(x => x.id === editId); trades[i] = t; } else trades.push(t);
+  const at = trades.findIndex(x => x.id === id); if (at >= 0) trades[at] = t; else trades.push(t);
 
   lastEntry = { symbol, tf: t.tf, type, lot, strategy: t.strategy }; saveLS('tj_last_entry', lastEntry);
   saveAll(); refreshView();
@@ -1354,8 +1433,9 @@ function saveAcc() {
   const m = $('accType').value, a = parseFloat($('accAmount').value), ts = inputToTs($('accDate').value);
   if (!(a > 0)) return toast('Amount daalo', 'err'); if (isNaN(ts)) return toast('Date daalo', 'err');
   const fields = { openTs: ts, strategy: m, type: m.toUpperCase(), pnl: m === 'Deposit' ? a : -a, isAdjustment: true, lot: 0 };
-  if (editAccId) { const i = trades.findIndex(x => x.id === editAccId); trades[i] = Object.assign(trades[i], fields); }
-  else trades.push(Object.assign({ id: uid() }, fields));
+  const at = trades.findIndex(x => x.id === editAccId);
+  if (at >= 0) Object.assign(trades[at], fields);
+  else trades.push(Object.assign({ id: editAccId || uid() }, fields));
   const wasEdit = !!editAccId; editAccId = null;
   saveAll(); closeModal('accModal'); refreshView();
   if ($('txnModal').style.display === 'flex') renderTxns();
@@ -1438,7 +1518,9 @@ function importFromTxt(ev) {
   r.readAsText(f);
 }
 async function exportJSON() {
-  const media = {}; (await getAllImages()).forEach(r => media[r.tradeId] = r.data);
+  const media = {};
+  try { (await getAllImages()).forEach(r => media[r.tradeId] = r.data); } catch (e) { console.error(e); }
+  if (trades.some(t => t.hasImg && !media[t.id]) && !confirm('Kuch images load nahi hui (internet check karo). Phir bhi backup le?')) return;
   const blob = new Blob([JSON.stringify({ version: 4, exportDate: new Date().toISOString(), settings: S, config, scripts: scriptConfig, reviews, trades, media })], { type: 'application/json' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
   a.download = `TradeBook_Backup_${todayKey()}.json`; a.click(); toast('Backup downloaded ✓');
@@ -1464,6 +1546,329 @@ function importJSON(ev) {
   };
   r.readAsText(f);
 }
+
+/* =====================================================================
+   FIREBASE CONFIG  -  yahan apne Firebase project ki details paste karo
+   ===================================================================== */
+const FIREBASE_CONFIG = {
+  apiKey: 'AIzaSyCgwiAyZcV0omHYqqmdkb_k0W_StEF9a_0',
+  authDomain: 'tradebook-bc3ef.firebaseapp.com',
+  projectId: 'tradebook-bc3ef',
+  appId: '1:48921750731:web:c040b21164d6542ad3ff4e'
+};
+const LOGOUT_AFTER = 5 * 60 * 60 * 1000;          // page itni der BAND rahe tabhi logout
+
+/* =====================================================================
+   CLOUD SYNC  -  har user ka data sirf users/{uid}/... me
+   ===================================================================== */
+let auth, fs, user = null;
+let known = { trades: new Map(), reviews: new Map(), config: '', settings: '', scripts: '' };   // cloud me abhi kya hai
+let unsubs = [], appReady = false, pending = 0, leaving = false;
+const resetKnown = () => {                          // default se badle tabhi cloud me likho
+  known.config = stable({ target: 5000 }); known.settings = stable(defaultSettings()); known.scripts = stable(DEFAULT_SCRIPTS);
+};
+
+const udoc = () => fs.collection('users').doc(user.uid);
+const stable = v => JSON.stringify(v, (k, x) => x && typeof x === 'object' && !Array.isArray(x)
+  ? Object.keys(x).sort().reduce((o, key) => (o[key] = x[key], o), {}) : x);
+const clone = v => JSON.parse(JSON.stringify(v));
+
+function track(p) {                                // offline me promise wait karta hai, isliye await nahi karte
+  pending++; showSync();
+  p.catch(e => { console.error(e); toast(e.code === 'permission-denied' ? 'Save nahi hua: Firestore Rules check karo' : 'Cloud save failed: ' + (e.code || e.message), 'err'); })
+   .finally(() => { pending--; showSync(); });
+}
+function showSync() {
+  $('syncState').textContent = !navigator.onLine ? '🔴 Offline (net aane par sync hoga)' : pending ? '🟡 Syncing...' : '🟢 Synced';
+}
+window.addEventListener('online', showSync);
+window.addEventListener('offline', showSync);
+
+function cloudSave(key, value) {
+  if (key === 'tj_last_entry') { try { localStorage.setItem('tj_last_entry_' + user?.uid, JSON.stringify(value)); } catch {} return; }
+  if (!user || !appReady) return;
+  if (key === 'tj_trades') return syncCollection('trades', value.map(t => [String(t.id), t]));
+  if (key === 'tj_reviews') return syncCollection('reviews', Object.entries(value));
+  const name = { tj_config: 'config', tj_settings: 'settings', tj_scripts: 'scripts' }[key];
+  if (!name || known[name] === stable(value)) return;
+  known[name] = stable(value);
+  track(udoc().collection('meta').doc(name).set({ v: clone(value) }));
+}
+
+/* sirf badle hue / delete hue documents hi likhta hai */
+function syncCollection(name, entries) {
+  const col = udoc().collection(name), old = known[name], next = new Map(), ops = [];
+  entries.forEach(([id, obj]) => {
+    const data = clone(obj); next.set(id, data);
+    if (!old.has(id) || stable(old.get(id)) !== stable(data)) ops.push(b => b.set(col.doc(id), data));
+  });
+  old.forEach((v, id) => { if (!next.has(id)) ops.push(b => b.delete(col.doc(id))); });
+  known[name] = next;
+  for (let i = 0; i < ops.length; i += 400) {
+    const batch = fs.batch(); ops.slice(i, i + 400).forEach(op => op(batch)); track(batch.commit());
+  }
+}
+
+/* cloud se data lana + dusre device ke changes live lena */
+function startSync() {
+  resetKnown();
+  const state = {};                                 // har source: { server, empty }
+  let waited = false, redrawT;
+  const check = () => {
+    if (appReady) return;
+    const all = Object.values(state);
+    if (all.length < 3) return;
+    const fresh = all.every(x => x.server);
+    const cached = waited && all.some(x => !x.empty);     // net slow / offline: device ka cache use karo
+    if (fresh || cached) openApp();
+  };
+  const redraw = () => {
+    if (!appReady) return;
+    clearTimeout(redrawT);
+    redrawT = setTimeout(() => {
+      setTzLabels(); renderSymbolChips(); syncChips(); refreshNotesSafe();
+      if ($('txnModal').style.display === 'flex') renderTxns();
+      if ($('settingsModal').style.display === 'flex') renderMasterScripts();
+    }, 150);
+  };
+  const fail = e => { console.error(e); lockScreen(e.code === 'permission-denied'
+    ? 'Data load nahi hua: Firestore Rules set / publish karo (permission denied).'
+    : 'Data load nahi hua: ' + (e.code || e.message)); };
+
+  ['trades', 'reviews', 'meta'].forEach(name => {
+    unsubs.push(udoc().collection(name).onSnapshot({ includeMetadataChanges: true }, snap => {
+      let changed = false;
+      snap.docChanges().forEach(c => {
+        const id = c.doc.id, gone = c.type === 'removed';
+        const data = gone ? null : clone(c.doc.data());
+        if (name === 'meta') {
+          if (gone || known[id] === stable(data.v)) return;
+          known[id] = stable(data.v); changed = true;
+          if (id === 'config') config = Object.assign({ target: 5000 }, data.v);
+          if (id === 'settings') S = Object.assign(defaultSettings(), data.v);
+          if (id === 'scripts') scriptConfig = data.v;
+          return;
+        }
+        const map = known[name];
+        if (gone ? !map.has(id) : map.has(id) && stable(map.get(id)) === stable(data)) return;   // apna hi change
+        changed = true;
+        if (gone) map.delete(id); else map.set(id, data);
+        if (name === 'reviews') { if (gone) delete reviews[id]; else reviews[id] = clone(data); return; }
+        const i = trades.findIndex(t => String(t.id) === id);
+        if (gone) { if (i >= 0) trades.splice(i, 1); }
+        else if (i >= 0) trades[i] = normalizeTrade(clone(data)); else trades.push(normalizeTrade(clone(data)));
+      });
+      state[name] = { server: !snap.metadata.fromCache, empty: snap.empty };
+      if (changed) redraw();
+      check();
+    }, fail));
+  });
+  setTimeout(() => {
+    waited = true; check();
+    if (!appReady && user) lockScreen('Data load ho raha he... internet connection check karo.');
+  }, 6000);
+}
+/* likhte waqt notes box overwrite na ho */
+function refreshNotesSafe() {
+  const a = document.activeElement;
+  if (curView === 'review' && a && a.closest && a.closest('.notes-grid')) return;
+  refreshView();
+}
+
+function openApp() {
+  appReady = true;
+  lastEntry = loadLS('tj_last_entry_' + user.uid, {});
+  $('authScreen').style.display = 'none';
+  setTzLabels(); renderSymbolChips(); showSync();
+  revAnchor = todayKey(); refreshView();
+  startHeartbeat();
+  offerLegacy();
+}
+
+/* =====================================================================
+   5 GHANTE BAND = LOGOUT
+   ===================================================================== */
+const seenKey = () => 'tj_seen_' + user.uid;
+const touch = () => { if (user) { try { localStorage.setItem(seenKey(), Date.now()); } catch {} } };
+const expired = () => { const t = +localStorage.getItem(seenKey()); return t > 0 && Date.now() - t > LOGOUT_AFTER; };
+let beat;
+function startHeartbeat() {
+  touch(); clearInterval(beat); beat = setInterval(touch, 30000);
+}
+document.addEventListener('visibilitychange', () => { if (appReady) touch(); });
+window.addEventListener('pagehide', () => { if (appReady) touch(); });
+window.addEventListener('pageshow', e => { if (e.persisted && user && expired()) expireSession(); });
+async function expireSession() {
+  appReady = false; clearInterval(beat);
+  sessionStorage.setItem('tj_expired', '1');
+  await auth.signOut(); location.reload();
+}
+
+/* =====================================================================
+   LOGIN / SIGNUP / RESET / CHANGE PASSWORD / LOGOUT
+   ===================================================================== */
+let aMode = 'login';
+function authMsg(text, ok) { $('authMsg').textContent = text || ''; $('authMsg').className = 'auth-msg' + (ok ? ' ok' : ''); }
+function showPass(on, ids) { ids.forEach(id => $(id).type = on ? 'text' : 'password'); }
+function authMode(m) {
+  aMode = m; authMsg('');
+  $('authWait').style.display = 'none'; $('authForms').style.display = 'block'; $('authOut').style.display = 'none';
+  $('rowName').style.display = $('rowPass2').style.display = m === 'signup' ? 'block' : 'none';
+  $('rowPass').style.display = m === 'reset' ? 'none' : 'block';
+  $('rowShow').style.display = m === 'reset' ? 'none' : 'flex';
+  $('auForgot').style.display = m === 'login' ? 'inline-block' : 'none';
+  $('auBack').style.display = m === 'reset' ? 'inline-block' : 'none';
+  $('auPass').autocomplete = m === 'signup' ? 'new-password' : 'current-password';
+  $('tabLogin').classList.toggle('active', m === 'login'); $('tabSignup').classList.toggle('active', m === 'signup');
+  $('auBtn').textContent = m === 'login' ? 'Login' : m === 'signup' ? 'Account Banao' : 'Reset Link Bhejo';
+}
+function lockScreen(text) {                        // loading / error state
+  $('authScreen').style.display = 'flex'; $('authForms').style.display = 'none'; $('authWait').style.display = 'none';
+  $('authOut').style.display = user ? 'inline-block' : 'none'; authMsg(text);
+}
+function authError(e) {
+  const m = {
+    'auth/invalid-credential': 'Email ya password galat hai', 'auth/invalid-login-credentials': 'Email ya password galat hai',
+    'auth/wrong-password': 'Password galat hai', 'auth/user-not-found': 'Email ya password galat hai',
+    'auth/email-already-in-use': 'Is email se account pehle se hai, Login karo', 'auth/invalid-email': 'Email sahi nahi hai',
+    'auth/weak-password': 'Password kam se kam 6 characters ka rakho', 'auth/too-many-requests': 'Bahut zyada try. Thodi der baad karo',
+    'auth/network-request-failed': 'Internet check karo', 'auth/user-disabled': 'Ye account band kar diya gaya hai',
+    'auth/admin-restricted-operation': 'Naya account banana band hai. Admin se baat karo',
+    'auth/operation-not-allowed': 'Firebase me Email/Password login enable nahi hai'
+  };
+  return m[e.code] || e.message;
+}
+async function submitAuth(ev) {
+  ev.preventDefault();
+  const email = $('auEmail').value.trim(), pass = $('auPass').value, name = $('auName').value.trim();
+  if (aMode !== 'reset' && !pass) return authMsg('Password daalo');
+  if (aMode === 'signup') {
+    if (!name) return authMsg('Naam daalo');
+    if (pass.length < 6) return authMsg('Password kam se kam 6 characters ka rakho');
+    if (pass !== $('auPass2').value) return authMsg('Dono password same nahi hai');
+  }
+  $('auBtn').disabled = true; authMsg('');
+  try {
+    if (aMode === 'login') await auth.signInWithEmailAndPassword(email, pass);
+    else if (aMode === 'signup') {
+      const c = await auth.createUserWithEmailAndPassword(email, pass);
+      await c.user.updateProfile({ displayName: name }); $('userName').textContent = name;
+    } else {
+      await auth.sendPasswordResetEmail(email);
+      authMsg('Agar ye email registered hai to reset link bhej diya hai (Spam folder bhi dekho).', true);
+    }
+  } catch (e) { console.error(e); authMsg(authError(e)); }
+  $('auBtn').disabled = false;
+}
+function openPass() { ['pwOld', 'pwNew', 'pwNew2'].forEach(id => $(id).value = ''); closeSidebar(); openModal('passModal'); }
+async function changePassword(ev) {
+  ev.preventDefault();
+  if ($('pwNew').value !== $('pwNew2').value) return toast('Naye password same nahi hai', 'err');
+  $('pwBtn').disabled = true;
+  try {
+    await user.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(user.email, $('pwOld').value));
+    await user.updatePassword($('pwNew').value);
+    closeModal('passModal'); toast('Password change ho gaya ✓');
+  } catch (e) {
+    console.error(e);
+    toast(['auth/invalid-credential', 'auth/wrong-password', 'auth/invalid-login-credentials'].includes(e.code) ? 'Purana password galat hai' : authError(e), 'err');
+  }
+  $('pwBtn').disabled = false;
+}
+/* logout: device se data bhi saaf, taki agla user na dekh sake */
+async function logout() {
+  if (!confirm('Logout karna hai?')) return;
+  const synced = await Promise.race([fs.waitForPendingWrites().then(() => true), new Promise(r => setTimeout(() => r(false), 5000))]);
+  if (!synced && !confirm('Kuch data abhi cloud me sync nahi hua (internet check karo).\nAbhi logout karoge to wo agli baar isi device pe login karne par sync hoga. Logout kare?')) return;
+  leaving = true; appReady = false; clearInterval(beat); localStorage.removeItem(seenKey());
+  unsubs.forEach(u => u()); unsubs = [];
+  await auth.signOut();
+  if (synced) { try { await fs.terminate(); await fs.clearPersistence(); } catch (e) { console.warn(e); } }
+  location.reload();
+}
+
+function startAuth() {
+  if (typeof firebase === 'undefined') return lockScreen('Firebase load nahi hua. Internet check karke page refresh karo.');
+  if (location.protocol === 'file:') return lockScreen('Login file ko double-click karke nahi chalega. Is file ko hosting (Netlify / Firebase Hosting) par daalo aur uska https link kholo.');
+  if (FIREBASE_CONFIG.apiKey.startsWith('PASTE_')) return lockScreen('Setup baaki hai: is file me FIREBASE_CONFIG me apni Firebase details paste karo.');
+  firebase.initializeApp(FIREBASE_CONFIG);
+  auth = firebase.auth(); fs = firebase.firestore();
+  fs.settings({ ignoreUndefinedProperties: true, merge: true });
+  fs.enablePersistence({ synchronizeTabs: true }).catch(e => console.warn('Offline cache off:', e.code));
+
+  let first = true;
+  auth.onAuthStateChanged(async u => {
+    if (user && (!u || u.uid !== user.uid)) return leaving ? undefined : location.reload();   // dusre tab me logout / user badla
+    if (user) return;
+    const restored = first; first = false;
+    if (!u) {
+      authMode('login');
+      if (sessionStorage.getItem('tj_expired')) { sessionStorage.removeItem('tj_expired'); authMsg('5 ghante se zyada band tha, dobara login karo.'); }
+      return;
+    }
+    user = u;
+    if (restored && expired()) return expireSession();
+    if (!restored) localStorage.removeItem(seenKey());
+    $('userName').textContent = u.displayName || u.email.split('@')[0];
+    $('userEmail').textContent = u.email;
+    lockScreen('Data load ho raha he...'); $('authMsg').className = 'auth-msg ok';
+    startSync();
+  });
+}
+
+/* =====================================================================
+   PURANA LOCAL DATA  ->  logged-in account  (purana data delete nahi hota)
+   ===================================================================== */
+function legacyData() {
+  const trades = loadLS('tj_trades', null) ?? loadLS('tj_v3_trades_Krunal', []);
+  return {
+    trades,
+    config: loadLS('tj_config', null) ?? loadLS('tj_v3_config_Krunal', null),
+    scripts: loadLS('tj_scripts', null) ?? loadLS('tj_v3_script_config_Krunal', null),
+    reviews: loadLS('tj_reviews', {}),
+    settings: loadLS('tj_settings', null)
+  };
+}
+function legacyImages() {
+  return new Promise(res => {
+    const r = indexedDB.open('TradeBookDB', 1);
+    r.onupgradeneeded = e => e.target.result.createObjectStore('images', { keyPath: 'tradeId' });
+    r.onerror = () => res([]);
+    r.onsuccess = e => {
+      const d = e.target.result;
+      if (!d.objectStoreNames.contains('images')) return res([]);
+      const q = d.transaction('images').objectStore('images').getAll();
+      q.onsuccess = () => res(q.result || []); q.onerror = () => res([]);
+    };
+  });
+}
+function offerLegacy() {
+  const n = legacyData().trades.length, done = localStorage.getItem('tj_migrated');
+  $('btnLegacy').style.display = n && (!done || done === user.uid) ? '' : 'none';   // dusre user ko nahi dikhega
+  if (n && !done && !trades.length) uploadLegacy();
+}
+async function uploadLegacy() {
+  const d = legacyData();
+  if (!confirm(`Is device pe purana data mila (${d.trades.length} entries).\n\nIsse "${user.email}" account me upload kare?\nYe aapka data hai tabhi OK dabao.`)) return;
+  const have = new Set(trades.map(t => String(t.id)));
+  const add = clone(d.trades).map(normalizeTrade).filter(t => !have.has(String(t.id)));
+  const imgs = new Map((await legacyImages()).map(r => [String(r.tradeId), r.data]));
+  for (const t of add) {
+    const list = imgs.get(String(t.id)) || [];
+    t.hasImg = list.length > 0;
+    if (list.length) await saveImagesToDB(t.id, list);
+  }
+  trades.push(...add);
+  if (d.config) { config = Object.assign(config, d.config); delete config.balance; }
+  if (d.scripts) scriptConfig = Object.assign({}, scriptConfig, d.scripts);
+  if (d.settings) S = Object.assign(S, d.settings);
+  reviews = Object.assign({}, d.reviews, reviews);
+  saveAll(); persistSettings(); saveLS('tj_scripts', scriptConfig); saveLS('tj_reviews', reviews);
+  localStorage.setItem('tj_migrated', user.uid);
+  renderSymbolChips(); refreshView();
+  toast(`${add.length} entries account me upload ho gayi ✓`);
+}
+
 
 /* =====================================================================
    INIT
@@ -1504,7 +1909,7 @@ function importJSON(ev) {
   document.querySelectorAll('.modal').forEach(m => m.addEventListener('mousedown', e => { if (e.target === m && m.id !== 'tradeModal') m.style.display = 'none'; }));
 
   revAnchor = todayKey();
-  refreshView();
+  startAuth();                                        // login ke baad hi data load hota hai
 })();
 </script>
 </body>
