@@ -220,7 +220,7 @@ tr.click:hover{background:#f8fafc}
 <div id="authScreen">
   <div class="auth-box">
     <h2>📈 TradeBook<small class="made">Made by Krunal Goswami</small></h2>
-    <div id="authWait">Load ho raha he...</div>
+    <div id="authWait">Loading...</div>
     <div id="authForms" style="display:none">
       <div class="auth-tabs chips">
         <button type="button" class="chip" id="tabLogin" onclick="authMode('login')">Login</button>
@@ -230,12 +230,12 @@ tr.click:hover{background:#f8fafc}
         <div id="rowName"><label>Naam</label><input type="text" id="auName" autocomplete="name" maxlength="50"></div>
         <label>Email</label><input type="email" id="auEmail" autocomplete="username" required>
         <div id="rowPass"><label>Password</label><input type="password" id="auPass" autocomplete="current-password"></div>
-        <div id="rowPass2"><label>Password dobara</label><input type="password" id="auPass2" autocomplete="new-password"></div>
-        <label class="show-pass" id="rowShow"><input type="checkbox" onchange="showPass(this.checked,['auPass','auPass2'])"> Password dikhao</label>
+        <div id="rowPass2"><label>Reenter Password</label><input type="password" id="auPass2" autocomplete="new-password"></div>
+        <label class="show-pass" id="rowShow"><input type="checkbox" onchange="showPass(this.checked,['auPass','auPass2'])"> Show Password</label>
         <button type="submit" class="btn btn-primary" id="auBtn">Login</button>
       </form>
-      <button type="button" class="auth-link" id="auForgot" onclick="authMode('reset')">Password bhool gaye?</button>
-      <button type="button" class="auth-link" id="auBack" onclick="authMode('login')">← Login par wapas</button>
+      <button type="button" class="auth-link" id="auForgot" onclick="authMode('reset')">Forgot Password?</button>
+      <button type="button" class="auth-link" id="auBack" onclick="authMode('login')">← Back to Login</button>
     </div>
     <div class="auth-msg" id="authMsg"></div>
     <div id="authUid"></div>
@@ -256,10 +256,10 @@ tr.click:hover{background:#f8fafc}
   <div class="modal-content" style="max-width:420px">
     <h2 style="margin-bottom:16px">🔑 Change Password</h2>
     <form class="form-grid" onsubmit="changePassword(event)">
-      <div class="span2"><label>Purana Password</label><input type="password" id="pwOld" autocomplete="current-password" required></div>
-      <div class="span2"><label>Naya Password (kam se kam 6)</label><input type="password" id="pwNew" autocomplete="new-password" required minlength="6"></div>
-      <div class="span2"><label>Naya Password dobara</label><input type="password" id="pwNew2" autocomplete="new-password" required minlength="6"></div>
-      <label class="span2 show-pass"><input type="checkbox" style="width:auto" onchange="showPass(this.checked,['pwOld','pwNew','pwNew2'])"> Password dikhao</label>
+      <div class="span2"><label>Old Password</label><input type="password" id="pwOld" autocomplete="current-password" required></div>
+      <div class="span2"><label>New Password (Minimum 6)</label><input type="password" id="pwNew" autocomplete="new-password" required minlength="6"></div>
+      <div class="span2"><label>Reenter New Password</label><input type="password" id="pwNew2" autocomplete="new-password" required minlength="6"></div>
+      <label class="span2 show-pass"><input type="checkbox" style="width:auto" onchange="showPass(this.checked,['pwOld','pwNew','pwNew2'])"> Show Password</label>
       <button type="button" class="btn btn-outline" onclick="closeModal('passModal')">Cancel</button>
       <button type="submit" class="btn btn-primary" id="pwBtn">Change</button>
     </form>
@@ -296,7 +296,7 @@ tr.click:hover{background:#f8fafc}
         <button class="btn btn-sm btn-outline" onclick="$('importTxtFile').click()">📄 Import TXT</button>
         <button class="btn btn-sm btn-outline" onclick="$('importFile').click()">📤 Import JSON</button>
         <button class="btn btn-sm btn-outline" onclick="exportJSON()">📥 Export Backup</button>
-        <button class="btn btn-sm btn-outline" id="btnLegacy" style="display:none" onclick="uploadLegacy()">☁️ Purana device data upload</button>
+        <button class="btn btn-sm btn-outline" id="btnLegacy" style="display:none" onclick="uploadLegacy()">☁️ Old device data upload</button>
       </div>
     </div>
     <div>
@@ -324,8 +324,8 @@ tr.click:hover{background:#f8fafc}
 <div class="main" id="main">
   <div class="pc-made">Made by Krunal Goswami</div>
 
-  <div class="notice" id="adminBar"><span></span><button class="btn btn-sm btn-primary" onclick="openUsers()">Dekho</button></div>
-  <div class="notice" id="backupBar"><span></span><button class="btn btn-sm btn-primary" onclick="exportJSON()">📥 Backup Lo</button><button class="btn btn-sm btn-outline" onclick="snoozeBackup()">Kal yaad dilao</button></div>
+  <div class="notice" id="adminBar"><span></span><button class="btn btn-sm btn-primary" onclick="openUsers()">Show</button></div>
+  <div class="notice" id="backupBar"><span></span><button class="btn btn-sm btn-primary" onclick="exportJSON()">📥 Download Backup</button><button class="btn btn-sm btn-outline" onclick="snoozeBackup()">Remind me tomorrow</button></div>
 
   <!-- ================= DASHBOARD ================= -->
   <div id="view-dashboard" class="view active">
@@ -1752,12 +1752,12 @@ function lockScreen(text) {                        // loading / error state
 }
 function authError(e) {
   const m = {
-    'auth/invalid-credential': 'Email ya password galat hai', 'auth/invalid-login-credentials': 'Email ya password galat hai',
+    'auth/invalid-credential': 'Email ya password galat hai', 'auth/invalid-login-credentials': 'Wrong Email or password',
     'auth/wrong-password': 'Password galat hai', 'auth/user-not-found': 'Email ya password galat hai',
-    'auth/email-already-in-use': 'Is email se account pehle se hai, Login karo', 'auth/invalid-email': 'Email sahi nahi hai',
-    'auth/weak-password': 'Password kam se kam 6 characters ka rakho', 'auth/too-many-requests': 'Bahut zyada try. Thodi der baad karo',
-    'auth/network-request-failed': 'Internet check karo', 'auth/user-disabled': 'Ye account band kar diya gaya hai',
-    'auth/admin-restricted-operation': 'Naya account banana band hai. Admin se baat karo',
+    'auth/email-already-in-use': 'Is email se account pehle se hai, Login karo', 'auth/invalid-email': 'Wrong Email',
+    'auth/weak-password': 'Password kam se kam 6 characters ka rakho', 'auth/too-many-requests': 'Try after sometimes',
+    'auth/network-request-failed': 'Internet check karo', 'auth/user-disabled': 'Account Closed',
+    'auth/admin-restricted-operation': 'Contact to Admin',
     'auth/operation-not-allowed': 'Firebase me Email/Password login enable nahi hai'
   };
   return m[e.code] || e.message;
@@ -1857,7 +1857,7 @@ async function startGate() {
   unsubs.push(ref.onSnapshot({ includeMetadataChanges: true }, snap => {
     const status = snap.exists ? snap.data().status : null;
     if (status === 'approved') {
-      if (!started) { started = true; lockScreen('Data load ho raha he...'); startSync(); }
+      if (!started) { started = true; lockScreen('Loading...'); startSync(); }
       return;
     }
     if (started) { if (!snap.metadata.fromCache) location.reload(); return; }   // access wapas le liya
