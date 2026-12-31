@@ -177,6 +177,15 @@ tr.click:hover{background:#f8fafc}
 .notice span{flex:1;min-width:200px}
 #authUid{display:none;font-size:.75rem;color:var(--text-muted);margin-top:12px;overflow-wrap:anywhere;user-select:all}
 
+/* ---------- Open positions ---------- */
+.open-card{border-color:var(--warning);border-left:4px solid var(--warning);margin-bottom:20px}
+.pos-row{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;border-top:1px solid #f1f5f9;padding:12px 0}
+.pos-row:last-child{padding-bottom:0}
+.pos-info{flex:1;min-width:220px;overflow-wrap:anywhere}
+.pos-btns{display:flex;gap:6px}
+.live{color:#b45309;font-weight:700;white-space:nowrap}
+.btn-run{background:#fef3c7;color:#92400e}
+
 /* ---------- Privacy ---------- */
 .privacy .money,.privacy .metric-card div{filter:blur(6px);user-select:none}
 
@@ -208,18 +217,13 @@ tr.click:hover{background:#f8fafc}
   .filter-header{padding:12px}
   .metric-card div{font-size:1.05rem}
 }
-.made{display:block;font-size:.65rem;font-weight:600;color:#94a3b8;line-height:1.3;white-space:nowrap}
-.main{position:relative}
-.pc-made{position:absolute;top:7px;right:30px;font-size:.72rem;font-weight:700;color:var(--text-muted);opacity:.65}
-@media (max-width:900px){ .pc-made{display:none} }
-  
 </style>
 </head>
 <body>
 
 <div id="authScreen">
   <div class="auth-box">
-    <h2>📈 TradeBook<small class="made">Made by Krunal Goswami</small></h2>
+    <h2>📈 TradeBook</h2>
     <div id="authWait">Loading...</div>
     <div id="authForms" style="display:none">
       <div class="auth-tabs chips">
@@ -227,14 +231,14 @@ tr.click:hover{background:#f8fafc}
         <button type="button" class="chip" id="tabSignup" onclick="authMode('signup')">New User</button>
       </div>
       <form id="authForm" onsubmit="submitAuth(event)">
-        <div id="rowName"><label>Naam</label><input type="text" id="auName" autocomplete="name" maxlength="50"></div>
+        <div id="rowName"><label>Name</label><input type="text" id="auName" autocomplete="name" maxlength="50"></div>
         <label>Email</label><input type="email" id="auEmail" autocomplete="username" required>
         <div id="rowPass"><label>Password</label><input type="password" id="auPass" autocomplete="current-password"></div>
-        <div id="rowPass2"><label>Reenter Password</label><input type="password" id="auPass2" autocomplete="new-password"></div>
-        <label class="show-pass" id="rowShow"><input type="checkbox" onchange="showPass(this.checked,['auPass','auPass2'])"> Show Password</label>
+        <div id="rowPass2"><label>Confirm Password</label><input type="password" id="auPass2" autocomplete="new-password"></div>
+        <label class="show-pass" id="rowShow"><input type="checkbox" onchange="showPass(this.checked,['auPass','auPass2'])"> Password dikhao</label>
         <button type="submit" class="btn btn-primary" id="auBtn">Login</button>
       </form>
-      <button type="button" class="auth-link" id="auForgot" onclick="authMode('reset')">Forgot Password?</button>
+      <button type="button" class="auth-link" id="auForgot" onclick="authMode('reset')">Forgot password?</button>
       <button type="button" class="auth-link" id="auBack" onclick="authMode('login')">← Back to Login</button>
     </div>
     <div class="auth-msg" id="authMsg"></div>
@@ -256,10 +260,10 @@ tr.click:hover{background:#f8fafc}
   <div class="modal-content" style="max-width:420px">
     <h2 style="margin-bottom:16px">🔑 Change Password</h2>
     <form class="form-grid" onsubmit="changePassword(event)">
-      <div class="span2"><label>Old Password</label><input type="password" id="pwOld" autocomplete="current-password" required></div>
-      <div class="span2"><label>New Password (Minimum 6)</label><input type="password" id="pwNew" autocomplete="new-password" required minlength="6"></div>
-      <div class="span2"><label>Reenter New Password</label><input type="password" id="pwNew2" autocomplete="new-password" required minlength="6"></div>
-      <label class="span2 show-pass"><input type="checkbox" style="width:auto" onchange="showPass(this.checked,['pwOld','pwNew','pwNew2'])"> Show Password</label>
+      <div class="span2"><label>Current Password</label><input type="password" id="pwOld" autocomplete="current-password" required></div>
+      <div class="span2"><label>New Password (at least 6)</label><input type="password" id="pwNew" autocomplete="new-password" required minlength="6"></div>
+      <div class="span2"><label>Confirm New Password</label><input type="password" id="pwNew2" autocomplete="new-password" required minlength="6"></div>
+      <label class="span2 show-pass"><input type="checkbox" style="width:auto" onchange="showPass(this.checked,['pwOld','pwNew','pwNew2'])"> Password dikhao</label>
       <button type="button" class="btn btn-outline" onclick="closeModal('passModal')">Cancel</button>
       <button type="submit" class="btn btn-primary" id="pwBtn">Change</button>
     </form>
@@ -268,7 +272,7 @@ tr.click:hover{background:#f8fafc}
 
 <div class="mobile-bar">
   <button class="icon-btn" onclick="openSidebar()">☰</button>
-  <span style="text-align:center">📈 TradeBook<small class="made">Made by Krunal Goswami</small></span>
+  <span>📈 TradeBook</span>
   <button class="icon-btn" onclick="openTradeModal()">＋</button>
 </div>
 <div class="scrim" id="scrim" onclick="closeSidebar()"></div>
@@ -296,7 +300,7 @@ tr.click:hover{background:#f8fafc}
         <button class="btn btn-sm btn-outline" onclick="$('importTxtFile').click()">📄 Import TXT</button>
         <button class="btn btn-sm btn-outline" onclick="$('importFile').click()">📤 Import JSON</button>
         <button class="btn btn-sm btn-outline" onclick="exportJSON()">📥 Export Backup</button>
-        <button class="btn btn-sm btn-outline" id="btnLegacy" style="display:none" onclick="uploadLegacy()">☁️ Old device data upload</button>
+        <button class="btn btn-sm btn-outline" id="btnLegacy" style="display:none" onclick="uploadLegacy()">☁️ Upload old device data</button>
       </div>
     </div>
     <div>
@@ -322,13 +326,16 @@ tr.click:hover{background:#f8fafc}
 </div>
 
 <div class="main" id="main">
-  <div class="pc-made">Made by Krunal Goswami</div>
 
-  <div class="notice" id="adminBar"><span></span><button class="btn btn-sm btn-primary" onclick="openUsers()">Show</button></div>
-  <div class="notice" id="backupBar"><span></span><button class="btn btn-sm btn-primary" onclick="exportJSON()">📥 Download Backup</button><button class="btn btn-sm btn-outline" onclick="snoozeBackup()">Remind me tomorrow</button></div>
+  <div class="notice" id="adminBar"><span></span><button class="btn btn-sm btn-primary" onclick="openUsers()">View</button></div>
+  <div class="notice" id="backupBar"><span></span><button class="btn btn-sm btn-primary" onclick="exportJSON()">📥 Take Backup</button><button class="btn btn-sm btn-outline" onclick="snoozeBackup()">Remind me tomorrow</button></div>
 
   <!-- ================= DASHBOARD ================= -->
   <div id="view-dashboard" class="view active">
+    <div class="card open-card" id="openCard" style="display:none">
+      <h3>🟡 Live Positions (<span id="openCount">0</span>)</h3>
+      <div id="openList"></div>
+    </div>
     <div class="filter-header">
       <strong>Analysis:</strong>
       <div class="chips presets" data-scope="dash"></div>
@@ -429,14 +436,14 @@ tr.click:hover{background:#f8fafc}
 
     <div class="grid2">
       <div class="card"><h3 id="revChartTitle">PnL</h3><div class="chartbox"><canvas id="revChart"></canvas></div></div>
-      <div class="card"><h3>Mistake Cost (is period me)</h3><div class="table-scroll"><table style="min-width:0"><thead><tr><th>Tag</th><th>Trades</th><th>PnL</th></tr></thead><tbody id="revMistakes"></tbody></table></div></div>
+      <div class="card"><h3>Mistake Cost (this period)</h3><div class="table-scroll"><table style="min-width:0"><thead><tr><th>Tag</th><th>Trades</th><th>PnL</th></tr></thead><tbody id="revMistakes"></tbody></table></div></div>
     </div>
 
     <div class="card" style="margin-bottom:20px">
       <h3>Period Notes <small id="revSaved" style="text-transform:none"></small></h3>
       <div class="notes-grid">
-        <div><label>✅ Kya acha raha</label><textarea id="rvWell" oninput="saveRevNote()"></textarea></div>
-        <div><label>❌ Kya galat hua</label><textarea id="rvWrong" oninput="saveRevNote()"></textarea></div>
+        <div><label>✅ What went well</label><textarea id="rvWell" oninput="saveRevNote()"></textarea></div>
+        <div><label>❌ What went wrong</label><textarea id="rvWrong" oninput="saveRevNote()"></textarea></div>
         <div><label>💡 Lesson / Next plan</label><textarea id="rvLesson" oninput="saveRevNote()"></textarea></div>
       </div>
     </div>
@@ -502,8 +509,8 @@ tr.click:hover{background:#f8fafc}
         </div>
 
         <div class="span2">
-          <label>Broker PnL (loss ho to minus, e.g. -48.45)</label>
-          <input type="number" id="tPnl" step="any" placeholder="Khali chhodo to auto calculate hoga" oninput="calcLive()">
+          <label>Broker PnL (use minus for a loss, e.g. -48.45)</label>
+          <input type="number" id="tPnl" step="any" placeholder="Leave empty to auto calculate" oninput="calcLive()">
           <small id="pnlWarn"></small>
         </div>
 
@@ -562,7 +569,7 @@ tr.click:hover{background:#f8fafc}
           <div class="chips" id="tagChips" data-input="tTag"></div>
           <input type="hidden" id="tTag" value="Perfect Entry">
         </div>
-        <div class="span2"><label>Mistake Detail (kyu hui?)</label><input type="text" id="tMistakeDetail" placeholder="e.g. Bias tha, news dekhi..."></div>
+        <div class="span2"><label>Mistake Detail (why did it happen?)</label><input type="text" id="tMistakeDetail" placeholder="e.g. Had a bias, was watching news..."></div>
 
         <div class="span2"><label>Logic / Notes</label><textarea id="tReason" rows="3" placeholder="Trade logic..."></textarea></div>
 
@@ -576,7 +583,8 @@ tr.click:hover{background:#f8fafc}
 
       <div style="margin-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:10px">
         <button type="button" class="btn btn-outline" id="btnNext" onclick="saveTrade(false)" style="background:#e0e7ff;color:#4338ca">+ Save &amp; Add Next</button>
-        <button type="button" class="btn btn-primary" onclick="saveTrade(true)">Save &amp; Close <small style="color:#c7d2fe">(Ctrl+Enter)</small></button>
+        <button type="button" class="btn btn-primary" id="btnSave" onclick="saveTrade(true)">Save &amp; Close <small style="color:#c7d2fe">(Ctrl+Enter)</small></button>
+        <button type="button" class="btn btn-run" id="btnRunning" onclick="saveTrade(true, true)" style="grid-column:1/-1">🟡 Save as Running (no close yet)</button>
         <button type="button" class="btn btn-outline" onclick="closeModal('tradeModal')" style="grid-column:1/-1">Cancel</button>
       </div>
     </form>
@@ -650,7 +658,7 @@ tr.click:hover{background:#f8fafc}
       <div class="span2">
         <label>Broker (Import TXT) Timezone</label>
         <select id="setBrokerTz" onchange="saveSettings()"></select>
-        <small>TXT import ke times is timezone me maane jayenge. Trades UTC me store hote hain, isliye timezone badalne par data kharab nahi hota.</small>
+        <small>Times in TXT imports are read in this timezone. Trades are stored in UTC, so changing the timezone does not damage your data.</small>
       </div>
       <div><label>Currency Symbol</label><input type="text" id="setCur" maxlength="3" oninput="saveSettings()"></div>
     </div>
@@ -680,7 +688,7 @@ tr.click:hover{background:#f8fafc}
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const loadLS = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch { return d; } };
-const saveLS = (k, v) => cloudSave(k, v);      // ab data logged-in user ke cloud account me jata hai
+const saveLS = (k, v) => cloudSave(k, v);      // data is saved to the logged-in user's cloud account
 let toastT;
 function toast(msg, type) {
   const t = $('toast'); t.textContent = msg; t.className = 'show' + (type === 'err' ? ' err' : '');
@@ -690,7 +698,7 @@ function toast(msg, type) {
 /* =====================================================================
    Constants & State  (single user)
    ===================================================================== */
-const LEGACY_TZ = 'Asia/Kolkata';               // purana data (text dates) isi timezone me maana jayega
+const LEGACY_TZ = 'Asia/Kolkata';               // old data (text dates) is read in this timezone
 const DOW = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
 const TAGS = [
   ['Perfect Entry','A+ Setup / No Mistake','good'], ['FOMO','FOMO','bad'], ['Revenge','Revenge Trading','bad'],
@@ -704,7 +712,7 @@ const DEFAULT_SCRIPTS = { GOLD:100, NIFTY:50, BANKNIFTY:15, CRUDEOIL:100 };
 const defaultSettings = () => ({ tz:'Asia/Kolkata', brokerTz:'Asia/Kolkata', cur:'$' });
 let S = defaultSettings();
 let trades = [];
-let config = { target:5000 };                       // balance hamesha trades se calculate hota hai
+let config = { target:5000 };                       // balance is always calculated from trades
 let scriptConfig = { ...DEFAULT_SCRIPTS };
 let reviews = {};
 let lastEntry = {};
@@ -716,7 +724,7 @@ let currentReviewId = null, idSeq = 0;
 const uid = () => Date.now() * 100 + (idSeq++ % 100);
 
 /* =====================================================================
-   Timezone helpers  (trades UTC timestamp me store hote hain)
+   Timezone helpers  (trades are stored as UTC timestamps)
    ===================================================================== */
 const fmtCache = {};
 function dtf(tz) {
@@ -742,7 +750,7 @@ function inputToTs(str, tz = S.tz) {
   return m ? wallToTs(+m[1], +m[2], +m[3], +m[4], +m[5], +(m[6] || 0), tz) : NaN;
 }
 function tsToInput(ts, tz = S.tz) { const p = tzParts(ts, tz); return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}:${p.second}`; }
-function parseTimeString(s, tz) {            // "DD/MM/YY, HH:MM[:SS]"  ya  "YYYY-MM-DD HH:MM[:SS]" / "YYYY.MM.DD HH:MM"
+function parseTimeString(s, tz) {            // "DD/MM/YY, HH:MM[:SS]"  or  "YYYY-MM-DD HH:MM[:SS]" / "YYYY.MM.DD HH:MM"
   s = String(s || '').trim();
   let m = /^(\d{4})[-./](\d{1,2})[-./](\d{1,2})[ T,]+(\d{1,2}):(\d{2})(?::(\d{2}))?/.exec(s);
   if (m) return wallToTs(+m[1], +m[2], +m[3], +m[4], +m[5], +(m[6] || 0), tz);
@@ -775,7 +783,8 @@ function money(n) {
   return (n < 0 ? '-' : '') + S.cur + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 const balance = () => trades.reduce((a, t) => a + t.pnl, 0);        // deposits/withdrawals included
-const tradesOnly = () => trades.filter(t => !t.isAdjustment);
+const tradesOnly = () => trades.filter(t => !t.isAdjustment && !t.isOpen);   // closed trades only: used for all stats
+const openTrades = () => trades.filter(t => t.isOpen);                        // running positions
 const byTime = (a, b) => a.openTs - b.openTs;
 const inRange = (t, from, to) => { const k = dateKey(t.openTs); return (!from || k >= from) && (!to || k <= to); };
 const pfText = s => s.pf === Infinity ? '∞' : s.pf.toFixed(2);
@@ -801,7 +810,7 @@ const mc = (label, val, cls = '', color = '') =>
    ===================================================================== */
 function normalizeTrade(t) {
   if (t.openTs == null) { t.openTs = parseTimeString(t.openTime, LEGACY_TZ); if (isNaN(t.openTs)) t.openTs = Date.now(); }
-  if (!t.isAdjustment && t.closeTs == null) { const c = parseTimeString(t.closeTime, LEGACY_TZ); t.closeTs = isNaN(c) ? t.openTs : c; }
+  if (!t.isAdjustment && !t.isOpen && t.closeTs == null) { const c = parseTimeString(t.closeTime, LEGACY_TZ); t.closeTs = isNaN(c) ? t.openTs : c; }
   delete t.openTime; delete t.closeTime; delete t.images;
   if (t.tag === 'Over-Quntity') t.tag = 'Over-Quantity';        // typo fix
   t.pnl = Number(t.pnl) || 0; t.lot = Number(t.lot) || 0;
@@ -812,7 +821,7 @@ function saveAll() { saveLS('tj_trades', trades); saveLS('tj_config', config); }
 function persistSettings() { saveLS('tj_settings', S); }
 
 /* =====================================================================
-   IndexedDB (images)  - same DB name, purani images safe rahengi
+   IndexedDB (images)  - same DB name, old images stay safe
    ===================================================================== */
 const imgCol = () => udoc().collection('images');
 const imgDocs = async id => (await imgCol().where('tradeId', '==', id).get()).docs;
@@ -825,9 +834,9 @@ async function saveImagesToDB(id, arr) {
   let old = [];
   if (hadImages(id)) { try { old = await imgDocs(id); } catch (e) { console.error(e); } }
   for (let i = 0; i < arr.length; i++) {
-    let data = arr[i], q = 0.5;                          // Firestore me ek document max 1 MB
+    let data = arr[i], q = 0.5;                          // Firestore allows max 1 MB per document
     while (data.length > 900000 && q > 0.05) { data = await compressImage(data, q); q -= 0.15; }
-    if (data.length > 900000) { toast('Ek image bahut badi hai, save nahi hui', 'err'); continue; }
+    if (data.length > 900000) { toast('One image is too large and was not saved', 'err'); continue; }
     track(imgCol().doc(`${id}_${i}`).set({ tradeId: id, i, data }));
   }
   old.filter(d => d.data().i >= arr.length).forEach(d => track(d.ref.delete()));
@@ -910,9 +919,36 @@ function markPresets(scope) {
 }
 
 /* =====================================================================
+   LIVE (RUNNING) POSITIONS
+   ===================================================================== */
+const runningFor = ts => {
+  const min = Math.max(0, Math.floor((Date.now() - ts) / 60000)), d = Math.floor(min / 1440), h = Math.floor(min % 1440 / 60);
+  return (d ? d + 'd ' : '') + (d || h ? h + 'h ' : '') + (min % 60) + 'm';
+};
+function renderOpen() {
+  const list = openTrades().sort(byTime);
+  $('openCard').style.display = list.length ? 'block' : 'none';
+  $('openCount').textContent = list.length;
+  $('openList').innerHTML = list.map(t => `
+    <div class="pos-row">
+      <div class="pos-info">
+        <b>${esc(t.symbol)}</b> <span class="${t.type === 'BUY' ? 'up' : 'down'}">${t.type}</span> · ${t.lot} lot @ <b>${t.openPrice}</b> <span class="badge">${esc(t.tf || '15m')}</span><br>
+        <small>${esc(t.strategy) || 'No strategy'} · Opened ${fmtTs(t.openTs)} · Running ${runningFor(t.openTs)}</small>
+      </div>
+      <div class="pos-btns">
+        <button class="btn btn-sm btn-primary" onclick="editTrade(${t.id}, true)">Close Trade</button>
+        <button class="btn btn-sm btn-outline" onclick="editTrade(${t.id})">Edit</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteTrade(${t.id})">✖</button>
+      </div>
+    </div>`).join('');
+}
+setInterval(() => { if (appReady && curView === 'dashboard') renderOpen(); }, 30000);
+
+/* =====================================================================
    DASHBOARD
    ===================================================================== */
 function loadStats() {
+  renderOpen();
   const from = $('fFrom').value, to = $('fTo').value;
   const all = tradesOnly().sort(byTime), list = all.filter(t => inRange(t, from, to));
   const st = statsOf(list);
@@ -1079,13 +1115,13 @@ function renderLogs() {
     if (side !== 'All' && t.type !== side) return false;
     if (day !== 'All' && dowOf(t.openTs) !== day) return false;
     if (mist !== 'All' && t.tag !== mist) return false;
-    if (res === 'Win' && !(t.pnl > 0)) return false;
+    if (res === 'Win' && !(t.pnl > 0)) return false;       // running trades have pnl 0, so they are excluded
     if (res === 'Loss' && !(t.pnl < 0)) return false;
     if (q && !`${t.strategy} ${t.symbol} ${t.reason} ${t.mistakeDetail}`.toLowerCase().includes(q)) return false;
     return true;
   }).sort((a, b) => sort === 'new' ? b.openTs - a.openTs : a.openTs - b.openTs);
 
-  const rPnL = list.filter(t => !t.isAdjustment).reduce((a, t) => a + t.pnl, 0);
+  const rPnL = list.filter(t => !t.isAdjustment && !t.isOpen).reduce((a, t) => a + t.pnl, 0);
   const shown = list.slice(0, logLimit);
   $('logBody').innerHTML = shown.map(t => t.isAdjustment ? `
     <tr style="background:#fafafa"><td>${fmtTs(t.openTs)}</td><td><b>${esc(t.strategy)}</b></td><td>${esc(t.type)}</td><td>-</td>
@@ -1096,16 +1132,17 @@ function renderLogs() {
       <td><b>${esc(t.symbol || '')} · ${esc(t.strategy)}</b> <span class="badge">${esc(t.tf || '15m')}</span><br><small>${esc(tagLabel(t.tag))}</small></td>
       <td class="${t.type === 'BUY' ? 'up' : 'down'}">${t.type}</td>
       <td>${t.lot}</td>
-      <td class="${t.pnl >= 0 ? 'up' : 'down'}">${money(t.pnl)}</td>
+      <td class="${t.isOpen ? 'live' : t.pnl >= 0 ? 'up' : 'down'}">${t.isOpen ? '🟡 Running' : money(t.pnl)}</td>
       <td>${t.hasImg ? '🖼️ Yes' : '-'}</td>
       <td style="white-space:nowrap">
+        ${t.isOpen ? `<button class="btn btn-sm btn-primary" onclick="editTrade(${t.id}, true)">Close Trade</button>` : ''}
         <button class="btn btn-sm btn-outline" onclick="reviewTrade(${t.id})">Review</button>
         <button class="btn btn-sm btn-outline" onclick="editTrade(${t.id})">Edit</button>
         <button class="btn btn-sm btn-outline" onclick="copyTrade(${t.id})" title="Duplicate">⧉</button>
         <button class="btn btn-sm btn-danger" onclick="deleteTrade(${t.id})">✖</button>
       </td></tr>`).join('') || `<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:30px">No trades found</td></tr>`;
   $('logMore').style.display = list.length > logLimit ? 'inline-block' : 'none';
-  $('logRangePnL').textContent = `Filtered Range PnL: ${money(rPnL)}  (${list.filter(t => !t.isAdjustment).length} trades)`;
+  $('logRangePnL').textContent = `Filtered Range PnL: ${money(rPnL)}  (${list.filter(t => !t.isAdjustment && !t.isOpen).length} closed trades)`;
   markPresets('log');
 }
 
@@ -1198,7 +1235,7 @@ function renderReview() {
     <td class="${t.type === 'BUY' ? 'up' : 'down'}">${t.type}</td><td>${t.lot}</td>
     <td class="${t.pnl >= 0 ? 'up' : 'down'}">${money(t.pnl)}</td>
     <td><button class="btn btn-sm btn-outline" onclick="reviewTrade(${t.id})">Review</button></td></tr>`).join('')
-    || `<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:24px">Is period me koi trade nahi</td></tr>`;
+    || `<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:24px">No trades in this period</td></tr>`;
 
   /* history */
   const hg = {};
@@ -1233,7 +1270,7 @@ async function reviewTrade(id) {
     <div style="background:#fff;border:1px solid var(--border);padding:18px;border-radius:16px">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
         <h3 style="margin:0;font-size:1rem;text-transform:none;color:inherit">${esc(t.symbol || '')} Trade</h3>
-        <span style="font-size:1.2rem;font-weight:800" class="${pc}">${t.pnl >= 0 ? '+' : ''}${money(t.pnl)}</span>
+        <span style="font-size:1.2rem;font-weight:800" class="${t.isOpen ? 'live' : pc}">${t.isOpen ? '🟡 Running' : (t.pnl >= 0 ? '+' : '') + money(t.pnl)}</span>
       </div>
       <div class="rev-grid">
         <div class="rev-item"><span class="rev-label">Strategy</span><span class="rev-value">${esc(t.strategy) || '-'}</span></div>
@@ -1242,22 +1279,22 @@ async function reviewTrade(id) {
         <div class="rev-item"><span class="rev-label">Lot Size</span><span class="rev-value">${t.lot}</span></div>
         <div class="rev-item"><span class="rev-label">Entry</span><span class="rev-value">${t.openPrice ?? '-'}</span></div>
         <div class="rev-item"><span class="rev-label">Exit</span><span class="rev-value">${t.closePrice ?? '-'}</span></div>
-        <div class="rev-item"><span class="rev-label">Duration</span><span class="rev-value">${duration(t.openTs, t.closeTs)}</span></div>
-        <div class="rev-item"><span class="rev-label">Points Captured</span><span class="rev-value">${+Math.abs(t.closePrice - t.openPrice).toFixed(5)}</span></div>
+        <div class="rev-item"><span class="rev-label">Duration</span><span class="rev-value">${t.isOpen ? runningFor(t.openTs) : duration(t.openTs, t.closeTs)}</span></div>
+        <div class="rev-item"><span class="rev-label">Points Captured</span><span class="rev-value">${t.isOpen ? '-' : +Math.abs(t.closePrice - t.openPrice).toFixed(5)}</span></div>
       </div>
       <div class="highlight-box logic-box"><span class="rev-label" style="color:#1d4ed8">💡 Trade Logic</span>
         <p style="margin:8px 0 0;font-size:.9rem;line-height:1.5;white-space:pre-wrap">${esc(t.reason) || 'No notes provided.'}</p></div>
       <div class="highlight-box mistake-box"><span class="rev-label" style="color:#b91c1c">⚠️ Mistake Analysis</span>
         <p style="margin:8px 0 0;font-size:.95rem;font-weight:700;color:#991b1b">Tag: ${esc(tagLabel(t.tag))}</p>
         <p style="margin:4px 0 0;font-size:.85rem;color:#444;font-style:italic">Reason: ${esc(t.mistakeDetail) || 'No detail provided.'}</p></div>
-      <div style="margin-top:14px;font-size:.75rem;color:var(--text-muted)"><b>Opened:</b> ${fmtTs(t.openTs)}<br><b>Closed:</b> ${fmtTs(t.closeTs)}</div>
+      <div style="margin-top:14px;font-size:.75rem;color:var(--text-muted)"><b>Opened:</b> ${fmtTs(t.openTs)}<br><b>Closed:</b> ${t.isOpen ? '-' : fmtTs(t.closeTs)}</div>
     </div>`;
   $('revImages').innerHTML = images.map(img => `<img src="${img}" class="review-img" onclick="showImg(this.src)">`).join('')
     || `<div style="text-align:center;padding:40px;color:#cbd5e1"><h3>No Charts Uploaded</h3></div>`;
   openModal('reviewModal');
 }
 function reviewNav(dir) {
-  const ids = tradesOnly().sort(byTime).map(t => t.id), i = ids.indexOf(currentReviewId), n = ids[i + dir];
+  const ids = trades.filter(t => !t.isAdjustment).sort(byTime).map(t => t.id), i = ids.indexOf(currentReviewId), n = ids[i + dir];
   if (n != null) reviewTrade(n);
 }
 
@@ -1266,7 +1303,7 @@ function reviewNav(dir) {
    ===================================================================== */
 function renderSymbolChips() {
   $('symChips').innerHTML = Object.keys(scriptConfig).map(s => `<button type="button" class="chip" data-val="${esc(s)}">${esc(s)}</button>`).join('')
-    || '<small>Settings ⚙️ me script add karo</small>';
+    || '<small>Add a script in Settings ⚙️</small>';
 }
 function renderStratList() {
   const set = {}; trades.forEach(t => { if (t.strategy && !t.isAdjustment) set[t.strategy] = (set[t.strategy] || 0) + 1; });
@@ -1288,7 +1325,7 @@ function buildTagUI() {
 let qsManual = false;
 function openScriptBox(edit) {
   const sym = $('tSymbol').value;
-  if (edit && !scriptConfig[sym]) return toast('Pehle koi saved script select karo', 'err');
+  if (edit && !scriptConfig[sym]) return toast('Select a saved script first', 'err');
   $('qsName').value = edit ? sym : ''; $('qsName').readOnly = edit;
   $('qsMulti').value = edit ? scriptConfig[sym] : ''; qsManual = edit;
   $('scriptBox').style.display = 'block'; calcLive();
@@ -1304,13 +1341,13 @@ function scriptPreview() {
   const useLot = lot > 0 ? lot : 1, broker = parseFloat($('tPnl').value), out = $('qsExample');
   if (!qsManual) $('qsMulti').value = ready && points && broker ? +(Math.abs(broker) / (Math.abs(points) * useLot)).toFixed(6) : '';
   const multi = parseFloat($('qsMulti').value);
-  if (!(multi > 0)) { out.textContent = 'Multiplier daalo to live example dikhega'; return; }
-  out.textContent = `${ready ? 'Is trade ka' : 'Example'}: ${+points.toFixed(5)} Points × ${useLot} Lot × ${multi} = ${money(points * useLot * multi)}`;
+  if (!(multi > 0)) { out.textContent = 'Enter a multiplier to see a live example'; return; }
+  out.textContent = `${ready ? 'This trade' : 'Example'}: ${+points.toFixed(5)} Points × ${useLot} Lot × ${multi} = ${money(points * useLot * multi)}`;
 }
 function saveQuickScript() {
   const name = $('qsName').value.toUpperCase().trim(), multi = parseFloat($('qsMulti').value);
-  if (!name || !(multi > 0)) return toast('Script name aur multiplier daalo', 'err');
-  if (!$('qsName').readOnly && scriptConfig[name] && !confirm(`${name} pehle se hai (multiplier ${scriptConfig[name]}). Update kare?`)) return;
+  if (!name || !(multi > 0)) return toast('Enter script name and multiplier', 'err');
+  if (!$('qsName').readOnly && scriptConfig[name] && !confirm(`${name} already exists (multiplier ${scriptConfig[name]}). Update it?`)) return;
   scriptConfig[name] = multi; saveLS('tj_scripts', scriptConfig);
   renderSymbolChips(); $('tSymbol').value = name;
   closeScriptBox(); syncChips(); calcLive(); toast(`${name} saved ✓`);
@@ -1321,7 +1358,7 @@ function calcLive() {
   scriptPreview();
   const trying = $('scriptBox').style.display !== 'none' ? parseFloat($('qsMulti').value) : NaN;
   const multi = trying > 0 ? trying : scriptConfig[sym], d = $('livePnlDisplay');
-  $('multiHint').textContent = sym && !multi ? `⚠️ ${sym} ka multiplier set nahi hai (1 use hoga). Settings me add karo.` : '';
+  $('multiHint').textContent = sym && !multi ? `⚠️ No multiplier set for ${sym} (1 will be used). Add it in Settings.` : '';
   if (o > 0 && c > 0 && lot > 0) {
     const pnl = ($('tType').value === 'BUY' ? c - o : o - c) * lot * (multi || 1);
     d.textContent = money(pnl); d.style.color = pnl >= 0 ? '#166534' : '#b91c1c';
@@ -1329,15 +1366,15 @@ function calcLive() {
   const actual = parseFloat($('tPnl').value);
   if (!isNaN(actual)) { d.textContent = money(actual); d.style.color = actual >= 0 ? '#166534' : '#b91c1c'; }
   const dir = ($('tType').value === 'BUY' ? 1 : -1) * (c - o);
-  $('pnlWarn').textContent = actual * dir < 0 ? '⚠️ PnL ka +/- price direction se match nahi ho raha' : '';
+  $('pnlWarn').textContent = actual * dir < 0 ? '⚠️ PnL sign (+/-) does not match the price direction' : '';
   const a = inputToTs($('tOpen').value), b = inputToTs($('tClose').value);
-  $('durHint').textContent = isNaN(a) || isNaN(b) ? '' : (b < a ? '⚠️ Close time open se pehle hai' : '⏱ Duration: ' + duration(a, b));
+  $('durHint').textContent = isNaN(a) || isNaN(b) ? '' : (b < a ? '⚠️ Close time is before open time' : '⏱ Duration: ' + duration(a, b));
 }
 let lastOpenVal = '';
 function openNow() { $('tOpen').value = tsToInput(Date.now()).slice(0, 19); onOpenChange(); }
 function closeNow() { $('tClose').value = tsToInput(Date.now()); calcLive(); }
 function closeAfter(min) {
-  const a = inputToTs($('tOpen').value); if (isNaN(a)) return toast('Pehle open time daalo', 'err');
+  const a = inputToTs($('tOpen').value); if (isNaN(a)) return toast('Enter open time first', 'err');
   $('tClose').value = tsToInput(a + min * 60000); calcLive();
 }
 function onOpenChange() {
@@ -1359,27 +1396,32 @@ function fillForm(t) {
 }
 function openTradeModal() {
   editId = null; formImages = []; renderThumbs(); setTzLabels(); renderSymbolChips(); renderStratList();
-  $('modalTitle').textContent = 'New Trade'; $('btnNext').style.display = '';
+  $('modalTitle').textContent = 'New Trade'; $('btnNext').style.display = ''; setFormMode(false);
   const now = Date.now();
   fillForm({ type: lastEntry.type || 'BUY', symbol: lastEntry.symbol || Object.keys(scriptConfig)[0] || '', tf: lastEntry.tf || '15m',
     strategy: lastEntry.strategy || '', lot: lastEntry.lot || 0.01, openTs: now, closeTs: now, tag: 'Perfect Entry' });
   openModal('tradeModal');
 }
-async function editTrade(id) {
+function setFormMode(running) {          // running = we are editing an open position
+  $('btnSave').innerHTML = (running ? 'Close Trade' : 'Save &amp; Close') + ' <small style="color:#c7d2fe">(Ctrl+Enter)</small>';
+  $('btnRunning').textContent = running ? '🟡 Update (keep running)' : '🟡 Save as Running (no close yet)';
+}
+async function editTrade(id, closing) {
   const t = trades.find(x => x.id === id); if (!t) return;
   editId = id; setTzLabels(); renderSymbolChips(); renderStratList();
-  $('modalTitle').textContent = 'Edit Trade'; $('btnNext').style.display = 'none';
-  fillForm(t);                                       // symbol, tag, mistakeDetail sab prefill
+  $('modalTitle').textContent = closing ? 'Close Trade' : t.isOpen ? 'Edit Running Trade' : 'Edit Trade'; $('btnNext').style.display = 'none'; setFormMode(!!t.isOpen);
+  fillForm(t.isOpen ? { ...t, closeTs: Date.now() } : t);   // symbol, tag, mistakeDetail are all prefilled
   formImages = [...(await getImagesFromDB(id))]; renderThumbs();
-  if (t.hasImg && !formImages.length) return toast('Images load nahi hui. Internet check karke dobara Edit karo', 'err');
+  if (t.hasImg && !formImages.length) return toast('Images did not load. Check your internet and click Edit again', 'err');
   openModal('tradeModal');
+  if (closing) $('tClosePrice').focus();
 }
 async function copyTrade(id) {
   const t = trades.find(x => x.id === id); if (!t) return;
   openTradeModal();
   const now = Date.now();
   fillForm({ ...t, openTs: now, closeTs: now, openPrice: '', closePrice: '', manualPnl: false, reason: '', mistakeDetail: '', tag: 'Perfect Entry' });
-  toast('Trade copy ho gaya, bas prices daalo');
+  toast('Trade copied, just enter the prices');
 }
 
 /* images in form */
@@ -1392,25 +1434,26 @@ async function addImageFiles(files) {
   renderThumbs();
 }
 
-async function saveTrade(close) {
+async function saveTrade(close, running = false) {
   const symbol = $('tSymbol').value.toUpperCase().trim();
   const openP = parseFloat($('tOpenPrice').value), closeP = parseFloat($('tClosePrice').value), lot = parseFloat($('tLot').value);
-  const openTs = inputToTs($('tOpen').value), closeTs = inputToTs($('tClose').value), type = $('tType').value;
-  if ($('scriptBox').style.display !== 'none') return toast('Pehle Save Script ya Cancel dabao', 'err');
-  if (!symbol) return toast('Script select karo', 'err');
-  if (isNaN(openTs) || isNaN(closeTs)) return toast('Open / Close time daalo', 'err');
-  if (closeTs < openTs) return toast('Close time open se pehle nahi ho sakta', 'err');
-  if (!(openP > 0) || !(closeP > 0)) return toast('Open aur Close price daalo', 'err');
-  if (!(lot > 0)) return toast('Lot daalo', 'err');
-  if (!scriptConfig[symbol] && !confirm(`${symbol} ka multiplier set nahi hai, PnL 1x se calculate hoga. Continue?`)) return;
+  const openTs = inputToTs($('tOpen').value), closeTs = running ? null : inputToTs($('tClose').value), type = $('tType').value;
+  if ($('scriptBox').style.display !== 'none') return toast('Click Save Script or Cancel first', 'err');
+  if (!symbol) return toast('Select a script', 'err');
+  if (isNaN(openTs) || (!running && isNaN(closeTs))) return toast(running ? 'Enter Open time' : 'Enter Open / Close time', 'err');
+  if (!running && closeTs < openTs) return toast('Close time cannot be before open time', 'err');
+  if (running && (!isNaN(closeP) || $('tPnl').value !== '')) return toast('Close Price / Broker PnL is filled. Clear it, or use the Close button', 'err');
+  if (!(openP > 0) || (!running && !(closeP > 0))) return toast(running ? 'Enter Open price' : 'Enter Open and Close price', 'err');
+  if (!(lot > 0)) return toast('Enter lot size', 'err');
+  if (!scriptConfig[symbol] && !confirm(`No multiplier set for ${symbol}, PnL will be calculated at 1x. Continue?`)) return;
 
   const multi = scriptConfig[symbol] || 1;
-  const actual = parseFloat($('tPnl').value), manualPnl = !isNaN(actual);
-  const pnl = manualPnl ? actual : (type === 'BUY' ? closeP - openP : openP - closeP) * lot * multi;
+  const actual = parseFloat($('tPnl').value), manualPnl = !running && !isNaN(actual);
+  const pnl = running ? 0 : manualPnl ? actual : (type === 'BUY' ? closeP - openP : openP - closeP) * lot * multi;
   const id = editId || uid();
   const t = {
     id, symbol, openTs, closeTs, strategy: $('tStrat').value.trim(), tf: $('tTF').value, type, lot,
-    openPrice: openP, closePrice: closeP, pnl, manualPnl, reason: $('tReason').value, tag: $('tTag').value,
+    openPrice: openP, closePrice: running ? null : closeP, isOpen: running, pnl, manualPnl, reason: $('tReason').value, tag: $('tTag').value,
     mistakeDetail: $('tMistakeDetail').value.trim(), hasImg: formImages.length > 0
   };
 
@@ -1420,19 +1463,19 @@ async function saveTrade(close) {
   lastEntry = { symbol, tf: t.tf, type, lot, strategy: t.strategy }; saveLS('tj_last_entry', lastEntry);
   saveAll(); refreshView();
 
-  if (close) { closeModal('tradeModal'); toast('Trade saved ✓'); }
-  else {                                             // next trade: symbol/strategy/time rakho, baaki clear
+  if (close) { closeModal('tradeModal'); toast(running ? 'Running trade saved ✓' : 'Trade saved ✓'); }
+  else {                                             // next trade: keep symbol/strategy/time, clear the rest
     editId = null; formImages = []; renderThumbs(); renderStratList(); closeScriptBox();
     $('tOpenPrice').value = ''; $('tClosePrice').value = ''; $('tPnl').value = ''; $('tReason').value = ''; $('tMistakeDetail').value = '';
     $('tTag').value = 'Perfect Entry'; $('modalTitle').textContent = 'New Trade';
-    syncChips(); calcLive(); toast('Saved ✓ — next trade daalo'); $('tOpenPrice').focus();
+    syncChips(); calcLive(); toast('Saved ✓ — enter the next trade'); $('tOpenPrice').focus();
   }
 }
 
 async function deleteTrade(id) {
   if (!confirm('Delete this entry?')) return;
   trades = trades.filter(t => t.id !== id);
-  await deleteImagesFromDB(id);                      // orphan images nahi bachengi
+  await deleteImagesFromDB(id);                      // no orphan images are left behind
   saveAll(); refreshView();
   if ($('txnModal').style.display === 'flex') renderTxns();
 }
@@ -1454,7 +1497,7 @@ function editAcc(id) {
 }
 function saveAcc() {
   const m = $('accType').value, a = parseFloat($('accAmount').value), ts = inputToTs($('accDate').value);
-  if (!(a > 0)) return toast('Amount daalo', 'err'); if (isNaN(ts)) return toast('Date daalo', 'err');
+  if (!(a > 0)) return toast('Enter an amount', 'err'); if (isNaN(ts)) return toast('Enter a date', 'err');
   const fields = { openTs: ts, strategy: m, type: m.toUpperCase(), pnl: m === 'Deposit' ? a : -a, isAdjustment: true, lot: 0 };
   const at = trades.findIndex(x => x.id === editAccId);
   if (at >= 0) Object.assign(trades[at], fields);
@@ -1473,7 +1516,7 @@ function renderTxns() {
     <td class="${t.pnl >= 0 ? 'up' : 'down'}">${money(t.pnl)}</td>
     <td style="white-space:nowrap"><button class="btn btn-sm btn-outline" onclick="editAcc(${t.id})">Edit</button>
     <button class="btn btn-sm btn-danger" onclick="deleteTrade(${t.id})">✖</button></td></tr>`).join('')
-    || `<tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:24px">Abhi koi deposit/withdraw nahi hai</td></tr>`;
+    || `<tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:24px">No deposits/withdrawals yet</td></tr>`;
 }
 
 /* =====================================================================
@@ -1490,7 +1533,7 @@ function openSettings() {
   $('setTz').value = S.tz; $('setBrokerTz').value = S.brokerTz; $('setCur').value = S.cur;
   renderMasterScripts(); testScriptCalc(); showTzNow(); openModal('settingsModal');
 }
-function showTzNow() { const p = tzParts(Date.now()); $('tzNow').textContent = `Abhi is timezone me: ${p.day}/${p.month}/${p.year} ${p.hour}:${p.minute}`; }
+function showTzNow() { const p = tzParts(Date.now()); $('tzNow').textContent = `Current time in this timezone: ${p.day}/${p.month}/${p.year} ${p.hour}:${p.minute}`; }
 function saveSettings() {
   S.tz = $('setTz').value; S.brokerTz = $('setBrokerTz').value; S.cur = $('setCur').value || '$';
   persistSettings(); setTzLabels(); showTzNow(); testScriptCalc(); refreshView();
@@ -1505,7 +1548,7 @@ function renderMasterScripts() {
 }
 function saveScriptToMaster() {
   const name = $('setScriptName').value.toUpperCase().trim(), multi = parseFloat($('setMultiplier').value);
-  if (!name || !(multi > 0)) return toast('Script name aur multiplier daalo', 'err');
+  if (!name || !(multi > 0)) return toast('Enter script name and multiplier', 'err');
   scriptConfig[name] = multi; saveLS('tj_scripts', scriptConfig); renderMasterScripts();
   $('setScriptName').value = ''; $('setMultiplier').value = ''; testScriptCalc();
 }
@@ -1543,7 +1586,7 @@ function importFromTxt(ev) {
 async function exportJSON() {
   const media = {};
   try { (await getAllImages()).forEach(r => media[r.tradeId] = r.data); } catch (e) { console.error(e); }
-  if (trades.some(t => t.hasImg && !media[t.id]) && !confirm('Kuch images load nahi hui (internet check karo). Phir bhi backup le?')) return;
+  if (trades.some(t => t.hasImg && !media[t.id]) && !confirm('Some images did not load (check your internet). Take the backup anyway?')) return;
   S.lastBackup = Date.now(); persistSettings(); checkBackup();
   const blob = new Blob([JSON.stringify({ version: 4, exportDate: new Date().toISOString(), settings: S, config, scripts: scriptConfig, reviews, trades, media })], { type: 'application/json' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
@@ -1556,7 +1599,7 @@ function importJSON(ev) {
     try {
       const d = JSON.parse(e.target.result);
       if (!Array.isArray(d.trades)) throw new Error('trades missing');
-      if (!confirm(`${d.trades.length} trades mile. Current data replace ho jayega. Continue?`)) return;
+      if (!confirm(`${d.trades.length} trades found. Current data will be replaced. Continue?`)) return;
       trades = d.trades.map(normalizeTrade);
       if (d.config) { config = Object.assign({ target: 5000 }, d.config); delete config.balance; }
       if (d.scripts) { scriptConfig = d.scripts; saveLS('tj_scripts', scriptConfig); }
@@ -1572,7 +1615,7 @@ function importJSON(ev) {
 }
 
 /* =====================================================================
-   FIREBASE CONFIG  -  yahan apne Firebase project ki details paste karo
+   FIREBASE CONFIG  -  paste your Firebase project details here
    ===================================================================== */
 const FIREBASE_CONFIG = {
   apiKey: 'AIzaSyCgwiAyZcV0omHYqqmdkb_k0W_StEF9a_0',
@@ -1580,15 +1623,15 @@ const FIREBASE_CONFIG = {
   projectId: 'tradebook-bc3ef',
   appId: '1:48921750731:web:c040b21164d6542ad3ff4e'
 };
-const LOGOUT_AFTER = 5 * 60 * 60 * 1000;          // page itni der BAND rahe tabhi logout
+const LOGOUT_AFTER = 5 * 60 * 60 * 1000;          // log out only if the page stays CLOSED this long
 
 /* =====================================================================
-   CLOUD SYNC  -  har user ka data sirf users/{uid}/... me
+   CLOUD SYNC  -  each user's data lives only in users/{uid}/...
    ===================================================================== */
 let auth, fs, user = null;
-let known = { trades: new Map(), reviews: new Map(), config: '', settings: '', scripts: '' };   // cloud me abhi kya hai
+let known = { trades: new Map(), reviews: new Map(), config: '', settings: '', scripts: '' };   // what is currently in the cloud
 let unsubs = [], appReady = false, pending = 0, leaving = false;
-const resetKnown = () => {                          // default se badle tabhi cloud me likho
+const resetKnown = () => {                          // write to cloud only if changed from default
   known.config = stable({ target: 5000 }); known.settings = stable(defaultSettings()); known.scripts = stable(DEFAULT_SCRIPTS);
 };
 
@@ -1597,13 +1640,13 @@ const stable = v => JSON.stringify(v, (k, x) => x && typeof x === 'object' && !A
   ? Object.keys(x).sort().reduce((o, key) => (o[key] = x[key], o), {}) : x);
 const clone = v => JSON.parse(JSON.stringify(v));
 
-function track(p) {                                // offline me promise wait karta hai, isliye await nahi karte
+function track(p) {                                // promise stays pending while offline, so we do not await it
   pending++; showSync();
-  p.catch(e => { console.error(e); toast(e.code === 'permission-denied' ? 'Save nahi hua: Firestore Rules check karo' : 'Cloud save failed: ' + (e.code || e.message), 'err'); })
+  p.catch(e => { console.error(e); toast(e.code === 'permission-denied' ? 'Not saved: check Firestore Rules' : 'Cloud save failed: ' + (e.code || e.message), 'err'); })
    .finally(() => { pending--; showSync(); });
 }
 function showSync() {
-  $('syncState').textContent = !navigator.onLine ? '🔴 Offline (net aane par sync hoga)' : pending ? '🟡 Syncing...' : '🟢 Synced';
+  $('syncState').textContent = !navigator.onLine ? '🔴 Offline (will sync when back online)' : pending ? '🟡 Syncing...' : '🟢 Synced';
 }
 window.addEventListener('online', showSync);
 window.addEventListener('offline', showSync);
@@ -1619,7 +1662,7 @@ function cloudSave(key, value) {
   track(udoc().collection('meta').doc(name).set({ v: clone(value) }));
 }
 
-/* sirf badle hue / delete hue documents hi likhta hai */
+/* writes only changed / deleted documents */
 function syncCollection(name, entries) {
   const col = udoc().collection(name), old = known[name], next = new Map(), ops = [];
   entries.forEach(([id, obj]) => {
@@ -1633,17 +1676,17 @@ function syncCollection(name, entries) {
   }
 }
 
-/* cloud se data lana + dusre device ke changes live lena */
+/* load data from cloud + receive live changes from other devices */
 function startSync() {
   resetKnown();
-  const state = {};                                 // har source: { server, empty }
+  const state = {};                                 // per source: { server, empty }
   let waited = false, redrawT;
   const check = () => {
     if (appReady) return;
     const all = Object.values(state);
     if (all.length < 3) return;
     const fresh = all.every(x => x.server);
-    const cached = waited && all.some(x => !x.empty);     // net slow / offline: device ka cache use karo
+    const cached = waited && all.some(x => !x.empty);     // slow / offline: use the device cache
     if (fresh || cached) openApp();
   };
   const redraw = () => {
@@ -1656,8 +1699,8 @@ function startSync() {
     }, 150);
   };
   const fail = e => { console.error(e); lockScreen(e.code === 'permission-denied'
-    ? 'Data load nahi hua: Firestore Rules set / publish karo (permission denied).'
-    : 'Data load nahi hua: ' + (e.code || e.message)); };
+    ? 'Data did not load: set / publish Firestore Rules (permission denied).'
+    : 'Data did not load: ' + (e.code || e.message)); };
 
   ['trades', 'reviews', 'meta'].forEach(name => {
     unsubs.push(udoc().collection(name).onSnapshot({ includeMetadataChanges: true }, snap => {
@@ -1674,7 +1717,7 @@ function startSync() {
           return;
         }
         const map = known[name];
-        if (gone ? !map.has(id) : map.has(id) && stable(map.get(id)) === stable(data)) return;   // apna hi change
+        if (gone ? !map.has(id) : map.has(id) && stable(map.get(id)) === stable(data)) return;   // our own change
         changed = true;
         if (gone) map.delete(id); else map.set(id, data);
         if (name === 'reviews') { if (gone) delete reviews[id]; else reviews[id] = clone(data); return; }
@@ -1689,10 +1732,10 @@ function startSync() {
   });
   setTimeout(() => {
     waited = true; check();
-    if (!appReady && user) lockScreen('Data load ho raha he... internet connection check karo.');
+    if (!appReady && user) lockScreen('Loading data... check your internet connection.');
   }, 6000);
 }
-/* likhte waqt notes box overwrite na ho */
+/* don't overwrite the notes box while typing */
 function refreshNotesSafe() {
   const a = document.activeElement;
   if (curView === 'review' && a && a.closest && a.closest('.notes-grid')) return;
@@ -1710,7 +1753,7 @@ function openApp() {
 }
 
 /* =====================================================================
-   5 GHANTE BAND = LOGOUT
+   CLOSED FOR 5 HOURS = LOGOUT
    ===================================================================== */
 const seenKey = () => 'tj_seen_' + user.uid;
 const touch = () => { if (user) { try { localStorage.setItem(seenKey(), Date.now()); } catch {} } };
@@ -1744,7 +1787,7 @@ function authMode(m) {
   $('auBack').style.display = m === 'reset' ? 'inline-block' : 'none';
   $('auPass').autocomplete = m === 'signup' ? 'new-password' : 'current-password';
   $('tabLogin').classList.toggle('active', m === 'login'); $('tabSignup').classList.toggle('active', m === 'signup');
-  $('auBtn').textContent = m === 'login' ? 'Login' : m === 'signup' ? 'Account Banao' : 'Reset Link Bhejo';
+  $('auBtn').textContent = m === 'login' ? 'Login' : m === 'signup' ? 'Create Account' : 'Send Reset Link';
 }
 function lockScreen(text) {                        // loading / error state
   $('authScreen').style.display = 'flex'; $('authForms').style.display = 'none'; $('authWait').style.display = 'none';
@@ -1752,24 +1795,24 @@ function lockScreen(text) {                        // loading / error state
 }
 function authError(e) {
   const m = {
-    'auth/invalid-credential': 'Email ya password galat hai', 'auth/invalid-login-credentials': 'Wrong Email or password',
-    'auth/wrong-password': 'Password galat hai', 'auth/user-not-found': 'Email ya password galat hai',
-    'auth/email-already-in-use': 'Is email se account pehle se hai, Login karo', 'auth/invalid-email': 'Wrong Email',
-    'auth/weak-password': 'Password kam se kam 6 characters ka rakho', 'auth/too-many-requests': 'Try after sometimes',
-    'auth/network-request-failed': 'Internet check karo', 'auth/user-disabled': 'Account Closed',
-    'auth/admin-restricted-operation': 'Contact to Admin',
-    'auth/operation-not-allowed': 'Firebase me Email/Password login enable nahi hai'
+    'auth/invalid-credential': 'Wrong email or password', 'auth/invalid-login-credentials': 'Wrong email or password',
+    'auth/wrong-password': 'Wrong password', 'auth/user-not-found': 'Wrong email or password',
+    'auth/email-already-in-use': 'An account with this email already exists, please log in', 'auth/invalid-email': 'Invalid email',
+    'auth/weak-password': 'Password must be at least 6 characters', 'auth/too-many-requests': 'Too many attempts. Try again later',
+    'auth/network-request-failed': 'Check your internet connection', 'auth/user-disabled': 'This account has been disabled',
+    'auth/admin-restricted-operation': 'New sign-ups are disabled. Contact the admin',
+    'auth/operation-not-allowed': 'Email/Password login is not enabled in Firebase'
   };
   return m[e.code] || e.message;
 }
 async function submitAuth(ev) {
   ev.preventDefault();
   const email = $('auEmail').value.trim(), pass = $('auPass').value, name = $('auName').value.trim();
-  if (aMode !== 'reset' && !pass) return authMsg('Password daalo');
+  if (aMode !== 'reset' && !pass) return authMsg('Enter password');
   if (aMode === 'signup') {
-    if (!name) return authMsg('Naam daalo');
-    if (pass.length < 6) return authMsg('Password kam se kam 6 characters ka rakho');
-    if (pass !== $('auPass2').value) return authMsg('Dono password same nahi hai');
+    if (!name) return authMsg('Enter your name');
+    if (pass.length < 6) return authMsg('Password must be at least 6 characters');
+    if (pass !== $('auPass2').value) return authMsg('Passwords do not match');
   }
   $('auBtn').disabled = true; authMsg('');
   try {
@@ -1779,7 +1822,7 @@ async function submitAuth(ev) {
       await c.user.updateProfile({ displayName: name }); $('userName').textContent = name;
     } else {
       await auth.sendPasswordResetEmail(email);
-      authMsg('Agar ye email registered hai to reset link bhej diya hai (Spam folder bhi dekho).', true);
+      authMsg('If this email is registered, a reset link has been sent (check Spam too).', true);
     }
   } catch (e) { console.error(e); authMsg(authError(e)); }
   $('auBtn').disabled = false;
@@ -1787,23 +1830,23 @@ async function submitAuth(ev) {
 function openPass() { ['pwOld', 'pwNew', 'pwNew2'].forEach(id => $(id).value = ''); closeSidebar(); openModal('passModal'); }
 async function changePassword(ev) {
   ev.preventDefault();
-  if ($('pwNew').value !== $('pwNew2').value) return toast('Naye password same nahi hai', 'err');
+  if ($('pwNew').value !== $('pwNew2').value) return toast('New passwords do not match', 'err');
   $('pwBtn').disabled = true;
   try {
     await user.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(user.email, $('pwOld').value));
     await user.updatePassword($('pwNew').value);
-    closeModal('passModal'); toast('Password change ho gaya ✓');
+    closeModal('passModal'); toast('Password changed ✓');
   } catch (e) {
     console.error(e);
-    toast(['auth/invalid-credential', 'auth/wrong-password', 'auth/invalid-login-credentials'].includes(e.code) ? 'Purana password galat hai' : authError(e), 'err');
+    toast(['auth/invalid-credential', 'auth/wrong-password', 'auth/invalid-login-credentials'].includes(e.code) ? 'Current password is wrong' : authError(e), 'err');
   }
   $('pwBtn').disabled = false;
 }
-/* logout: device se data bhi saaf, taki agla user na dekh sake */
+/* logout: also clear device data so the next user cannot see it */
 async function logout() {
-  if (!confirm('Logout karna hai?')) return;
+  if (!confirm('Do you want to log out?')) return;
   const synced = await Promise.race([fs.waitForPendingWrites().then(() => true), new Promise(r => setTimeout(() => r(false), 5000))]);
-  if (!synced && !confirm('Kuch data abhi cloud me sync nahi hua (internet check karo).\nAbhi logout karoge to wo agli baar isi device pe login karne par sync hoga. Logout kare?')) return;
+  if (!synced && !confirm('Some data has not synced to the cloud yet (check your internet).\nIf you log out now, it will sync the next time you log in on this device. Log out?')) return;
   leaving = true; appReady = false; clearInterval(beat); localStorage.removeItem(seenKey());
   unsubs.forEach(u => u()); unsubs = [];
   await auth.signOut();
@@ -1812,9 +1855,9 @@ async function logout() {
 }
 
 function startAuth() {
-  if (typeof firebase === 'undefined') return lockScreen('Firebase load nahi hua. Internet check karke page refresh karo.');
-  if (location.protocol === 'file:') return lockScreen('Login file ko double-click karke nahi chalega. Is file ko hosting (Netlify / Firebase Hosting) par daalo aur uska https link kholo.');
-  if (FIREBASE_CONFIG.apiKey.startsWith('PASTE_')) return lockScreen('Setup baaki hai: is file me FIREBASE_CONFIG me apni Firebase details paste karo.');
+  if (typeof firebase === 'undefined') return lockScreen('Firebase did not load. Check your internet and refresh the page.');
+  if (location.protocol === 'file:') return lockScreen('Login will not work by double-clicking the file. Upload it to a host (Netlify / Firebase Hosting) and open the https link.');
+  if (FIREBASE_CONFIG.apiKey.startsWith('PASTE_')) return lockScreen('Setup pending: paste your Firebase details into FIREBASE_CONFIG in this file.');
   firebase.initializeApp(FIREBASE_CONFIG);
   auth = firebase.auth(); fs = firebase.firestore();
   fs.settings({ ignoreUndefinedProperties: true, merge: true });
@@ -1822,12 +1865,12 @@ function startAuth() {
 
   let first = true;
   auth.onAuthStateChanged(async u => {
-    if (user && (!u || u.uid !== user.uid)) return leaving ? undefined : location.reload();   // dusre tab me logout / user badla
+    if (user && (!u || u.uid !== user.uid)) return leaving ? undefined : location.reload();   // logged out in another tab / user changed
     if (user) return;
     const restored = first; first = false;
     if (!u) {
       authMode('login');
-      if (sessionStorage.getItem('tj_expired')) { sessionStorage.removeItem('tj_expired'); authMsg('5 ghante se zyada band tha, dobara login karo.'); }
+      if (sessionStorage.getItem('tj_expired')) { sessionStorage.removeItem('tj_expired'); authMsg('The app was closed for over 5 hours, please log in again.'); }
       return;
     }
     user = u;
@@ -1835,14 +1878,14 @@ function startAuth() {
     if (!restored) localStorage.removeItem(seenKey());
     $('userName').textContent = u.displayName || u.email.split('@')[0];
     $('userEmail').textContent = u.email;
-    lockScreen('Data load ho raha he...'); $('authMsg').className = 'auth-msg ok';
+    lockScreen('Loading data...'); $('authMsg').className = 'auth-msg ok';
     startGate();
   });
 }
 
 /* =====================================================================
-   SIGN-UP APPROVAL  (asli rok Firestore Rules me he)
-   admins/{uid}  -> Firebase console se banta he
+   SIGN-UP APPROVAL  (the real protection is in Firestore Rules)
+   admins/{uid}  -> created from the Firebase console
    access/{uid}  -> status: pending / approved / blocked
    ===================================================================== */
 let isAdmin = false, requests = [];
@@ -1857,20 +1900,20 @@ async function startGate() {
   unsubs.push(ref.onSnapshot({ includeMetadataChanges: true }, snap => {
     const status = snap.exists ? snap.data().status : null;
     if (status === 'approved') {
-      if (!started) { started = true; lockScreen('Loading...'); startSync(); }
+      if (!started) { started = true; lockScreen('Loading data...'); startSync(); }
       return;
     }
-    if (started) { if (!snap.metadata.fromCache) location.reload(); return; }   // access wapas le liya
+    if (started) { if (!snap.metadata.fromCache) location.reload(); return; }   // access was revoked
     if (!snap.exists && !snap.metadata.fromCache && !creating) {
       creating = true;
       ref.set({ name: (user.displayName || typedName || user.email.split('@')[0]).slice(0, 50), email: user.email, status: 'pending', createdAt: Date.now() })
-        .catch(e => { console.error(e); lockScreen('Request nahi gayi: Firestore Rules check karo.'); });
+        .catch(e => { console.error(e); lockScreen('Request not sent: check Firestore Rules.'); });
     }
-    lockScreen(status === 'blocked' ? 'Aapka access band kar diya gaya he. Admin se baat karo.'
-      : snap.exists || creating ? 'Aapki request admin ko chali gayi he. Approve hote hi app apne aap khul jayega.'
-      : 'Access check ho raha he... internet check karo.');
+    lockScreen(status === 'blocked' ? 'Your access has been blocked. Contact the admin.'
+      : snap.exists || creating ? 'Your request has been sent to the admin. The app will open automatically once approved.'
+      : 'Checking access... check your internet connection.');
     if (status !== 'blocked') { $('authUid').textContent = 'User ID: ' + user.uid; $('authUid').style.display = 'block'; }
-  }, e => { console.error(e); lockScreen('Access check nahi hua: Firestore Rules publish karo.'); }));
+  }, e => { console.error(e); lockScreen('Access check failed: publish Firestore Rules.'); }));
 }
 function watchRequests() {
   unsubs.push(fs.collection('access').onSnapshot(snap => {
@@ -1885,24 +1928,24 @@ function renderUsers() {
   const order = { pending: 0, approved: 1, blocked: 2 };
   const n = requests.filter(r => r.status === 'pending').length;
   $('adminBar').style.display = n ? 'flex' : 'none';
-  $('adminBar').querySelector('span').textContent = `👤 ${n} naya user approval ka wait kar raha he`;
+  $('adminBar').querySelector('span').textContent = `👤 ${n} new user(s) waiting for approval`;
   $('btnUsers').textContent = `👥 Users (Admin)${n ? ' - ' + n : ''}`;
   $('usersList').innerHTML = [...requests].sort((a, b) => order[a.status] - order[b.status]).map(r => `
     <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;border-top:1px solid var(--border);padding:12px 0">
       <div style="flex:1;min-width:200px;overflow-wrap:anywhere"><b>${esc(r.name)}</b> <span class="badge">${esc(r.status)}</span><br><small>${esc(r.email)}</small></div>
       ${r.status !== 'approved' ? `<button class="btn btn-sm btn-primary" onclick="setAccess('${esc(r.uid)}','approved')">✔ Approve</button>` : ''}
       ${r.status !== 'blocked' ? `<button class="btn btn-sm btn-danger" onclick="setAccess('${esc(r.uid)}','blocked')">✖ Block</button>` : ''}
-    </div>`).join('') || '<small>Abhi koi user request nahi he</small>';
+    </div>`).join('') || '<small>No user requests yet</small>';
 }
 function openUsers() { renderUsers(); closeSidebar(); openModal('usersModal'); }
 function setAccess(uid, status) {
   const r = requests.find(x => x.uid === uid); if (!r) return;
-  if (!confirm(`${r.email} ko ${status === 'approved' ? 'APPROVE' : 'BLOCK'} kare?`)) return;
+  if (!confirm(`${status === 'approved' ? 'APPROVE' : 'BLOCK'} ${r.email}?`)) return;
   track(fs.collection('access').doc(uid).update({ status }));
 }
 
 /* =====================================================================
-   BACKUP REMINDER  (har 7 din)
+   BACKUP REMINDER  (every 7 days)
    ===================================================================== */
 const BACKUP_EVERY = 7 * 86400000;
 function checkBackup() {
@@ -1912,12 +1955,12 @@ function checkBackup() {
   const due = trades.length > 0 && Date.now() - last > BACKUP_EVERY && Date.now() > snooze;
   $('backupBar').style.display = due ? 'flex' : 'none';
   $('backupBar').querySelector('span').textContent = last
-    ? `💾 Last backup ${Math.floor((Date.now() - last) / 86400000)} din pehle liya tha` : '💾 Abhi tak koi backup nahi liya';
+    ? `💾 Last backup was ${Math.floor((Date.now() - last) / 86400000)} days ago` : '💾 No backup taken yet';
 }
 function snoozeBackup() { localStorage.setItem('tj_snooze_' + user.uid, Date.now() + 86400000); checkBackup(); }
 
 /* =====================================================================
-   PURANA LOCAL DATA  ->  logged-in account  (purana data delete nahi hota)
+   OLD LOCAL DATA  ->  logged-in account  (old data is not deleted)
    ===================================================================== */
 function legacyData() {
   const trades = loadLS('tj_trades', null) ?? loadLS('tj_v3_trades_Krunal', []);
@@ -1944,12 +1987,12 @@ function legacyImages() {
 }
 function offerLegacy() {
   const n = legacyData().trades.length, done = localStorage.getItem('tj_migrated');
-  $('btnLegacy').style.display = n && (!done || done === user.uid) ? '' : 'none';   // dusre user ko nahi dikhega
+  $('btnLegacy').style.display = n && (!done || done === user.uid) ? '' : 'none';   // hidden from other users
   if (n && !done && !trades.length) uploadLegacy();
 }
 async function uploadLegacy() {
   const d = legacyData();
-  if (!confirm(`Is device pe purana data mila (${d.trades.length} entries).\n\nIsse "${user.email}" account me upload kare?\nYe aapka data hai tabhi OK dabao.`)) return;
+  if (!confirm(`Old data found on this device (${d.trades.length} entries).\n\nUpload it to the "${user.email}" account?\nPress OK only if this is your data.`)) return;
   const have = new Set(trades.map(t => String(t.id)));
   const add = clone(d.trades).map(normalizeTrade).filter(t => !have.has(String(t.id)));
   const imgs = new Map((await legacyImages()).map(r => [String(r.tradeId), r.data]));
@@ -1966,7 +2009,7 @@ async function uploadLegacy() {
   saveAll(); persistSettings(); saveLS('tj_scripts', scriptConfig); saveLS('tj_reviews', reviews);
   localStorage.setItem('tj_migrated', user.uid);
   renderSymbolChips(); refreshView();
-  toast(`${add.length} entries account me upload ho gayi ✓`);
+  toast(`${add.length} entries uploaded to your account ✓`);
 }
 
 
@@ -2004,12 +2047,15 @@ async function uploadLegacy() {
   /* keyboard + backdrop */
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') { document.querySelectorAll('.modal').forEach(m => m.style.display = 'none'); $('lightbox').style.display = 'none'; }
-    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && $('tradeModal').style.display === 'flex') saveTrade(true);
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && $('tradeModal').style.display === 'flex') {
+      const stillRunning = !!trades.find(t => t.id === editId)?.isOpen && !$('tClosePrice').value && !$('tPnl').value;
+      saveTrade(true, stillRunning);
+    }
   });
   document.querySelectorAll('.modal').forEach(m => m.addEventListener('mousedown', e => { if (e.target === m && m.id !== 'tradeModal') m.style.display = 'none'; }));
 
   revAnchor = todayKey();
-  startAuth();                                        // login ke baad hi data load hota hai
+  startAuth();                                        // data loads only after login
 })();
 </script>
 </body>
