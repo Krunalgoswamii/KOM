@@ -4,6 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>TradeBook</title>
+<meta name="theme-color" content="#0f172a">
+<script>
+var themePref = 'auto'; try { themePref = localStorage.getItem('tj_theme') || 'auto'; } catch (e) {}
+var sysDark = matchMedia('(prefers-color-scheme: dark)');
+document.documentElement.dataset.theme = themePref === 'auto' ? (sysDark.matches ? 'dark' : 'light') : themePref;
+</script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
 <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
@@ -122,9 +128,24 @@ tr.click:hover{background:#f8fafc}
 /* ---------- Funded account ---------- */
 .funded-check{display:flex;align-items:center;justify-content:center;gap:8px;text-transform:none;margin:0;cursor:pointer}
 .funded-check input{width:auto;margin:0}
-.lot-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
-.lot-item{border:1px solid var(--border);border-radius:12px;padding:10px 12px;overflow-wrap:anywhere}
-.lot-item b{display:block;font-size:1.15rem;margin:2px 0}
+#fundedCard{padding:10px 14px;width:100%;max-width:380px}
+#fundedCard h3{margin-bottom:4px;font-size:.72rem}
+.lot-list{max-height:96px;overflow-y:auto}
+.lot-row{display:flex;justify-content:space-between;align-items:center;gap:10px;height:32px;border-top:1px solid var(--border);font-size:.85rem;white-space:nowrap}
+.lot-row span:first-child{overflow:hidden;text-overflow:ellipsis;font-weight:700}
+.lot-row b i{font-style:normal;color:var(--primary)}
+
+/* ---------- Compact stat boxes ---------- */
+#metricsGrid{gap:8px}
+#metricsGrid .metric-card{padding:7px 10px;border-radius:12px;border-left-width:3px}
+#metricsGrid .metric-card span{font-size:.6rem;line-height:1.2;display:block}
+#metricsGrid .metric-card div{font-size:.95rem;margin-top:2px}
+@media (max-width:900px){
+  #metricsGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  #metricsGrid .metric-card{padding:6px 7px}
+  #metricsGrid .metric-card span{font-size:.54rem}
+  #metricsGrid .metric-card div{font-size:.84rem}
+}
 
 /* ---------- Review view ---------- */
 .rev-toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:20px}
@@ -233,6 +254,54 @@ tr.click:hover{background:#f8fafc}
 .pc-made{position:absolute;top:7px;right:30px;font-size:.72rem;font-weight:700;color:var(--text-muted);opacity:.65}
 @media (max-width:900px){ .pc-made{display:none} }
 
+
+/* ---------- Dark theme ---------- */
+:root{--win-bg:#dcfce7;--loss-bg:#fee2e2}
+html[data-theme="light"]{color-scheme:light}
+html[data-theme="dark"]{color-scheme:dark;--bg:#0b0f17;--sidebar:#080b12;--card:#151b26;--border:#2a3343;--text-main:#e5e9f0;--text-muted:#8d99ad;--win-bg:#0f3323;--loss-bg:#3d171b;--field:#0f141d;--soft:#222b3a}
+[data-theme="dark"] :is(.card,.filter-header,.metric-card,.table-container,.modal-content,.auth-box,.rev-item){background:var(--card);border-color:var(--border);color:var(--text-main)}
+[data-theme="dark"] :is(input,select,textarea){background:var(--field);color:var(--text-main);border-color:var(--border)}
+[data-theme="dark"] :is(.btn-outline,.chip:not(.active),.fc .fc-button){background:var(--soft);color:var(--text-main);border-color:#364155}
+[data-theme="dark"] .fc .fc-button:hover{background:#2c3749}
+[data-theme="dark"] .dd-btn{background:var(--soft)}
+[data-theme="dark"] :is(.dd-menu,.user-box){background:#121926}
+[data-theme="dark"] .action-group{border-top-color:var(--border)}
+[data-theme="dark"] :is(.sidebar,.mobile-bar){border:0 solid var(--border)}
+[data-theme="dark"] .sidebar{border-right-width:1px}
+[data-theme="dark"] .mobile-bar{border-bottom-width:1px}
+[data-theme="dark"] th{background:#1b2331}
+[data-theme="dark"] :is(td,.pos-row){border-color:var(--border)}
+[data-theme="dark"] tr.click:hover{background:#1d2635}
+[data-theme="dark"] tr[style*="#fafafa"]{background:#111723!important}
+[data-theme="dark"] .fc{--fc-border-color:var(--border);--fc-today-bg-color:#1e2346;--fc-page-bg-color:var(--card);--fc-neutral-bg-color:#1b2331}
+[data-theme="dark"] .fc-theme-standard :is(th,td,.fc-scrollgrid){border-color:var(--border)}
+[data-theme="dark"] :is(.progress){background:var(--soft)}
+[data-theme="dark"] .badge{background:#252b55;color:#c7d2fe}
+[data-theme="dark"] :is([style*="background:#f1f5f9"],#scriptBox){background:#1b2331!important}
+[data-theme="dark"] [style*="background:#fff;border:1px"]{background:var(--card)!important}
+[data-theme="dark"] .btn[style*="background:#fff"]{background:var(--soft)!important}
+[data-theme="dark"] #btnNext{background:#252b55!important;color:#c7d2fe!important}
+[data-theme="dark"] .btn-danger{background:#3d171b;color:#fca5a5}
+[data-theme="dark"] .btn-run{background:#3a2d0b;color:#fcd34d}
+[data-theme="dark"] .live{color:#fbbf24}
+[data-theme="dark"] .live-pnl{background:#0f2a1d;border-color:#1d5c3c}
+[data-theme="dark"] .live-pnl :is(span,b){color:#4ade80!important}
+[data-theme="dark"] .live-pnl b[style*="185, 28, 28"]{color:#f87171!important}
+[data-theme="dark"] .dropzone.over{background:#1e2346}
+[data-theme="dark"] :is(.review-left,.review-img){border-color:var(--border)}
+[data-theme="dark"] .logic-box{background:#13233c}
+[data-theme="dark"] .logic-box .rev-label{color:#93c5fd!important}
+[data-theme="dark"] .mistake-box{background:#33171b}
+[data-theme="dark"] .mistake-box :is(.rev-label,p){color:#fca5a5!important}
+[data-theme="dark"] .mistake-box p[style*="#444"]{color:#d4d8e0!important}
+[data-theme="dark"] .notice{background:#2b230c;border-color:#5c4a12}
+[data-theme="dark"] .auth-msg{color:#f87171}
+[data-theme="dark"] .auth-msg.ok{color:#4ade80}
+[data-theme="dark"] #toast:not(.err){background:#e5e9f0;color:#0f172a}
+[data-theme="dark"] div[style*="border:1px solid #eee"]{border-color:var(--border)!important}
+.logo>div{display:flex;flex:none}
+.logo .icon-btn{padding:4px 2px;font-size:1rem}
+#setScriptName,#setMultiplier{min-width:0;width:100%}
 </style>
 </head>
 <body>
@@ -251,7 +320,7 @@ tr.click:hover{background:#f8fafc}
         <label>Email</label><input type="email" id="auEmail" autocomplete="username" required>
         <div id="rowPass"><label>Password</label><input type="password" id="auPass" autocomplete="current-password"></div>
         <div id="rowPass2"><label>Confirm Password</label><input type="password" id="auPass2" autocomplete="new-password"></div>
-        <label class="show-pass" id="rowShow"><input type="checkbox" onchange="showPass(this.checked,['auPass','auPass2'])"> Password dikhao</label>
+        <label class="show-pass" id="rowShow"><input type="checkbox" onchange="showPass(this.checked,['auPass','auPass2'])"> Show password</label>
         <button type="submit" class="btn btn-primary" id="auBtn">Login</button>
       </form>
       <button type="button" class="auth-link" id="auForgot" onclick="authMode('reset')">Forgot password?</button>
@@ -279,7 +348,7 @@ tr.click:hover{background:#f8fafc}
       <div class="span2"><label>Current Password</label><input type="password" id="pwOld" autocomplete="current-password" required></div>
       <div class="span2"><label>New Password (at least 6)</label><input type="password" id="pwNew" autocomplete="new-password" required minlength="6"></div>
       <div class="span2"><label>Confirm New Password</label><input type="password" id="pwNew2" autocomplete="new-password" required minlength="6"></div>
-      <label class="span2 show-pass"><input type="checkbox" style="width:auto" onchange="showPass(this.checked,['pwOld','pwNew','pwNew2'])"> Password dikhao</label>
+      <label class="span2 show-pass"><input type="checkbox" style="width:auto" onchange="showPass(this.checked,['pwOld','pwNew','pwNew2'])"> Show password</label>
       <button type="button" class="btn btn-outline" onclick="closeModal('passModal')">Cancel</button>
       <button type="submit" class="btn btn-primary" id="pwBtn">Change</button>
     </form>
@@ -298,6 +367,7 @@ tr.click:hover{background:#f8fafc}
   <div class="logo">
     <span>📈 TradeBook</span>
     <div>
+      <button class="icon-btn" id="themeBtn" onclick="setTheme(isDark() ? 'light' : 'dark')" title="Dark / Light theme">🌙</button>
       <button class="icon-btn" id="privacyBtn" onclick="togglePrivacy()" title="Privacy mode">👁️</button>
       <button class="icon-btn" onclick="openSettings()" title="Settings">⚙️</button>
     </div>
@@ -378,8 +448,8 @@ tr.click:hover{background:#f8fafc}
       <div class="span-12 kpi-grid" id="metricsGrid"></div>
 
       <div class="card span-12" id="fundedCard" style="display:none">
-        <h3>Minimum Lot <small style="text-transform:none">(max allowed = 5x, shown in brackets)</small></h3>
-        <div id="lotList" class="lot-grid"></div>
+        <h3>Min Lot <small style="text-transform:none">(5x max)</small></h3>
+        <div id="lotList" class="lot-list"></div>
       </div>
 
       <div class="card span-7"><h3>Equity Curve</h3><div class="chartbox lg"><canvas id="equityChart"></canvas></div></div>
@@ -684,6 +754,7 @@ tr.click:hover{background:#f8fafc}
         <select id="setBrokerTz" onchange="saveSettings()"></select>
         <small>Times in TXT imports are read in this timezone. Trades are stored in UTC, so changing the timezone does not damage your data.</small>
       </div>
+      <div><label>Theme</label><select id="setTheme" onchange="setTheme(this.value)"><option value="auto">Auto (same as phone)</option><option value="light">Light</option><option value="dark">Dark</option></select></div>
       <div><label>Currency Symbol</label><input type="text" id="setCur" maxlength="3" oninput="saveSettings()"></div>
     </div>
 
@@ -978,13 +1049,13 @@ function renderFunded() {
   if (!S.funded) return;
   const by = {}, num = v => +v.toFixed(4);
   trades.filter(t => !t.isAdjustment && t.lot > 0).forEach(t => {       // running trades bhi count
-    const x = by[t.symbol] || (by[t.symbol] = { min: t.lot, max: t.lot });
-    x.min = Math.min(x.min, t.lot); x.max = Math.max(x.max, t.lot);
+    const x = by[t.symbol] || (by[t.symbol] = { min: t.lot, max: t.lot, n: 0 });
+    x.min = Math.min(x.min, t.lot); x.max = Math.max(x.max, t.lot); x.n++;
   });
-  $('lotList').innerHTML = Object.keys(by).sort().map(k => {
+  $('lotList').innerHTML = Object.keys(by).sort((a, b) => by[b].n - by[a].n || a.localeCompare(b)).map(k => {
     const x = by[k], limit = num(x.min * 5);
-    return `<div class="lot-item"><small>${esc(k)}</small><b>${num(x.min)} <span style="color:var(--primary)">(${limit})</span></b>` +
-      (x.max > limit + 1e-9 ? `<small class="down">⚠️ ${num(x.max)} lot used, above limit</small>` : '<small class="up">✓ Within limit</small>') + '</div>';
+    const warn = x.max > limit + 1e-9 ? ` <span title="${num(x.max)} lot used, above limit">⚠️</span>` : '';
+    return `<div class="lot-row"><span>${esc(k)}</span><b><span class="lot-val">${num(x.min)} <i>(${limit})</i></span>${warn}</b></div>`;
   }).join('') || '<small>No trades yet</small>';
 }
 function loadStats() {
@@ -1098,7 +1169,7 @@ function renderCalendar() {
       w.innerHTML = `<span class="cal-d">${a.date.getDate()}</span>` + (d ? `<span class="cal-p money ${d.pnl >= 0 ? 'up' : 'down'}">${compact(d.pnl)}</span><span class="cal-n">${d.n} trade${d.n > 1 ? 's' : ''}</span>` : '');
       return { domNodes: [w] };
     },
-    dayCellDidMount: a => { const d = daily[keyOf(a.date)]; if (d) { a.el.style.background = d.pnl >= 0 ? '#dcfce7' : '#fee2e2'; a.el.style.cursor = 'pointer'; } },
+    dayCellDidMount: a => { const d = daily[keyOf(a.date)]; if (d) { a.el.style.background = d.pnl >= 0 ? 'var(--win-bg)' : 'var(--loss-bg)'; a.el.style.cursor = 'pointer'; } },
     dateClick: i => { if (daily[i.dateStr]) openReviewDay(i.dateStr); },
     datesSet: info => {
       const m = info.view.currentStart, pre = `${m.getFullYear()}-${String(m.getMonth() + 1).padStart(2, '0')}`;
@@ -1783,12 +1854,58 @@ function refreshNotesSafe() {
   refreshView();
 }
 
+/* =====================================================================
+   THEME  (har device ki apni pasand)
+   ===================================================================== */
+const isDark = () => document.documentElement.dataset.theme === 'dark';
+function paintTheme() {
+  const dark = themePref === 'auto' ? sysDark.matches : themePref === 'dark';
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  document.querySelector('meta[name="theme-color"]').content = dark ? '#080b12' : '#0f172a';
+  $('themeBtn').textContent = dark ? '☀️' : '🌙';
+  $('setTheme').value = themePref;
+  Chart.defaults.color = dark ? '#a7b1c2' : '#666';
+  Chart.defaults.borderColor = dark ? '#2a3343' : 'rgba(0,0,0,.1)';
+  window.Apex = { chart: { foreColor: dark ? '#a7b1c2' : '#373d3f', background: 'transparent' }, grid: { borderColor: dark ? '#2a3343' : '#e0e0e0' } };
+  if (appReady) refreshView();
+}
+function setTheme(v) { themePref = v; try { localStorage.setItem('tj_theme', v); } catch {} paintTheme(); }
+sysDark.addEventListener('change', () => { if (themePref === 'auto') paintTheme(); });
+paintTheme();
+
+/* =====================================================================
+   DASHBOARD NUMBERS: 0 se asli value tak count (app khulne par)
+   ===================================================================== */
+function animateNumbers(ms = 500) {
+  const parts = [];
+  document.querySelectorAll('#view-dashboard :is(.hero, #metricsGrid .metric-card div, #rangePnlText, #rangeLotsText, #lotList .lot-val, #calSummary, .cal-p, .cal-n)').forEach(el => {
+    const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    let node; while ((node = walk.nextNode())) if (/\d/.test(node.nodeValue) && !parts.some(p => p.node === node)) parts.push({ node, full: node.nodeValue, last: node.nodeValue });
+  });
+  const at = (text, k) => text.replace(/\d[\d,]*(\.\d+)?/g, (m, dec) => {
+    const places = dec ? dec.length - 1 : 0;
+    const v = (parseFloat(m.replace(/,/g, '')) * k).toFixed(places);
+    return m.includes(',') ? (+v).toLocaleString('en-US', { minimumFractionDigits: places, maximumFractionDigits: places }) : v;
+  });
+  let start;
+  const write = (p, text) => { if (p.node.nodeValue === p.last) p.node.nodeValue = p.last = text; };   // beech me data badla to chhod do
+  const step = now => {
+    start = start ?? now;
+    const k = Math.min(1, (now - start) / ms), eased = 1 - Math.pow(1 - k, 3);
+    parts.forEach(p => write(p, k < 1 ? at(p.full, eased) : p.full));
+    if (k < 1) requestAnimationFrame(step);
+  };
+  parts.forEach(p => write(p, at(p.full, 0)));
+  requestAnimationFrame(step);
+}
+
 function openApp() {
   appReady = true;
   lastEntry = loadLS('tj_last_entry_' + user.uid, {});
   $('authScreen').style.display = 'none';
   setTzLabels(); renderSymbolChips(); showSync();
   revAnchor = todayKey(); refreshView();
+  animateNumbers();
   startHeartbeat();
   offerLegacy();
 }
