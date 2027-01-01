@@ -44,6 +44,15 @@ small{color:var(--text-muted)}
 .scrim{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:800}
 .mobile-bar{display:none}
 
+/* ---------- Account Switcher ---------- */
+.acc-switcher{background:#1e293b;border:1px solid #334155;border-radius:10px;padding:8px 10px;margin-bottom:6px}
+.acc-switcher-lbl{font-size:.62rem;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.04em;margin-bottom:5px;display:flex;justify-content:space-between;align-items:center}
+.acc-switcher-row{display:flex;gap:6px;align-items:center}
+.acc-switcher select{flex:1;min-width:0;padding:6px 8px;font-size:.82rem;font-weight:700;background:#0f172a;color:#fff;border:1px solid #334155;border-radius:7px;cursor:pointer}
+.acc-switcher select:focus{border-color:var(--primary)}
+.acc-mini-btn{background:var(--primary);color:#fff;border:none;border-radius:7px;padding:6px 9px;font-size:.82rem;font-weight:700;cursor:pointer;line-height:1}
+.acc-mini-btn.gear{background:#334155;color:#cbd5e1}
+
 /* ---------- Main ---------- */
 .main{flex:1;min-width:0;overflow-y:auto;padding:28px;height:100%}
 .view{display:none}
@@ -157,6 +166,9 @@ tr.click:hover{background:#f8fafc}
 /* ---------- Modals ---------- */
 .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
 .modal-content{background:#fff;padding:24px;border-radius:15px;width:95%;max-width:640px;max-height:92vh;max-height:92dvh;overflow-y:auto}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:12px}
+.modal-close-x{background:#f1f5f9;border:none;color:var(--text-main);width:34px;height:34px;border-radius:10px;font-size:1.1rem;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;flex:none;transition:.15s}
+.modal-close-x:hover{background:#fee2e2;color:#b91c1c}
 .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .form-grid input,.form-grid select,.form-grid textarea{width:100%}
 .span2{grid-column:1/-1}
@@ -223,8 +235,9 @@ tr.click:hover{background:#f8fafc}
 /* ---------- Mobile ---------- */
 @media (max-width:900px){
   body{flex-direction:column}
-  .mobile-bar{display:flex;align-items:center;justify-content:space-between;height:56px;flex:none;background:var(--sidebar);color:#fff;padding:0 14px;font-weight:800}
+  .mobile-bar{display:flex;align-items:center;justify-content:space-between;height:56px;flex:none;background:var(--sidebar);color:#fff;padding:0 14px;font-weight:800;gap:8px}
   .mobile-bar .icon-btn{color:#fff;font-size:1.4rem}
+  .mob-acc-pill{background:#1e293b;color:#e2e8f0;border:1px solid #334155;border-radius:999px;padding:3px 10px;font-size:.72rem;font-weight:700;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
   .sidebar{position:fixed;left:0;top:0;bottom:0;transform:translateX(-100%);transition:.25s}
   .sidebar.open{transform:none}
   .scrim.open{display:block}
@@ -261,10 +274,12 @@ html[data-theme="light"]{color-scheme:light}
 html[data-theme="dark"]{color-scheme:dark;--bg:#0b0f17;--sidebar:#080b12;--card:#151b26;--border:#2a3343;--text-main:#e5e9f0;--text-muted:#8d99ad;--win-bg:#0f3323;--loss-bg:#3d171b;--field:#0f141d;--soft:#222b3a}
 [data-theme="dark"] :is(.card,.filter-header,.metric-card,.table-container,.modal-content,.auth-box,.rev-item){background:var(--card);border-color:var(--border);color:var(--text-main)}
 [data-theme="dark"] :is(input,select,textarea){background:var(--field);color:var(--text-main);border-color:var(--border)}
-[data-theme="dark"] :is(.btn-outline,.chip:not(.active),.fc .fc-button){background:var(--soft);color:var(--text-main);border-color:#364155}
+[data-theme="dark"] :is(.btn-outline,.chip:not(.active),.fc .fc-button,.modal-close-x){background:var(--soft);color:var(--text-main);border-color:#364155}
+[data-theme="dark"] .modal-close-x:hover{background:#3d171b;color:#fca5a5}
 [data-theme="dark"] .fc .fc-button:hover{background:#2c3749}
 [data-theme="dark"] .dd-btn{background:var(--soft)}
-[data-theme="dark"] :is(.dd-menu,.user-box){background:#121926}
+[data-theme="dark"] :is(.dd-menu,.user-box,.acc-switcher){background:#121926;border-color:var(--border)}
+[data-theme="dark"] .acc-switcher select{background:#0b0f17;border-color:var(--border)}
 [data-theme="dark"] .action-group{border-top-color:var(--border)}
 [data-theme="dark"] :is(.sidebar,.mobile-bar){border:0 solid var(--border)}
 [data-theme="dark"] .sidebar{border-right-width:1px}
@@ -376,6 +391,24 @@ html[data-theme="dark"]{color-scheme:dark;--bg:#0b0f17;--sidebar:#080b12;--card:
   </div>
 </div>
 
+<div id="manageAccountsModal" class="modal">
+  <div class="modal-content" style="max-width:480px">
+    <div class="modal-head">
+      <h2>💼 Trading Accounts</h2>
+      <button type="button" class="modal-close-x" onclick="closeModal('manageAccountsModal')" title="Close">✕</button>
+    </div>
+    <div style="background:#f1f5f9;padding:14px;border-radius:12px;margin-bottom:14px">
+      <label>Add New Trading Account</label>
+      <div style="display:flex;gap:8px;margin-top:4px">
+        <input type="text" id="newAccName" placeholder="e.g. Funded 50K / Personal Live" maxlength="40" style="flex:1;min-width:0" onkeydown="if(event.key==='Enter'){event.preventDefault();createTradingAccount();}">
+        <button type="button" class="btn btn-primary" onclick="createTradingAccount()">+ Add</button>
+      </div>
+      <small style="display:block;margin-top:6px">Each trading account keeps its own separate trades, balance, target, and reviews under your login.</small>
+    </div>
+    <div id="tradingAccountsList"></div>
+  </div>
+</div>
+
 <div id="passModal" class="modal">
   <div class="modal-content" style="max-width:420px">
     <h2 style="margin-bottom:16px">🔑 Change Password</h2>
@@ -393,7 +426,7 @@ html[data-theme="dark"]{color-scheme:dark;--bg:#0b0f17;--sidebar:#080b12;--card:
 <div class="mobile-bar">
   <button class="icon-btn" onclick="openSidebar()">☰</button>
   <span style="text-align:center">📈 TradeBook<small class="made">Made by Krunal Goswami</small></span>
-
+  <button type="button" class="mob-acc-pill" id="mobAccPill" onclick="openManageAccounts()" title="Switch / Add Trading Account">Main Account</button>
   <button class="icon-btn" onclick="openTradeModal()">＋</button>
 </div>
 <div class="scrim" id="scrim" onclick="closeSidebar()"></div>
@@ -409,6 +442,18 @@ html[data-theme="dark"]{color-scheme:dark;--bg:#0b0f17;--sidebar:#080b12;--card:
   </div>
 
   <div class="user-box"><b id="userName"></b><span id="userEmail"></span><div id="syncState"></div></div>
+
+  <div class="acc-switcher">
+    <div class="acc-switcher-lbl">
+      <span>Trading Account</span>
+      <span id="accCountBadge" style="color:#a5b4fc">1</span>
+    </div>
+    <div class="acc-switcher-row">
+      <select id="accountSelect" onchange="switchTradingAccount(this.value)" title="Switch Trading Account"></select>
+      <button type="button" class="acc-mini-btn" onclick="promptNewTradingAccount()" title="Add New Trading Account">＋</button>
+      <button type="button" class="acc-mini-btn gear" onclick="openManageAccounts()" title="Manage Trading Accounts">✎</button>
+    </div>
+  </div>
 
   <button class="nav-btn active" data-view="dashboard" onclick="showView('dashboard')">📊 Dashboard</button>
   <button class="nav-btn" data-view="logs" onclick="showView('logs')">📜 Trade Logs</button>
@@ -428,6 +473,7 @@ html[data-theme="dark"]{color-scheme:dark;--bg:#0b0f17;--sidebar:#080b12;--card:
     <div>
       <button class="btn dd-btn" onclick="toggleDropdown('accMenu')">💰 Account <span>▼</span></button>
       <div id="accMenu" class="dd-menu">
+        <button class="btn btn-sm btn-outline" onclick="openManageAccounts()">💼 Switch / Add Account</button>
         <button class="btn btn-sm btn-outline" onclick="setTarget()">🎯 Set Target</button>
         <button class="btn btn-sm btn-outline" onclick="openAcc('Deposit')">💵 Deposit</button>
         <button class="btn btn-sm btn-outline" style="color:#ef4444" onclick="openAcc('Withdraw')">💸 Withdraw</button>
@@ -602,7 +648,10 @@ html[data-theme="dark"]{color-scheme:dark;--bg:#0b0f17;--sidebar:#080b12;--card:
 <!-- ================= TRADE MODAL ================= -->
 <div id="tradeModal" class="modal">
   <div class="modal-content">
-    <h2 id="modalTitle" style="margin-bottom:16px">New Trade</h2>
+    <div class="modal-head">
+      <h2 id="modalTitle">New Trade</h2>
+      <button type="button" class="modal-close-x" onclick="closeModal('tradeModal')" title="Close">✕</button>
+    </div>
     <form id="tradeForm" onsubmit="return false">
       <div class="form-grid">
         <div class="span2">
@@ -842,7 +891,7 @@ function toast(msg, type) {
 }
 
 /* =====================================================================
-   Constants & State  (single user)
+   Constants & State  (multi-trading-account per login)
    ===================================================================== */
 const LEGACY_TZ = 'Asia/Kolkata';               // old data (text dates) is read in this timezone
 const DOW = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
@@ -862,6 +911,13 @@ let config = { target:5000 };                       // balance is always calcula
 let scriptConfig = { ...DEFAULT_SCRIPTS };
 let reviews = {};
 let lastEntry = {};
+
+/* Trading accounts under a single login:
+   'default' maps directly to existing users/{uid}/trades, reviews, meta, images
+   so zero existing data is ever moved or touched.
+   Extra accounts map to users/{uid}/subaccounts/{accId}/trades, reviews, meta, images */
+let tradingAccounts = [{ id: 'default', name: 'Main Account', createdAt: 0 }];
+let activeAccountId = 'default';
 
 let curView = 'dashboard', editId = null, formImages = [], logLimit = 100;
 let eChart, wlChart, mChart, wChart, revChartObj, candleChart, calendar;
@@ -967,9 +1023,9 @@ function saveAll() { saveLS('tj_trades', trades); saveLS('tj_config', config); }
 function persistSettings() { saveLS('tj_settings', S); }
 
 /* =====================================================================
-   IndexedDB (images)  - same DB name, old images stay safe
+   Firestore Images (scoped to active trading account)
    ===================================================================== */
-const imgCol = () => udoc().collection('images');
+const imgCol = () => accRoot().collection('images');
 const imgDocs = async id => (await imgCol().where('tradeId', '==', id).get()).docs;
 const hadImages = id => !!(known.trades.get(String(id)) || {}).hasImg;
 const getImagesFromDB = async id => {
@@ -1794,9 +1850,11 @@ async function exportJSON() {
   try { (await getAllImages()).forEach(r => media[r.tradeId] = r.data); } catch (e) { console.error(e); }
   if (trades.some(t => t.hasImg && !media[t.id]) && !confirm('Some images did not load (check your internet). Take the backup anyway?')) return;
   S.lastBackup = Date.now(); persistSettings(); checkBackup();
-  const blob = new Blob([JSON.stringify({ version: 4, exportDate: new Date().toISOString(), settings: S, config, scripts: scriptConfig, reviews, trades, media })], { type: 'application/json' });
+  const curAcc = tradingAccounts.find(a => a.id === activeAccountId);
+  const accTag = (curAcc ? curAcc.name : 'Main').replace(/[^a-zA-Z0-9_-]+/g, '_');
+  const blob = new Blob([JSON.stringify({ version: 4, accountName: curAcc?.name || 'Main Account', exportDate: new Date().toISOString(), settings: S, config, scripts: scriptConfig, reviews, trades, media })], { type: 'application/json' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
-  a.download = `TradeBook_Backup_${todayKey()}.json`; a.click(); toast('Backup downloaded ✓');
+  a.download = `TradeBook_Backup_${accTag}_${todayKey()}.json`; a.click(); toast('Backup downloaded ✓');
 }
 function importJSON(ev) {
   const f = ev.target.files[0]; if (!f) return;
@@ -1805,7 +1863,8 @@ function importJSON(ev) {
     try {
       const d = JSON.parse(e.target.result);
       if (!Array.isArray(d.trades)) throw new Error('trades missing');
-      if (!confirm(`${d.trades.length} trades found. Current data will be replaced. Continue?`)) return;
+      const curAcc = tradingAccounts.find(a => a.id === activeAccountId)?.name || 'Main Account';
+      if (!confirm(`${d.trades.length} trades found. Current data in "${curAcc}" will be replaced. Continue?`)) return;
       trades = d.trades.map(normalizeTrade);
       if (d.config) { config = Object.assign({ target: 5000 }, d.config); delete config.balance; }
       if (d.scripts) { scriptConfig = d.scripts; saveLS('tj_scripts', scriptConfig); }
@@ -1836,12 +1895,19 @@ const LOGOUT_AFTER = 5 * 60 * 60 * 1000;          // log out only if the page st
    ===================================================================== */
 let auth, fs, user = null;
 let known = { trades: new Map(), reviews: new Map(), config: '', settings: '', scripts: '' };   // what is currently in the cloud
-let unsubs = [], appReady = false, pending = 0, leaving = false;
+let unsubs = [], accUnsubs = [], appReady = false, pending = 0, leaving = false;
 const resetKnown = () => {                          // write to cloud only if changed from default
-  known.config = stable({ target: 5000 }); known.settings = stable(defaultSettings()); known.scripts = stable(DEFAULT_SCRIPTS);
+  known = {
+    trades: new Map(),
+    reviews: new Map(),
+    config: stable({ target: 5000 }),
+    settings: stable(defaultSettings()),
+    scripts: stable(DEFAULT_SCRIPTS)
+  };
 };
 
 const udoc = () => fs.collection('users').doc(user.uid);
+const accRoot = () => activeAccountId === 'default' ? udoc() : udoc().collection('subaccounts').doc(activeAccountId);
 const stable = v => JSON.stringify(v, (k, x) => x && typeof x === 'object' && !Array.isArray(x)
   ? Object.keys(x).sort().reduce((o, key) => (o[key] = x[key], o), {}) : x);
 const clone = v => JSON.parse(JSON.stringify(v));
@@ -1858,19 +1924,19 @@ window.addEventListener('online', showSync);
 window.addEventListener('offline', showSync);
 
 function cloudSave(key, value) {
-  if (key === 'tj_last_entry') { try { localStorage.setItem('tj_last_entry_' + user?.uid, JSON.stringify(value)); } catch {} return; }
+  if (key === 'tj_last_entry') { try { localStorage.setItem(`tj_last_entry_${user?.uid}_${activeAccountId}`, JSON.stringify(value)); } catch {} return; }
   if (!user || !appReady) return;
   if (key === 'tj_trades') return syncCollection('trades', value.map(t => [String(t.id), t]));
   if (key === 'tj_reviews') return syncCollection('reviews', Object.entries(value));
   const name = { tj_config: 'config', tj_settings: 'settings', tj_scripts: 'scripts' }[key];
   if (!name || known[name] === stable(value)) return;
   known[name] = stable(value);
-  track(udoc().collection('meta').doc(name).set({ v: clone(value) }));
+  track(accRoot().collection('meta').doc(name).set({ v: clone(value) }));
 }
 
 /* writes only changed / deleted documents */
 function syncCollection(name, entries) {
-  const col = udoc().collection(name), old = known[name], next = new Map(), ops = [];
+  const col = accRoot().collection(name), old = known[name], next = new Map(), ops = [];
   entries.forEach(([id, obj]) => {
     const data = clone(obj); next.set(id, data);
     if (!old.has(id) || stable(old.get(id)) !== stable(data)) ops.push(b => b.set(col.doc(id), data));
@@ -1882,13 +1948,161 @@ function syncCollection(name, entries) {
   }
 }
 
+/* =====================================================================
+   TRADING ACCOUNTS LIST & SWITCHING (under one email login)
+   ===================================================================== */
+function saveTradingAccountsList() {
+  if (!user) return;
+  track(udoc().collection('meta').doc('trading_accounts').set({ list: clone(tradingAccounts) }));
+}
+function renderAccountSelector() {
+  const sel = $('accountSelect');
+  if (sel) {
+    sel.innerHTML = tradingAccounts.map(a => `<option value="${esc(a.id)}">${esc(a.name)}</option>`).join('');
+    sel.value = activeAccountId;
+  }
+  const cur = tradingAccounts.find(a => a.id === activeAccountId) || tradingAccounts[0];
+  if ($('mobAccPill') && cur) $('mobAccPill').textContent = cur.name;
+  if ($('accCountBadge')) $('accCountBadge').textContent = tradingAccounts.length;
+  if ($('manageAccountsModal').style.display === 'flex') renderManageAccountsList();
+}
+function openManageAccounts() {
+  closeSidebar();
+  $('newAccName').value = '';
+  renderManageAccountsList();
+  openModal('manageAccountsModal');
+}
+function renderManageAccountsList() {
+  $('tradingAccountsList').innerHTML = tradingAccounts.map(a => {
+    const isCurrent = a.id === activeAccountId;
+    const isDefault = a.id === 'default';
+    return `
+      <div style="display:flex;gap:8px;align-items:center;justify-content:space-between;border-top:1px solid var(--border);padding:10px 0;flex-wrap:wrap">
+        <div style="flex:1;min-width:160px;overflow-wrap:anywhere">
+          <b>${esc(a.name)}</b> ${isCurrent ? '<span class="badge">Active</span>' : ''} ${isDefault ? '<small>(Primary)</small>' : ''}
+        </div>
+        <div style="display:flex;gap:6px">
+          ${!isCurrent ? `<button type="button" class="btn btn-sm btn-primary" onclick="switchTradingAccount('${esc(a.id)}');closeModal('manageAccountsModal')">Open</button>` : ''}
+          <button type="button" class="btn btn-sm btn-outline" onclick="renameTradingAccount('${esc(a.id)}')">Rename</button>
+          ${!isDefault ? `<button type="button" class="btn btn-sm btn-danger" onclick="deleteTradingAccount('${esc(a.id)}')">✖</button>` : ''}
+        </div>
+      </div>`;
+  }).join('');
+}
+function promptNewTradingAccount() {
+  const name = prompt('New Trading Account Name (e.g. Funded 50K, Personal Live):');
+  if (name && name.trim()) addTradingAccountByName(name.trim());
+}
+function createTradingAccount() {
+  const inp = $('newAccName'), name = inp.value.trim();
+  if (!name) return toast('Enter an account name', 'err');
+  inp.value = '';
+  addTradingAccountByName(name);
+}
+function addTradingAccountByName(name) {
+  const clean = name.slice(0, 40);
+  if (tradingAccounts.some(a => a.name.toLowerCase() === clean.toLowerCase())) {
+    return toast('An account with this name already exists', 'err');
+  }
+  const id = 'acc_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+  tradingAccounts.push({ id, name: clean, createdAt: Date.now() });
+  saveTradingAccountsList();
+  renderAccountSelector();
+  switchTradingAccount(id);
+  closeModal('manageAccountsModal');
+  toast(`Account "${clean}" created ✓`);
+}
+function renameTradingAccount(id) {
+  const acc = tradingAccounts.find(a => a.id === id);
+  if (!acc) return;
+  const next = prompt('Rename trading account:', acc.name);
+  if (!next || !next.trim() || next.trim() === acc.name) return;
+  acc.name = next.trim().slice(0, 40);
+  saveTradingAccountsList();
+  renderAccountSelector();
+  toast('Account renamed ✓');
+}
+async function deleteTradingAccount(id) {
+  if (id === 'default') return toast('Primary account cannot be deleted', 'err');
+  const acc = tradingAccounts.find(a => a.id === id);
+  if (!acc) return;
+  if (!confirm(`Delete "${acc.name}" and ALL trades/reviews inside it? This cannot be undone.`)) return;
+  const subRef = udoc().collection('subaccounts').doc(id);
+  try {
+    for (const colName of ['trades', 'reviews', 'meta', 'images']) {
+      const snap = await subRef.collection(colName).get();
+      for (let i = 0; i < snap.docs.length; i += 400) {
+        const b = fs.batch();
+        snap.docs.slice(i, i + 400).forEach(d => b.delete(d.ref));
+        track(b.commit());
+      }
+    }
+    track(subRef.delete());
+  } catch (e) { console.error(e); }
+  tradingAccounts = tradingAccounts.filter(a => a.id !== id);
+  saveTradingAccountsList();
+  if (activeAccountId === id) switchTradingAccount('default');
+  else renderAccountSelector();
+  toast(`"${acc.name}" deleted`);
+}
+function switchTradingAccount(id) {
+  if (!tradingAccounts.some(a => a.id === id)) id = 'default';
+  if (activeAccountId === id && appReady) return;
+  activeAccountId = id;
+  try { localStorage.setItem('tj_active_acc_' + user.uid, id); } catch {}
+  renderAccountSelector();
+  closeSidebar();
+  // Reset in-memory state cleanly for the newly selected account
+  trades = [];
+  config = { target: 5000 };
+  scriptConfig = { ...DEFAULT_SCRIPTS };
+  reviews = {};
+  S = defaultSettings();
+  lastEntry = loadLS(`tj_last_entry_${user.uid}_${activeAccountId}`, loadLS('tj_last_entry_' + user.uid, {}));
+  candleShown = '';
+  renderSymbolChips();
+  refreshView();
+  bindAccountListeners();
+  const accObj = tradingAccounts.find(a => a.id === id);
+  if (appReady && accObj) toast(`Switched to ${accObj.name}`);
+}
+
 /* load data from cloud + receive live changes from other devices */
 function startSync() {
+  const savedAcc = loadLS('tj_active_acc_' + user.uid, 'default');
+  activeAccountId = savedAcc || 'default';
+
+  // Listen to user's trading accounts registry
+  unsubs.push(udoc().collection('meta').doc('trading_accounts').onSnapshot(snap => {
+    if (snap.exists && Array.isArray(snap.data().list) && snap.data().list.length) {
+      tradingAccounts = snap.data().list;
+      if (!tradingAccounts.some(a => a.id === 'default')) {
+        tradingAccounts.unshift({ id: 'default', name: 'Main Account', createdAt: 0 });
+      }
+    } else {
+      tradingAccounts = [{ id: 'default', name: 'Main Account', createdAt: 0 }];
+    }
+    if (!tradingAccounts.some(a => a.id === activeAccountId)) {
+      activeAccountId = 'default';
+      bindAccountListeners();
+    }
+    renderAccountSelector();
+  }, e => console.warn(e)));
+
+  renderAccountSelector();
+  bindAccountListeners();
+}
+
+function bindAccountListeners() {
+  accUnsubs.forEach(u => u());
+  accUnsubs = [];
   resetKnown();
+  const root = accRoot();
+  const boundAccId = activeAccountId;
   const state = {};                                 // per source: { server, empty }
   let waited = false, redrawT;
   const check = () => {
-    if (appReady) return;
+    if (appReady || boundAccId !== activeAccountId) return;
     const all = Object.values(state);
     if (all.length < 3) return;
     const fresh = all.every(x => x.server);
@@ -1896,7 +2110,7 @@ function startSync() {
     if (fresh || cached) openApp();
   };
   const redraw = () => {
-    if (!appReady) return;
+    if (!appReady || boundAccId !== activeAccountId) return;
     clearTimeout(redrawT);
     redrawT = setTimeout(() => {
       setTzLabels(); renderSymbolChips(); syncChips(); refreshNotesSafe();
@@ -1909,12 +2123,14 @@ function startSync() {
     : 'Data did not load: ' + (e.code || e.message)); };
 
   ['trades', 'reviews', 'meta'].forEach(name => {
-    unsubs.push(udoc().collection(name).onSnapshot({ includeMetadataChanges: true }, snap => {
+    accUnsubs.push(root.collection(name).onSnapshot({ includeMetadataChanges: true }, snap => {
+      if (boundAccId !== activeAccountId) return;
       let changed = false;
       snap.docChanges().forEach(c => {
         const id = c.doc.id, gone = c.type === 'removed';
         const data = gone ? null : clone(c.doc.data());
         if (name === 'meta') {
+          if (id === 'trading_accounts') return;
           if (gone || known[id] === stable(data.v)) return;
           known[id] = stable(data.v); changed = true;
           if (id === 'config') config = Object.assign({ target: 5000 }, data.v);
@@ -1937,6 +2153,7 @@ function startSync() {
     }, fail));
   });
   setTimeout(() => {
+    if (boundAccId !== activeAccountId) return;
     waited = true; check();
     if (!appReady && user) lockScreen('Loading data... check your internet connection.');
   }, 6000);
@@ -1994,8 +2211,9 @@ function animateNumbers(ms = 500) {
 
 function openApp() {
   appReady = true;
-  lastEntry = loadLS('tj_last_entry_' + user.uid, {});
+  lastEntry = loadLS(`tj_last_entry_${user.uid}_${activeAccountId}`, loadLS('tj_last_entry_' + user.uid, {}));
   $('authScreen').style.display = 'none';
+  renderAccountSelector();
   setTzLabels(); renderSymbolChips(); showSync();
   revAnchor = todayKey(); refreshView();
   animateNumbers();
@@ -2100,6 +2318,7 @@ async function logout() {
   if (!synced && !confirm('Some data has not synced to the cloud yet (check your internet).\nIf you log out now, it will sync the next time you log in on this device. Log out?')) return;
   leaving = true; appReady = false; clearInterval(beat); localStorage.removeItem(seenKey());
   unsubs.forEach(u => u()); unsubs = [];
+  accUnsubs.forEach(u => u()); accUnsubs = [];
   await auth.signOut();
   if (synced) { try { await fs.terminate(); await fs.clearPersistence(); } catch (e) { console.warn(e); } }
   location.reload();
@@ -2238,8 +2457,8 @@ function legacyImages() {
 }
 function offerLegacy() {
   const n = legacyData().trades.length, done = localStorage.getItem('tj_migrated');
-  $('btnLegacy').style.display = n && (!done || done === user.uid) ? '' : 'none';   // hidden from other users
-  if (n && !done && !trades.length) uploadLegacy();
+  $('btnLegacy').style.display = activeAccountId === 'default' && n && (!done || done === user.uid) ? '' : 'none';   // hidden from other users
+  if (activeAccountId === 'default' && n && !done && !trades.length) uploadLegacy();
 }
 async function uploadLegacy() {
   const d = legacyData();
