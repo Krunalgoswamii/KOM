@@ -337,6 +337,19 @@ html[data-theme="dark"]{color-scheme:dark;--bg:#0b0f17;--sidebar:#080b12;--card:
 #equityCandleChart{position:relative;height:360px}
 #candleCard.full{position:fixed;inset:0;z-index:4000;margin:0;border-radius:0;display:flex;flex-direction:column;padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom))}
 #candleCard.full #equityCandleChart{flex:1;height:auto;min-height:0}
+
+/* ---------- Form close button, trading accounts ---------- */
+.modal-head{position:sticky;top:-24px;z-index:5;background:var(--card);display:flex;justify-content:space-between;align-items:center;gap:10px;margin:-24px -24px 12px;padding:14px 24px;border-bottom:1px solid var(--border)}
+.modal-head h2{margin:0;overflow-wrap:anywhere}
+.modal-head .btn{flex:none;width:38px;height:38px;font-size:1rem}
+.acc-sel{width:100%;margin-bottom:8px;padding:6px 10px;font-size:.78rem}
+
+/* ---------- TXT import window ---------- */
+.txt-drop{display:block;width:100%;cursor:pointer;background:transparent;font:inherit;color:var(--text-main);font-weight:700}
+.txt-drop small{font-weight:400;color:var(--text-muted)}
+.txt-title{display:flex;justify-content:space-between;align-items:center;margin:14px 0 6px}
+.txt-ex{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px;font-size:.72rem;line-height:1.7;overflow-x:auto;white-space:pre;user-select:all}
+.txt-notes{margin:12px 0 0 18px;font-size:.8rem;line-height:1.7;color:var(--text-muted)}
 </style>
 </head>
 <body>
@@ -376,6 +389,28 @@ html[data-theme="dark"]{color-scheme:dark;--bg:#0b0f17;--sidebar:#080b12;--card:
   </div>
 </div>
 
+<div id="txtModal" class="modal">
+  <div class="modal-content" style="max-width:600px">
+    <div class="modal-head"><h2>📄 Import TXT</h2><button type="button" class="btn btn-sm btn-outline" onclick="closeModal('txtModal')" title="Close">✕</button></div>
+    <button type="button" class="dropzone txt-drop" id="txtDrop" onclick="$('importTxtFile').click()">⬆️ Tap to choose a .txt file<br><small>or drag &amp; drop it here</small></button>
+    <div class="txt-title"><b>Format</b><button type="button" class="btn btn-sm btn-outline" onclick="copyText('txtEx1')">📋 Copy</button></div>
+    <pre id="txtEx1" class="txt-ex">Open Time | Close Time | Type | Lot | Open Price | Close Price | Script
+01/01/27, 10:15:00 | 01/01/27, 10:45:00 | BUY | 0.10 | 2650.50 | 2655.00 | GOLD
+01/01/27, 14:00:00 | 01/01/27, 14:20:00 | SELL | 1 | 24120 | 24080 | NIFTY
+2027-01-01 16:05:30 | 2027-01-01 16:30:00 | BUY | 0.5 | 72.10 | 71.80 | CRUDEOIL</pre>
+    <div class="txt-title"><b>Short way (also works)</b><button type="button" class="btn btn-sm btn-outline" onclick="copyText('txtEx2')">📋 Copy</button></div>
+    <pre id="txtEx2" class="txt-ex">01/01/27 10:15|01/01/27 10:45|BUY|0.10|2650.50|2655.00|GOLD</pre>
+    <ul class="txt-notes">
+      <li>One trade per line</li>
+      <li>Seconds are optional</li>
+      <li>Spaces around <b>|</b> are optional</li>
+      <li>Date: DD/MM/YY or YYYY-MM-DD, time in 24-hour</li>
+      <li>Script left empty is saved as GOLD</li>
+      <li>Times are read in your Broker timezone (<b id="txtTz"></b>)</li>
+    </ul>
+  </div>
+</div>
+
 <div id="passModal" class="modal">
   <div class="modal-content" style="max-width:420px">
     <h2 style="margin-bottom:16px">🔑 Change Password</h2>
@@ -409,6 +444,7 @@ html[data-theme="dark"]{color-scheme:dark;--bg:#0b0f17;--sidebar:#080b12;--card:
   </div>
 
   <div class="user-box"><b id="userName"></b><span id="userEmail"></span><div id="syncState"></div></div>
+  <select id="accSel" class="acc-sel" onchange="pickAccount(this.value)" title="Trading account"></select>
 
   <button class="nav-btn active" data-view="dashboard" onclick="showView('dashboard')">📊 Dashboard</button>
   <button class="nav-btn" data-view="logs" onclick="showView('logs')">📜 Trade Logs</button>
@@ -419,7 +455,7 @@ html[data-theme="dark"]{color-scheme:dark;--bg:#0b0f17;--sidebar:#080b12;--card:
     <div>
       <button class="btn dd-btn" onclick="toggleDropdown('dataMenu')">📁 Manage Data <span>▼</span></button>
       <div id="dataMenu" class="dd-menu">
-        <button class="btn btn-sm btn-outline" onclick="$('importTxtFile').click()">📄 Import TXT</button>
+        <button class="btn btn-sm btn-outline" onclick="openTxtImport()">📄 Import TXT</button>
         <button class="btn btn-sm btn-outline" onclick="$('importFile').click()">📤 Import JSON</button>
         <button class="btn btn-sm btn-outline" onclick="exportJSON()">📥 Export Backup</button>
         <button class="btn btn-sm btn-outline" id="btnLegacy" style="display:none" onclick="uploadLegacy()">☁️ Upload old device data</button>
@@ -602,7 +638,10 @@ html[data-theme="dark"]{color-scheme:dark;--bg:#0b0f17;--sidebar:#080b12;--card:
 <!-- ================= TRADE MODAL ================= -->
 <div id="tradeModal" class="modal">
   <div class="modal-content">
-    <h2 id="modalTitle" style="margin-bottom:16px">New Trade</h2>
+    <div class="modal-head">
+      <h2 id="modalTitle">New Trade</h2>
+      <button type="button" class="btn btn-sm btn-outline" onclick="closeModal('tradeModal')" title="Close">✕</button>
+    </div>
     <form id="tradeForm" onsubmit="return false">
       <div class="form-grid">
         <div class="span2">
@@ -969,7 +1008,7 @@ function persistSettings() { saveLS('tj_settings', S); }
 /* =====================================================================
    IndexedDB (images)  - same DB name, old images stay safe
    ===================================================================== */
-const imgCol = () => udoc().collection('images');
+const imgCol = () => adoc().collection('images');
 const imgDocs = async id => (await imgCol().where('tradeId', '==', id).get()).docs;
 const hadImages = id => !!(known.trades.get(String(id)) || {}).hasImg;
 const getImagesFromDB = async id => {
@@ -1601,7 +1640,7 @@ function fillForm(t) {
 }
 function openTradeModal() {
   editId = null; formImages = []; renderThumbs(); setTzLabels(); renderSymbolChips(); renderStratList();
-  $('modalTitle').textContent = 'New Trade'; $('btnNext').style.display = ''; setFormMode(false);
+  $('modalTitle').textContent = titleWithAcc('New Trade'); $('btnNext').style.display = ''; setFormMode(false);
   const now = Date.now();
   fillForm({ type: lastEntry.type || 'BUY', symbol: lastEntry.symbol || Object.keys(scriptConfig)[0] || '', tf: lastEntry.tf || '15m',
     strategy: lastEntry.strategy || '', lot: lastEntry.lot || 0.01, openTs: now, closeTs: now, tag: 'Perfect Entry' });
@@ -1614,7 +1653,7 @@ function setFormMode(running) {          // running = we are editing an open pos
 async function editTrade(id, closing) {
   const t = trades.find(x => x.id === id); if (!t) return;
   editId = id; setTzLabels(); renderSymbolChips(); renderStratList();
-  $('modalTitle').textContent = closing ? 'Close Trade' : t.isOpen ? 'Edit Running Trade' : 'Edit Trade'; $('btnNext').style.display = 'none'; setFormMode(!!t.isOpen);
+  $('modalTitle').textContent = titleWithAcc(closing ? 'Close Trade' : t.isOpen ? 'Edit Running Trade' : 'Edit Trade'); $('btnNext').style.display = 'none'; setFormMode(!!t.isOpen);
   fillForm(t.isOpen ? { ...t, closeTs: Date.now() } : t);   // symbol, tag, mistakeDetail are all prefilled
   formImages = [...(await getImagesFromDB(id))]; renderThumbs();
   if (t.hasImg && !formImages.length) return toast('Images did not load. Check your internet and click Edit again', 'err');
@@ -1673,7 +1712,7 @@ async function saveTrade(close, running = false) {
   else {                                             // next trade: keep symbol/strategy/time, clear the rest
     editId = null; formImages = []; renderThumbs(); renderStratList(); closeScriptBox();
     $('tOpenPrice').value = ''; $('tClosePrice').value = ''; $('tPnl').value = ''; $('tCharges').value = ''; $('tReason').value = ''; $('tMistakeDetail').value = '';
-    $('tTag').value = 'Perfect Entry'; $('modalTitle').textContent = 'New Trade';
+    $('tTag').value = 'Perfect Entry'; $('modalTitle').textContent = titleWithAcc('New Trade');
     syncChips(); calcLive(); toast('Saved ✓ — enter the next trade'); $('tOpenPrice').focus();
   }
 }
@@ -1766,6 +1805,16 @@ function testScriptCalc() { $('testResult').textContent = `Example: 10 Points x 
    IMPORT / EXPORT
    ===================================================================== */
 const sig = t => [t.openTs, t.symbol, t.type, t.lot, t.openPrice, t.closePrice].join('|');
+function openTxtImport() { closeSidebar(); $('txtTz').textContent = S.brokerTz; openModal('txtModal'); }
+async function copyText(id) {
+  try { await navigator.clipboard.writeText($(id).textContent); toast('Format copied ✓'); }
+  catch { getSelection().selectAllChildren($(id)); toast('Text selected, copy it'); }
+}
+['dragover', 'dragleave', 'drop'].forEach(type => document.addEventListener(type, e => {
+  const box = e.target.closest && e.target.closest('#txtDrop'); if (!box) return;
+  e.preventDefault(); box.classList.toggle('over', type === 'dragover');
+  if (type === 'drop' && e.dataTransfer.files[0]) importFromTxt({ target: { files: e.dataTransfer.files, value: '' } });
+}));
 function importFromTxt(ev) {
   const f = ev.target.files[0]; if (!f) return;
   const r = new FileReader();
@@ -1774,6 +1823,7 @@ function importFromTxt(ev) {
     e.target.result.split(/\r?\n/).forEach(line => {
       if (!line.includes('|')) return;
       const p = line.split('|').map(x => x.trim());
+      if (/^open\s*time$/i.test(p[0])) return;          // heading line
       const openTs = parseTimeString(p[0], S.brokerTz), closeTs = parseTimeString(p[1], S.brokerTz);
       const type = (p[2] || '').toUpperCase(), lot = parseFloat(p[3]), op = parseFloat(p[4]), cp = parseFloat(p[5]);
       const symbol = (p[6] || 'GOLD').toUpperCase();
@@ -1784,7 +1834,7 @@ function importFromTxt(ev) {
       if (seen.has(sig(t))) { dup++; return; }
       seen.add(sig(t)); trades.push(t); ok++;
     });
-    saveAll(); refreshView(); ev.target.value = '';
+    saveAll(); refreshView(); ev.target.value = ''; closeModal('txtModal');
     toast(`${ok} imported` + (dup ? `, ${dup} duplicate skipped` : '') + (skip ? `, ${skip} invalid lines` : '') + (noMulti.size ? ` ⚠️ multiplier missing: ${[...noMulti].join(', ')}` : ''), skip || noMulti.size ? 'err' : '');
   };
   r.readAsText(f);
@@ -1796,7 +1846,7 @@ async function exportJSON() {
   S.lastBackup = Date.now(); persistSettings(); checkBackup();
   const blob = new Blob([JSON.stringify({ version: 4, exportDate: new Date().toISOString(), settings: S, config, scripts: scriptConfig, reviews, trades, media })], { type: 'application/json' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
-  a.download = `TradeBook_Backup_${todayKey()}.json`; a.click(); toast('Backup downloaded ✓');
+  a.download = `TradeBook_${accName().replace(/[^\p{L}\p{N} _-]/gu, '').trim() || 'Account'}_Backup_${todayKey()}.json`; a.click(); toast('Backup downloaded ✓');
 }
 function importJSON(ev) {
   const f = ev.target.files[0]; if (!f) return;
@@ -1858,19 +1908,19 @@ window.addEventListener('online', showSync);
 window.addEventListener('offline', showSync);
 
 function cloudSave(key, value) {
-  if (key === 'tj_last_entry') { try { localStorage.setItem('tj_last_entry_' + user?.uid, JSON.stringify(value)); } catch {} return; }
+  if (key === 'tj_last_entry') { try { localStorage.setItem('tj_last_entry_' + accKey(), JSON.stringify(value)); } catch {} return; }
   if (!user || !appReady) return;
   if (key === 'tj_trades') return syncCollection('trades', value.map(t => [String(t.id), t]));
   if (key === 'tj_reviews') return syncCollection('reviews', Object.entries(value));
   const name = { tj_config: 'config', tj_settings: 'settings', tj_scripts: 'scripts' }[key];
   if (!name || known[name] === stable(value)) return;
   known[name] = stable(value);
-  track(udoc().collection('meta').doc(name).set({ v: clone(value) }));
+  track(adoc().collection('meta').doc(name).set({ v: clone(value) }));
 }
 
 /* writes only changed / deleted documents */
 function syncCollection(name, entries) {
-  const col = udoc().collection(name), old = known[name], next = new Map(), ops = [];
+  const col = adoc().collection(name), old = known[name], next = new Map(), ops = [];
   entries.forEach(([id, obj]) => {
     const data = clone(obj); next.set(id, data);
     if (!old.has(id) || stable(old.get(id)) !== stable(data)) ops.push(b => b.set(col.doc(id), data));
@@ -1884,6 +1934,7 @@ function syncCollection(name, entries) {
 
 /* load data from cloud + receive live changes from other devices */
 function startSync() {
+  loadAccounts();
   resetKnown();
   const state = {};                                 // per source: { server, empty }
   let waited = false, redrawT;
@@ -1909,7 +1960,7 @@ function startSync() {
     : 'Data did not load: ' + (e.code || e.message)); };
 
   ['trades', 'reviews', 'meta'].forEach(name => {
-    unsubs.push(udoc().collection(name).onSnapshot({ includeMetadataChanges: true }, snap => {
+    unsubs.push(adoc().collection(name).onSnapshot({ includeMetadataChanges: true }, snap => {
       let changed = false;
       snap.docChanges().forEach(c => {
         const id = c.doc.id, gone = c.type === 'removed';
@@ -1994,7 +2045,7 @@ function animateNumbers(ms = 500) {
 
 function openApp() {
   appReady = true;
-  lastEntry = loadLS('tj_last_entry_' + user.uid, {});
+  lastEntry = loadLS('tj_last_entry_' + accKey(), {});
   $('authScreen').style.display = 'none';
   setTzLabels(); renderSymbolChips(); showSync();
   revAnchor = todayKey(); refreshView();
@@ -2196,19 +2247,100 @@ function setAccess(uid, status) {
 }
 
 /* =====================================================================
+   TRADING ACCOUNTS  (ek login, kai accounts)
+   First account  -> users/{uid}/...                 (purana data wahi rehta he)
+   Baaki accounts -> users/{uid}/accounts/{id}/...
+   List           -> users/{uid}/profile/accounts
+   ===================================================================== */
+let accId = 'main', accounts = [{ id: 'main', name: 'Account 1' }];
+const adoc = () => accId === 'main' ? udoc() : udoc().collection('accounts').doc(accId);
+const accKey = () => user?.uid + (accId === 'main' ? '' : '_' + accId);
+const accName = () => (accounts.find(a => a.id === accId) || {}).name || 'Account';
+const titleWithAcc = t => accounts.length > 1 ? `${t} · ${accName()}` : t;
+const listDoc = () => udoc().collection('profile').doc('accounts');
+const readAcc = () => { try { return localStorage.getItem('tj_acc_' + user.uid) || 'main'; } catch { return 'main'; } };
+function renderAccounts() {
+  $('accSel').innerHTML = accounts.map(a => `<option value="${esc(a.id)}">📒 ${esc(a.name)}</option>`).join('')
+    + '<option value="__new">➕ New trading account</option><option value="__ren">✏️ Rename this account</option>'
+    + (accId === 'main' ? '' : '<option value="__del">🗑️ Delete this account</option>');
+  $('accSel').value = accId;
+}
+function pickAccount(v) {
+  $('accSel').value = accId;
+  if (v === '__new') addAccount();
+  else if (v === '__ren') renameAccount();
+  else if (v === '__del') deleteAccount();
+  else if (v !== accId) switchAccount(v);
+}
+function loadAccounts() {
+  accId = readAcc(); renderAccounts();
+  unsubs.push(listDoc().onSnapshot({ includeMetadataChanges: true }, snap => {
+    if (snap.exists) accounts = clone(snap.data().list);
+    if (!accounts.some(a => a.id === accId)) {
+      if (snap.metadata.fromCache) return;
+      return switchAccount('main');                   // ye account kahin aur se delete hua
+    }
+    renderAccounts();
+  }, e => console.error(e)));
+}
+async function flush() { await Promise.race([fs.waitForPendingWrites(), new Promise(r => setTimeout(r, 4000))]); }
+async function switchAccount(id) {
+  appReady = false;                                  // purane account ka data naye me na likhe
+  try { localStorage.setItem('tj_acc_' + user.uid, id); } catch {}
+  await flush(); location.reload();
+}
+const saveAccountList = () => track(listDoc().set({ list: clone(accounts) }));
+function askName(msg, now) {
+  const name = (prompt(msg, now) || '').trim().slice(0, 30);
+  if (name && accounts.some(a => a.name.toLowerCase() === name.toLowerCase() && a.name !== now)) { toast('This account name already exists', 'err'); return ''; }
+  return name;
+}
+async function addAccount() {
+  if (!appReady) return;
+  const name = askName('New trading account name:', `Account ${accounts.length + 1}`);
+  if (!name) return;
+  const id = 'a' + uid();
+  const meta = udoc().collection('accounts').doc(id).collection('meta');
+  track(meta.doc('scripts').set({ v: clone(scriptConfig) }));          // scripts dobara add na karne pade
+  track(meta.doc('settings').set({ v: { tz: S.tz, brokerTz: S.brokerTz, cur: S.cur } }));
+  accounts.push({ id, name }); saveAccountList();
+  await switchAccount(id);
+}
+function renameAccount() {
+  if (!appReady) return;
+  const name = askName('Account name:', accName());
+  if (!name) return;
+  accounts.find(a => a.id === accId).name = name; saveAccountList(); renderAccounts();
+}
+async function deleteAccount() {
+  if (!appReady || accId === 'main') return;
+  if (!navigator.onLine) return toast('Go online to delete an account', 'err');
+  const typed = prompt(`Delete "${accName()}" with ALL its trades, notes and screenshots? This cannot be undone.\nType the account name to confirm:`);
+  if (typed === null) return;
+  if (typed.trim() !== accName()) return toast('Name did not match, nothing was deleted', 'err');
+  appReady = false; unsubs.forEach(u => u()); unsubs = [];
+  try {
+    for (const c of ['trades', 'reviews', 'meta', 'images'])
+      for (const d of (await adoc().collection(c).get()).docs) await d.ref.delete();
+    accounts = accounts.filter(a => a.id !== accId); await listDoc().set({ list: clone(accounts) });
+  } catch (e) { console.error(e); alert('Delete did not finish: ' + (e.code || e.message)); return location.reload(); }
+  await switchAccount('main');
+}
+
+/* =====================================================================
    BACKUP REMINDER  (every 7 days)
    ===================================================================== */
 const BACKUP_EVERY = 7 * 86400000;
 function checkBackup() {
   if (!user || !appReady) return;
   const last = S.lastBackup || 0;
-  const snooze = +localStorage.getItem('tj_snooze_' + user.uid) || 0;
+  const snooze = +localStorage.getItem('tj_snooze_' + accKey()) || 0;
   const due = trades.length > 0 && Date.now() - last > BACKUP_EVERY && Date.now() > snooze;
   $('backupBar').style.display = due ? 'flex' : 'none';
   $('backupBar').querySelector('span').textContent = last
     ? `💾 Last backup was ${Math.floor((Date.now() - last) / 86400000)} days ago` : '💾 No backup taken yet';
 }
-function snoozeBackup() { localStorage.setItem('tj_snooze_' + user.uid, Date.now() + 86400000); checkBackup(); }
+function snoozeBackup() { localStorage.setItem('tj_snooze_' + accKey(), Date.now() + 86400000); checkBackup(); }
 
 /* =====================================================================
    OLD LOCAL DATA  ->  logged-in account  (old data is not deleted)
@@ -2238,8 +2370,8 @@ function legacyImages() {
 }
 function offerLegacy() {
   const n = legacyData().trades.length, done = localStorage.getItem('tj_migrated');
-  $('btnLegacy').style.display = n && (!done || done === user.uid) ? '' : 'none';   // hidden from other users
-  if (n && !done && !trades.length) uploadLegacy();
+  $('btnLegacy').style.display = accId === 'main' && n && (!done || done === user.uid) ? '' : 'none';   // hidden from other users
+  if (accId === 'main' && n && !done && !trades.length) uploadLegacy();
 }
 async function uploadLegacy() {
   const d = legacyData();
