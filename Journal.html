@@ -1903,7 +1903,7 @@ paintTheme();
 /* =====================================================================
    DASHBOARD NUMBERS: 0 se asli value tak count (app khulne par)
    ===================================================================== */
-function animateNumbers(ms = 500) {
+function animateNumbers(ms = 1000) {
   const parts = [];
   document.querySelectorAll('#view-dashboard :is(.hero, #metricsGrid .metric-card div, #rangePnlText, #rangeLotsText, #lotList .lot-val, #calSummary, .cal-p, .cal-n)').forEach(el => {
     const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
