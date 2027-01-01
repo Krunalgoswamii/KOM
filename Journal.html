@@ -302,6 +302,32 @@ html[data-theme="dark"]{color-scheme:dark;--bg:#0b0f17;--sidebar:#080b12;--card:
 .logo>div{display:flex;flex:none}
 .logo .icon-btn{padding:4px 2px;font-size:1rem}
 #setScriptName,#setMultiplier{min-width:0;width:100%}
+
+/* ---------- Top row: PnL box + Min Lot side by side ---------- */
+.top-row{display:flex;gap:12px;align-items:stretch}
+.top-row .hero{flex:1;min-width:0;padding:10px 14px;gap:8px 14px}
+.top-row .hero .lbl{font-size:.6rem}
+.top-row .hero .big{font-size:1.3rem;margin-top:1px}
+.top-row .hero small{font-size:.7rem}
+.top-row .hero #targetPct{font-size:.8rem;margin-top:3px!important}
+.top-row .hero .progress{height:6px;margin-top:5px}
+#fundedCard{flex:0 0 270px;max-width:none;width:auto;min-width:0;padding:8px 12px}
+#fundedCard h3{margin-bottom:2px;font-size:.65rem}
+.lot-list{max-height:84px}
+.lot-row{height:28px;gap:6px;font-size:.8rem}
+@media (max-width:900px){
+  .top-row{gap:6px}
+  .top-row .hero{padding:8px;gap:8px 6px}
+  .top-row .hero .lbl{font-size:.52rem}
+  .top-row .hero .big{font-size:.98rem}
+  .top-row .hero small{font-size:.6rem}
+  .top-row .hero #targetPct{font-size:.62rem}
+  #fundedCard{flex-basis:41%;padding:8px}
+  #fundedCard h3{font-size:.56rem}
+  .lot-list{max-height:72px}
+  .lot-row{height:24px;gap:4px;font-size:.68rem}
+}
+@media (max-width:359px){ .top-row{flex-direction:column} #fundedCard{flex-basis:auto} }   /* very small phones */
 </style>
 </head>
 <body>
@@ -438,19 +464,20 @@ html[data-theme="dark"]{color-scheme:dark;--bg:#0b0f17;--sidebar:#080b12;--card:
     </div>
 
     <div class="dash-grid">
-      <div class="card span-12 hero">
+      <div class="span-12 top-row">
+      <div class="card hero">
         <div><div class="lbl">Today's PnL</div><div id="todayPnL" class="big money">0.00</div><small id="todayCount">0 Trades</small></div>
         <div><div class="lbl">Current Balance</div><div id="sideBalance" class="big money">0.00</div></div>
         <div><div class="lbl">To Target</div><div id="sideTarget" class="big money">0.00</div></div>
         <div><div class="lbl">Target Progress</div><div id="targetPct" class="money" style="font-weight:700;margin-top:8px"></div><div class="progress"><i id="targetBar"></i></div></div>
       </div>
-
-      <div class="span-12 kpi-grid" id="metricsGrid"></div>
-
-      <div class="card span-12" id="fundedCard" style="display:none">
+      <div class="card" id="fundedCard" style="display:none">
         <h3>Min Lot <small style="text-transform:none">(5x max)</small></h3>
         <div id="lotList" class="lot-list"></div>
       </div>
+      </div>
+
+      <div class="span-12 kpi-grid" id="metricsGrid"></div>
 
       <div class="card span-7"><h3>Equity Curve</h3><div class="chartbox lg"><canvas id="equityChart"></canvas></div></div>
       <div class="card span-5"><h3>Calendar <small style="text-transform:none">(click day = Daily Review)</small></h3><div id="calendar"></div><div id="calSummary" class="cal-sum"></div></div>
