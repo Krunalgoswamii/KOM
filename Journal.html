@@ -646,8 +646,16 @@ html[data-theme="dark"]{color-scheme:dark;--bg:#0b0f17;--sidebar:#080b12;--card:
         </div>
 
         <div class="span2">
-          <label>Broker PnL (use minus for a loss, e.g. -48.45)</label>
-          <input type="number" id="tPnl" step="any" placeholder="Leave empty to auto calculate" oninput="calcLive()">
+          <div style="display:flex;gap:10px;align-items:flex-end">
+            <div style="flex:1;min-width:0">
+              <label>Broker PnL (use minus for a loss, e.g. -48.45)</label>
+              <input type="number" id="tPnl" step="any" placeholder="Leave empty to auto calculate" oninput="calcLive()" style="width:100%">
+            </div>
+            <div style="flex:0 0 112px">
+              <label title="Brokerage / Swap / Spread">Swap/Fees ±</label>
+              <input type="number" id="tCharges" step="any" placeholder="-0.30" oninput="calcLive()" style="width:100%">
+            </div>
+          </div>
           <small id="pnlWarn"></small>
         </div>
 
@@ -1472,6 +1480,7 @@ async function reviewTrade(id) {
         <div class="rev-item"><span class="rev-label">Entry</span><span class="rev-value">${t.openPrice ?? '-'}</span></div>
         <div class="rev-item"><span class="rev-label">Exit</span><span class="rev-value">${t.closePrice ?? '-'}</span></div>
         <div class="rev-item"><span class="rev-label">Duration</span><span class="rev-value">${t.isOpen ? runningFor(t.openTs) : duration(t.openTs, t.closeTs)}</span></div>
+        ${t.charges ? `<div class="rev-item"><span class="rev-label">Swap / Fees</span><span class="rev-value money ${t.charges >= 0 ? 'up' : 'down'}">${t.charges > 0 ? '+' : ''}${money(t.charges)}</span></div>` : ''}
         <div class="rev-item"><span class="rev-label">Points Captured</span><span class="rev-value">${t.isOpen ? '-' : +Math.abs(t.closePrice - t.openPrice).toFixed(5)}</span></div>
       </div>
       <div class="highlight-box logic-box"><span class="rev-label" style="color:#1d4ed8">💡 Trade Logic</span>
@@ -1556,12 +1565,15 @@ function calcLive() {
     d.textContent = money(pnl); d.style.color = pnl >= 0 ? '#166534' : '#b91c1c';
   } else { d.textContent = money(0); d.style.color = '#166534'; }
   const actual = parseFloat($('tPnl').value);
-  if (!isNaN(actual)) { d.textContent = money(actual); d.style.color = actual >= 0 ? '#166534' : '#b91c1c'; }
+  const fees = parseFloat($('tCharges').value) || 0;
+  const gross = !isNaN(actual) ? actual : o > 0 && c > 0 && lot > 0 ? ($('tType').value === 'BUY' ? c - o : o - c) * lot * (multi || 1) : NaN;
+  if (!isNaN(gross)) { const net = netPnl(gross, fees); d.textContent = money(net); d.style.color = net >= 0 ? '#166534' : '#b91c1c'; }
   const dir = ($('tType').value === 'BUY' ? 1 : -1) * (c - o);
   $('pnlWarn').textContent = actual * dir < 0 ? '⚠️ PnL sign (+/-) does not match the price direction' : '';
   const a = inputToTs($('tOpen').value), b = inputToTs($('tClose').value);
   $('durHint').textContent = isNaN(a) || isNaN(b) ? '' : (b < a ? '⚠️ Close time is before open time' : '⏱ Duration: ' + duration(a, b));
 }
+const netPnl = (gross, fees) => +(gross + fees).toFixed(8);       // fees: + judega, - katega
 let lastOpenVal = '';
 function openNow() { $('tOpen').value = tsToInput(Date.now()).slice(0, 19); onOpenChange(); }
 function closeNow() { $('tClose').value = tsToInput(Date.now()); calcLive(); }
@@ -1580,7 +1592,8 @@ function fillForm(t) {
   closeScriptBox();
   $('tType').value = t.type || 'BUY'; $('tSymbol').value = t.symbol || ''; $('tTF').value = t.tf || '15m';
   $('tStrat').value = t.strategy || ''; $('tLot').value = t.lot || 0.01;
-  $('tPnl').value = t.manualPnl ? t.pnl : '';
+  $('tPnl').value = t.manualPnl ? netPnl(t.pnl, -(t.charges || 0)) : '';
+  $('tCharges').value = t.charges || '';
   $('tOpenPrice').value = t.openPrice ?? ''; $('tClosePrice').value = t.closePrice ?? '';
   $('tOpen').value = tsToInput(t.openTs); $('tClose').value = tsToInput(t.closeTs ?? t.openTs); lastOpenVal = $('tOpen').value;
   $('tReason').value = t.reason || ''; $('tTag').value = t.tag || 'Perfect Entry'; $('tMistakeDetail').value = t.mistakeDetail || '';
@@ -1612,7 +1625,7 @@ async function copyTrade(id) {
   const t = trades.find(x => x.id === id); if (!t) return;
   openTradeModal();
   const now = Date.now();
-  fillForm({ ...t, openTs: now, closeTs: now, openPrice: '', closePrice: '', manualPnl: false, reason: '', mistakeDetail: '', tag: 'Perfect Entry' });
+  fillForm({ ...t, openTs: now, closeTs: now, openPrice: '', closePrice: '', manualPnl: false, charges: 0, reason: '', mistakeDetail: '', tag: 'Perfect Entry' });
   toast('Trade copied, just enter the prices');
 }
 
@@ -1641,11 +1654,12 @@ async function saveTrade(close, running = false) {
 
   const multi = scriptConfig[symbol] || 1;
   const actual = parseFloat($('tPnl').value), manualPnl = !running && !isNaN(actual);
-  const pnl = running ? 0 : manualPnl ? actual : (type === 'BUY' ? closeP - openP : openP - closeP) * lot * multi;
+  const charges = parseFloat($('tCharges').value) || 0;
+  const pnl = running ? 0 : netPnl(manualPnl ? actual : (type === 'BUY' ? closeP - openP : openP - closeP) * lot * multi, charges);
   const id = editId || uid();
   const t = {
     id, symbol, openTs, closeTs, strategy: $('tStrat').value.trim(), tf: $('tTF').value, type, lot,
-    openPrice: openP, closePrice: running ? null : closeP, isOpen: running, pnl, manualPnl, reason: $('tReason').value, tag: $('tTag').value,
+    openPrice: openP, closePrice: running ? null : closeP, isOpen: running, pnl, manualPnl, charges, reason: $('tReason').value, tag: $('tTag').value,
     mistakeDetail: $('tMistakeDetail').value.trim(), hasImg: formImages.length > 0
   };
 
@@ -1658,7 +1672,7 @@ async function saveTrade(close, running = false) {
   if (close) { closeModal('tradeModal'); toast(running ? 'Running trade saved ✓' : 'Trade saved ✓'); }
   else {                                             // next trade: keep symbol/strategy/time, clear the rest
     editId = null; formImages = []; renderThumbs(); renderStratList(); closeScriptBox();
-    $('tOpenPrice').value = ''; $('tClosePrice').value = ''; $('tPnl').value = ''; $('tReason').value = ''; $('tMistakeDetail').value = '';
+    $('tOpenPrice').value = ''; $('tClosePrice').value = ''; $('tPnl').value = ''; $('tCharges').value = ''; $('tReason').value = ''; $('tMistakeDetail').value = '';
     $('tTag').value = 'Perfect Entry'; $('modalTitle').textContent = 'New Trade';
     syncChips(); calcLive(); toast('Saved ✓ — enter the next trade'); $('tOpenPrice').focus();
   }
