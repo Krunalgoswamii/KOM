@@ -12,7 +12,7 @@ document.documentElement.dataset.theme = themePref === 'auto' ? (sysDark.matches
 </script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
 <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+<script src="https://cdn.jsdelivr.net/npm/lightweight-charts@5.4.0/dist/lightweight-charts.standalone.production.js"></script>
 <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore-compat.js"></script>
@@ -328,6 +328,15 @@ html[data-theme="dark"]{color-scheme:dark;--bg:#0b0f17;--sidebar:#080b12;--card:
   .lot-row{height:24px;gap:4px;font-size:.68rem}
 }
 @media (max-width:359px){ .top-row{flex-direction:column} #fundedCard{flex-basis:auto} }   /* very small phones */
+
+/* ---------- Equity candlestick ---------- */
+.candle-head{flex-wrap:wrap;gap:8px}
+.candle-tools{display:flex;gap:6px;align-items:center}
+#candleInfo{font-size:.72rem;font-weight:600;color:var(--text-muted);min-height:18px}
+.privacy #candleInfo{filter:blur(6px);user-select:none}
+#equityCandleChart{position:relative;height:360px}
+#candleCard.full{position:fixed;inset:0;z-index:4000;margin:0;border-radius:0;display:flex;flex-direction:column;padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom))}
+#candleCard.full #equityCandleChart{flex:1;height:auto;min-height:0}
 </style>
 </head>
 <body>
@@ -486,13 +495,20 @@ html[data-theme="dark"]{color-scheme:dark;--bg:#0b0f17;--sidebar:#080b12;--card:
       <div class="card span-4"><h3>Mistake Analysis</h3><div class="chartbox sm"><canvas id="mistakeChart"></canvas></div></div>
       <div class="card span-4"><h3>Performance by Weekday</h3><div class="chartbox sm"><canvas id="weekdayChart"></canvas></div></div>
 
-      <div class="card span-12">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <div class="card span-12" id="candleCard">
+        <div class="candle-head" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
           <h3 style="margin:0">Equity Candlestick</h3>
-          <select id="candlePeriod" onchange="renderEquityCandles()">
-            <option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option>
-          </select>
+          <div class="candle-tools">
+            <select id="candlePeriod" onchange="renderEquityCandles()">
+              <option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option>
+            </select>
+            <button type="button" class="btn btn-sm btn-outline" onclick="zoomCandles(0.7)" title="Zoom in">＋</button>
+            <button type="button" class="btn btn-sm btn-outline" onclick="zoomCandles(1.4)" title="Zoom out">－</button>
+            <button type="button" class="btn btn-sm btn-outline" onclick="resetCandles()" title="Reset view">⟲</button>
+            <button type="button" class="btn btn-sm btn-outline" id="candleFullBtn" onclick="fullCandles()" title="Full screen">⛶</button>
+          </div>
         </div>
+        <div id="candleInfo"></div>
         <div id="equityCandleChart"></div>
       </div>
     </div>
@@ -1221,21 +1237,58 @@ function renderEquityCandles() {
     const open = run; let hi = open, lo = open, cur = open;
     groups[k].forEach(p => { cur += p; hi = Math.max(hi, cur); lo = Math.min(lo, cur); });
     run = cur;
-    return { x: k, y: [+open.toFixed(2), +hi.toFixed(2), +lo.toFixed(2), +cur.toFixed(2)] };
+    return { time: k.length === 7 ? k + '-01' : k, open: +open.toFixed(2), high: +hi.toFixed(2), low: +lo.toFixed(2), close: +cur.toFixed(2) };
   });
-  if (candleChart) candleChart.destroy();
-  candleChart = new ApexCharts($('equityCandleChart'), {
-    series: [{ data: series }],
-    chart: { type: 'candlestick', height: 360, zoom: { enabled: true, type: 'x', autoScaleYaxis: true },
-      toolbar: { show: true, autoSelected: 'pan', tools: { download: false } } },
-    xaxis: { type: 'category', labels: { style: { fontSize: '10px' }, rotate: -45, hideOverlappingLabels: true } },
-    yaxis: { tooltip: { enabled: true }, labels: { formatter: v => S.cur + v.toFixed(0) } },
-    plotOptions: { candlestick: { colors: { upward: '#22c55e', downward: '#ef4444' } } },
-    tooltip: { theme: 'dark' },
-    noData: { text: 'No trades yet' }
+  if (typeof LightweightCharts === 'undefined') { $('candleInfo').textContent = 'Chart could not load. Check your internet and refresh.'; return; }
+  if (!candleChart) createCandles();
+  const dark = isDark(), grid = dark ? '#222b3a' : '#eef1f5';
+  candleChart.applyOptions({
+    layout: { background: { color: 'transparent' }, textColor: dark ? '#a7b1c2' : '#475569' },
+    grid: { vertLines: { color: grid }, horzLines: { color: grid } },
+    rightPriceScale: { borderColor: grid }, timeScale: { borderColor: grid }
   });
-  candleChart.render();
+  candleSeries.setData(series);
+  candleData = series;
+  showCandle(series[series.length - 1]);
+  if (candleShown !== period) { candleShown = series.length ? period : ''; resetCandles(); }   // data badle to aapki position wahi rahe
 }
+let candleSeries, candleData = [], candleShown = '';
+function createCandles() {
+  candleChart = LightweightCharts.createChart($('equityCandleChart'), {
+    autoSize: true,
+    crosshair: { mode: 0 },
+    localization: { priceFormatter: v => (v < 0 ? '-' : '') + S.cur + Math.abs(v).toFixed(0) },
+    handleScroll: { mouseWheel: true, pressedMouseMove: true, horzTouchDrag: true, vertTouchDrag: false },
+    handleScale: { mouseWheel: true, pinch: true, axisPressedMouseMove: true, axisDoubleClickReset: true }
+  });
+  candleSeries = candleChart.addSeries(LightweightCharts.CandlestickSeries,
+    { upColor: '#22c55e', downColor: '#ef4444', wickUpColor: '#22c55e', wickDownColor: '#ef4444', borderVisible: false });
+  candleChart.subscribeCrosshairMove(p => showCandle(p.seriesData.get(candleSeries) || candleData[candleData.length - 1]));
+}
+function showCandle(c) {
+  $('candleInfo').innerHTML = c ? `O ${money(c.open)} &nbsp; H ${money(c.high)} &nbsp; L ${money(c.low)} &nbsp; <span class="money ${c.close >= c.open ? 'up' : 'down'}">C ${money(c.close)}</span>` : 'No trades yet';
+}
+/* pehle sab fit karo, phir auto scale band, taki chart upar-neeche bhi khisak sake */
+function resetCandles() {
+  if (!candleChart) return;
+  const scale = candleChart.priceScale('right');
+  scale.applyOptions({ autoScale: true });
+  candleData.length > 30 ? candleChart.timeScale().setVisibleLogicalRange({ from: candleData.length - 30, to: candleData.length + 2 }) : candleChart.timeScale().fitContent();
+  requestAnimationFrame(() => requestAnimationFrame(() => scale.applyOptions({ autoScale: false })));
+}
+function zoomCandles(k) {                          // k < 1 = bada, k > 1 = chota
+  const ts = candleChart && candleChart.timeScale(), r = ts && ts.getVisibleLogicalRange();
+  if (!r) return;
+  const half = Math.max(2, (r.to - r.from) * k / 2), mid = (r.from + r.to) / 2;
+  ts.setVisibleLogicalRange({ from: mid - half, to: mid + half });
+}
+function fullCandles(on = !$('candleCard').classList.contains('full')) {
+  $('candleCard').classList.toggle('full', on);
+  $('candleFullBtn').textContent = on ? '✕' : '⛶';
+  document.body.style.overflow = on ? 'hidden' : '';
+  if (candleChart) candleChart.applyOptions({ handleScroll: { vertTouchDrag: on } });   // normal view me page scroll chalta rahe
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') fullCandles(false); });
 
 /* =====================================================================
    LOGS
@@ -1893,7 +1946,6 @@ function paintTheme() {
   $('setTheme').value = themePref;
   Chart.defaults.color = dark ? '#a7b1c2' : '#666';
   Chart.defaults.borderColor = dark ? '#2a3343' : 'rgba(0,0,0,.1)';
-  window.Apex = { chart: { foreColor: dark ? '#a7b1c2' : '#373d3f', background: 'transparent' }, grid: { borderColor: dark ? '#2a3343' : '#e0e0e0' } };
   if (appReady) refreshView();
 }
 function setTheme(v) { themePref = v; try { localStorage.setItem('tj_theme', v); } catch {} paintTheme(); }
@@ -1903,7 +1955,7 @@ paintTheme();
 /* =====================================================================
    DASHBOARD NUMBERS: 0 se asli value tak count (app khulne par)
    ===================================================================== */
-function animateNumbers(ms = 1000) {
+function animateNumbers(ms = 500) {
   const parts = [];
   document.querySelectorAll('#view-dashboard :is(.hero, #metricsGrid .metric-card div, #rangePnlText, #rangeLotsText, #lotList .lot-val, #calSummary, .cal-p, .cal-n)').forEach(el => {
     const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
