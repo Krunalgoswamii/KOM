@@ -848,13 +848,13 @@ html[data-theme="dark"]{color-scheme:dark;--bg:#0b0f17;--sidebar:#080b12;--card:
       <div><label>Currency Symbol</label><input type="text" id="setCur" maxlength="3" oninput="saveSettings()"></div>
     </div>
 <h3 style="font-size:.85rem;margin-bottom:8px">Trading Accounts</h3>
+    <h3 style="font-size:.85rem;margin-bottom:8px">Trading Accounts</h3>
     <div style="background:#f1f5f9;padding:12px;border-radius:12px;margin-bottom:18px">
-      <div style="font-size:.8rem;margin-bottom:10px">Current Account: <b id="setAccName"></b></div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button type="button" class="btn btn-sm btn-primary" onclick="addAccount()">➕ New Account</button>
-        <button type="button" class="btn btn-sm btn-outline" style="background:#fff" onclick="renameAccount()">✏️ Rename</button>
-        <button type="button" class="btn btn-sm btn-danger" id="btnDelAcc" onclick="deleteAccount()">🗑️ Delete</button>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px">
+        <span style="font-size:.8rem">Active: <b id="setAccName"></b></span>
+        <button type="button" class="btn btn-sm btn-primary" onclick="openNewAccModal()">+ New Account</button>
       </div>
+      <div id="setAccList" style="display:flex;flex-direction:column;gap:8px"></div>
     </div>
     <h3 style="font-size:.85rem;margin-bottom:8px">Master Scripts</h3>
     <div style="background:#f1f5f9;padding:14px;border-radius:12px;margin-bottom:14px">
@@ -868,6 +868,52 @@ html[data-theme="dark"]{color-scheme:dark;--bg:#0b0f17;--sidebar:#080b12;--card:
     <div style="max-height:220px;overflow-y:auto;border:1px solid #eee;border-radius:8px">
       <table style="min-width:0"><thead><tr><th>Script</th><th>Multiplier</th><th style="text-align:center">Action</th></tr></thead><tbody id="masterScriptList"></tbody></table>
     </div>
+  </div>
+</div>
+
+<!-- ================= NEW ACCOUNT MODAL ================= -->
+<div id="newAccModal" class="modal">
+  <div class="modal-content" style="max-width:440px">
+    <div class="modal-head">
+      <h2>New Trading Account</h2>
+      <button type="button" class="btn btn-sm btn-outline" onclick="closeModal('newAccModal')" title="Close">✕</button>
+    </div>
+    <form class="form-grid" onsubmit="createAccountFromModal(event)">
+      <div class="span2">
+        <label>Account Name</label>
+        <input type="text" id="naName" maxlength="30" placeholder="e.g. Funded 50K" required>
+      </div>
+      <div class="span2">
+        <label>Opening Balance (Deposit)</label>
+        <input type="number" id="naDeposit" step="any" min="0" inputmode="decimal" placeholder="0.00">
+      </div>
+      <label class="span2 funded-check" style="justify-content:flex-start;padding:4px 0">
+        <input type="checkbox" id="naFunded"> Funded Account
+      </label>
+      <button type="button" class="btn btn-outline" onclick="closeModal('newAccModal')">Cancel</button>
+      <button type="submit" class="btn btn-primary" id="naBtn">Create Account</button>
+    </form>
+  </div>
+</div>
+
+<!-- ================= DELETE ACCOUNT MODAL ================= -->
+<div id="delAccModal" class="modal">
+  <div class="modal-content" style="max-width:440px">
+    <div class="modal-head">
+      <h2>Delete Trading Account</h2>
+      <button type="button" class="btn btn-sm btn-outline" onclick="closeModal('delAccModal')" title="Close">✕</button>
+    </div>
+    <form class="form-grid" onsubmit="confirmDeleteAccountModal(event)">
+      <div class="span2" style="font-size:.86rem;line-height:1.5">
+        Delete <b id="daTargetName"></b> with ALL its trades, notes, deposits/withdrawals, and screenshots? This cannot be undone.
+      </div>
+      <div class="span2">
+        <label>Type account name to confirm</label>
+        <input type="text" id="daConfirmInput" autocomplete="off" required>
+      </div>
+      <button type="button" class="btn btn-outline" onclick="closeModal('delAccModal')">Cancel</button>
+      <button type="submit" class="btn btn-danger" id="daBtn">Delete Permanently</button>
+    </form>
   </div>
 </div>
 
@@ -1784,8 +1830,7 @@ function openSettings() {
   const opts = tzList().map(z => `<option value="${z}">${z}</option>`).join('');
   $('setTz').innerHTML = opts; $('setBrokerTz').innerHTML = opts;
   $('setTz').value = S.tz; $('setBrokerTz').value = S.brokerTz; $('setCur').value = S.cur;
-  $('setAccName').textContent = accName();
-  $('btnDelAcc').style.display = accId === 'main' ? 'none' : '';
+  renderSettingsAccounts();
   renderMasterScripts(); testScriptCalc(); showTzNow(); openModal('settingsModal');
 }
 function showTzNow() { const p = tzParts(Date.now()); $('tzNow').textContent = `Current time in this timezone: ${p.day}/${p.month}/${p.year} ${p.hour}:${p.minute}`; }
@@ -2269,6 +2314,9 @@ const accName = () => (accounts.find(a => a.id === accId) || {}).name || 'Accoun
 const titleWithAcc = t => accounts.length > 1 ? `${t} · ${accName()}` : t;
 const listDoc = () => udoc().collection('profile').doc('accounts');
 const readAcc = () => { try { return localStorage.getItem('tj_acc_' + user.uid) || 'main'; } catch { return 'main'; } };
+
+
+let pendingDeleteAccId = null;
 function renderAccounts() {
   $('accSel').innerHTML = accounts.map(a => `<option value="${esc(a.id)}">📒 ${esc(a.name)}</option>`).join('');
   $('accSel').value = accId;
@@ -2283,10 +2331,150 @@ function loadAccounts() {
     if (snap.exists) accounts = clone(snap.data().list);
     if (!accounts.some(a => a.id === accId)) {
       if (snap.metadata.fromCache) return;
-      return switchAccount('main');                   // ye account kahin aur se delete hua
+      return switchAccount('main');
     }
     renderAccounts();
+    if ($('settingsModal').style.display === 'flex') renderSettingsAccounts();
   }, e => console.error(e)));
+}
+
+function renderSettingsAccounts() {
+  if ($('setAccName')) $('setAccName').textContent = accName();
+  const box = $('setAccList');
+  if (!box) return;
+  box.innerHTML = accounts.map(a => {
+    const active = a.id === accId;
+    const canDelete = a.id !== 'main';
+    return `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--border);border-radius:10px;background:var(--card)">
+        <div style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
+          <b>${esc(a.name)}</b> ${active ? '<span class="badge">Active</span>' : ''}
+        </div>
+        <div style="display:flex;gap:6px;flex:none">
+          ${!active ? `<button type="button" class="btn btn-sm btn-outline" onclick="switchAccount('${esc(a.id)}')">Switch</button>` : ''}
+          <button type="button" class="btn btn-sm btn-outline" onclick="renameAccountById('${esc(a.id)}')">Rename</button>
+          ${canDelete ? `<button type="button" class="btn btn-sm btn-danger" onclick="openDeleteAccModal('${esc(a.id)}')">Delete</button>` : ''}
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function renameAccountById(id) {
+  if (!appReady) return;
+  const acc = accounts.find(a => a.id === id);
+  if (!acc) return;
+  const name = askName('New account name:', acc.name);
+  if (!name) return;
+  acc.name = name;
+  saveAccountList();
+  renderAccounts();
+  renderSettingsAccounts();
+  toast('Account renamed ✓');
+}
+
+function openNewAccModal() {
+  if (!appReady) return;
+  $('naName').value = `Account ${accounts.length + 1}`;
+  $('naDeposit').value = '';
+  $('naFunded').checked = false;
+  openModal('newAccModal');
+  $('naName').focus();
+}
+
+async function createAccountFromModal(ev) {
+  ev.preventDefault();
+  if (!appReady) return;
+  const rawName = $('naName').value.trim().slice(0, 30);
+  if (!rawName) return toast('Enter account name', 'err');
+  if (accounts.some(a => a.name.toLowerCase() === rawName.toLowerCase())) {
+    return toast('This account name already exists', 'err');
+  }
+  const deposit = parseFloat($('naDeposit').value) || 0;
+  const funded = $('naFunded').checked;
+
+  $('naBtn').disabled = true;
+  const id = 'a' + uid();
+  const newDoc = udoc().collection('accounts').doc(id);
+  const meta = newDoc.collection('meta');
+
+  track(meta.doc('scripts').set({ v: clone(scriptConfig) }));
+  track(meta.doc('settings').set({ v: { tz: S.tz, brokerTz: S.brokerTz, cur: S.cur, funded } }));
+  track(meta.doc('config').set({ v: { target: config.target || 5000 } }));
+
+  if (deposit > 0) {
+    const depId = uid();
+    track(newDoc.collection('trades').doc(String(depId)).set({
+      id: depId,
+      openTs: Date.now(),
+      strategy: 'Deposit',
+      type: 'DEPOSIT',
+      pnl: deposit,
+      isAdjustment: true,
+      lot: 0
+    }));
+  }
+
+  accounts.push({ id, name: rawName });
+  saveAccountList();
+  closeModal('newAccModal');
+  await switchAccount(id);
+}
+function openDeleteAccModal(id) {
+  if (!appReady || id === 'main') return;
+  const acc = accounts.find(a => a.id === id);
+  if (!acc) return;
+  pendingDeleteAccId = id;
+  $('daTargetName').textContent = `"${acc.name}"`;
+  $('daConfirmInput').value = '';
+  openModal('delAccModal');
+  $('daConfirmInput').focus();
+}
+async function confirmDeleteAccountModal(ev) {
+  ev.preventDefault();
+  const id = pendingDeleteAccId;
+  if (!appReady || !id || id === 'main') return;
+  if (!navigator.onLine) return toast('Go online to delete an account', 'err');
+
+  const acc = accounts.find(a => a.id === id);
+  if (!acc) return;
+  if ($('daConfirmInput').value.trim() !== acc.name) {
+    return toast('Name did not match, nothing was deleted', 'err');
+  }
+
+  $('daBtn').disabled = true;
+  const targetDoc = udoc().collection('accounts').doc(id);
+  const wasActive = accId === id;
+
+  if (wasActive) {
+    appReady = false;
+    unsubs.forEach(u => u());
+    unsubs = [];
+  }
+
+  try {
+    for (const c of ['trades', 'reviews', 'meta', 'images']) {
+      const snap = await targetDoc.collection(c).get();
+      for (const d of snap.docs) await d.ref.delete();
+    }
+    accounts = accounts.filter(a => a.id !== id);
+    await listDoc().set({ list: clone(accounts) });
+    closeModal('delAccModal');
+    toast('Account deleted ✓');
+
+    if (wasActive) {
+      await switchAccount('main');
+    } else {
+      renderAccounts();
+      renderSettingsAccounts();
+    }
+  } catch (e) {
+    console.error(e);
+    alert('Delete did not finish: ' + (e.code || e.message));
+    if (wasActive) location.reload();
+  } finally {
+    $('daBtn').disabled = false;
+    pendingDeleteAccId = null;
+  }
 }
 async function flush() { await Promise.race([fs.waitForPendingWrites(), new Promise(r => setTimeout(r, 4000))]); }
 async function switchAccount(id) {
