@@ -847,7 +847,15 @@ html[data-theme="dark"]{color-scheme:dark;--bg:#0b0f17;--sidebar:#080b12;--card:
       <div><label>Theme</label><select id="setTheme" onchange="setTheme(this.value)"><option value="auto">Auto (same as phone)</option><option value="light">Light</option><option value="dark">Dark</option></select></div>
       <div><label>Currency Symbol</label><input type="text" id="setCur" maxlength="3" oninput="saveSettings()"></div>
     </div>
-
+<h3 style="font-size:.85rem;margin-bottom:8px">Trading Accounts</h3>
+    <div style="background:#f1f5f9;padding:12px;border-radius:12px;margin-bottom:18px">
+      <div style="font-size:.8rem;margin-bottom:10px">Current Account: <b id="setAccName"></b></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" class="btn btn-sm btn-primary" onclick="addAccount()">➕ New Account</button>
+        <button type="button" class="btn btn-sm btn-outline" style="background:#fff" onclick="renameAccount()">✏️ Rename</button>
+        <button type="button" class="btn btn-sm btn-danger" id="btnDelAcc" onclick="deleteAccount()">🗑️ Delete</button>
+      </div>
+    </div>
     <h3 style="font-size:.85rem;margin-bottom:8px">Master Scripts</h3>
     <div style="background:#f1f5f9;padding:14px;border-radius:12px;margin-bottom:14px">
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px">
@@ -1776,6 +1784,8 @@ function openSettings() {
   const opts = tzList().map(z => `<option value="${z}">${z}</option>`).join('');
   $('setTz').innerHTML = opts; $('setBrokerTz').innerHTML = opts;
   $('setTz').value = S.tz; $('setBrokerTz').value = S.brokerTz; $('setCur').value = S.cur;
+  $('setAccName').textContent = accName();
+  $('btnDelAcc').style.display = accId === 'main' ? 'none' : '';
   renderMasterScripts(); testScriptCalc(); showTzNow(); openModal('settingsModal');
 }
 function showTzNow() { const p = tzParts(Date.now()); $('tzNow').textContent = `Current time in this timezone: ${p.day}/${p.month}/${p.year} ${p.hour}:${p.minute}`; }
@@ -2260,17 +2270,12 @@ const titleWithAcc = t => accounts.length > 1 ? `${t} · ${accName()}` : t;
 const listDoc = () => udoc().collection('profile').doc('accounts');
 const readAcc = () => { try { return localStorage.getItem('tj_acc_' + user.uid) || 'main'; } catch { return 'main'; } };
 function renderAccounts() {
-  $('accSel').innerHTML = accounts.map(a => `<option value="${esc(a.id)}">📒 ${esc(a.name)}</option>`).join('')
-    + '<option value="__new">➕ New trading account</option><option value="__ren">✏️ Rename this account</option>'
-    + (accId === 'main' ? '' : '<option value="__del">🗑️ Delete this account</option>');
+  $('accSel').innerHTML = accounts.map(a => `<option value="${esc(a.id)}">📒 ${esc(a.name)}</option>`).join('');
   $('accSel').value = accId;
 }
 function pickAccount(v) {
   $('accSel').value = accId;
-  if (v === '__new') addAccount();
-  else if (v === '__ren') renameAccount();
-  else if (v === '__del') deleteAccount();
-  else if (v !== accId) switchAccount(v);
+  if (v !== accId) switchAccount(v);
 }
 function loadAccounts() {
   accId = readAcc(); renderAccounts();
@@ -2311,6 +2316,7 @@ function renameAccount() {
   const name = askName('Account name:', accName());
   if (!name) return;
   accounts.find(a => a.id === accId).name = name; saveAccountList(); renderAccounts();
+  if ($('setAccName')) $('setAccName').textContent = name;
 }
 async function deleteAccount() {
   if (!appReady || accId === 'main') return;
