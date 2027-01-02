@@ -342,6 +342,7 @@ html[data-theme="dark"]{color-scheme:dark;--bg:#0b0f17;--sidebar:#080b12;--card:
 .modal-head{position:sticky;top:-24px;z-index:5;background:var(--card);display:flex;justify-content:space-between;align-items:center;gap:10px;margin:-24px -24px 12px;padding:14px 24px;border-bottom:1px solid var(--border)}
 .modal-head h2{margin:0;overflow-wrap:anywhere}
 .modal-head .btn{flex:none;width:38px;height:38px;font-size:1rem}
+@media (max-width:900px){ .modal-head{top:-16px;margin:-16px -16px 12px;padding:12px 16px} }
 .acc-sel{width:100%;margin-bottom:8px;padding:6px 10px;font-size:.78rem}
 
 /* ---------- TXT import window ---------- */
@@ -357,6 +358,11 @@ html[data-theme="dark"]{color-scheme:dark;--bg:#0b0f17;--sidebar:#080b12;--card:
 .mini-row>div:last-child{flex:0 0 80px}
 .mini-row select,.mini-row input{width:100%;padding:6px 8px;font-size:.8rem}
 .open-scripts{width:100%;display:flex;justify-content:space-between;align-items:center;padding:12px 14px}
+
+/* ---------- iPhone: 16px se chhota text ho to tap karte hi zoom hota he ---------- */
+@media (pointer:coarse){
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),select,textarea{font-size:16px!important}
+}
 </style>
 </head>
 <body>
