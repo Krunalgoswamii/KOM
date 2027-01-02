@@ -40,46 +40,62 @@ th{background:rgba(255,77,77,.6)}
 .confetti{position:fixed;top:-10px;width:10px;height:10px;background:gold;z-index:120;pointer-events:none;animation:fall 3s linear infinite}
 @keyframes fall{to{transform:translateY(105vh)}}
 #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#000d;padding:12px 18px;border-radius:8px;z-index:300;width:90%;max-width:420px}
+.big{display:block;width:100%;margin:12px 0;padding:22px;font-size:1.6rem;font-weight:bold}
+#muteBtn{position:fixed;top:6px;left:8px;margin:0;padding:6px 10px;background:#32414a;z-index:160}
+.step{opacity:0;animation:stepIn .4s forwards;margin:10px 0;font-size:1.25rem;overflow-wrap:anywhere}
+.step.done{opacity:1;animation:none}
+@keyframes stepIn{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
+.chip{display:inline-block;background:rgba(0,0,0,.25);border-radius:8px;padding:6px 10px;margin:3px;font-size:1rem}
+.answer{font-size:2rem;font-weight:bold}
+.change{padding:10px 4px;border-bottom:1px solid rgba(255,255,255,.2);text-align:left;animation:stepIn .4s both}
+.change div{display:flex;justify-content:space-between;gap:8px}
+.change small{display:block;margin-top:4px;opacity:.85}
 </style>
 </head>
 <body>
 <div class="KG">By Krunal Goswami</div>
+<button id="muteBtn" title="Sound on/off">🔊</button>
 <h1>KING OF MIND</h1>
 
 <section id="s-load" class="glass">Connecting...</section>
 
 <section id="s-setup" class="glass hidden">
-  <h2>⚙️ Firebase setup baki hai</h2>
-  <p>Is file mein <b>FIREBASE_CONFIG</b> ki jagah apna config paste karo.</p>
+  <h2>⚙️ Firebase setup needed</h2>
+  <p>Paste your config into <b>FIREBASE_CONFIG</b> in this file.</p>
 </section>
 
 <section id="s-name" class="glass hidden">
-  <h2>Apna naam likho</h2>
+  <h2>Enter your name</h2>
   <input id="name" maxlength="14" placeholder="Your name" autocomplete="off">
-  <button id="nameBtn">Aage badho →</button>
+  <button id="nameBtn">Continue →</button>
 </section>
 
 <section id="s-home" class="hidden">
-  <div class="glass">
-    <h2>Room Join karo</h2>
+  <div id="homeMenu" class="glass">
+    <button id="showCreate" class="big">➕ Create Room</button>
+    <button id="showJoin" class="big">🔑 Join Room</button>
+  </div>
+  <div id="joinPanel" class="glass hidden">
+    <h2>Join a Room</h2>
     <input id="joinCode" inputmode="numeric" maxlength="4" placeholder="4 digit room code" autocomplete="off">
-    <button id="joinBtn">Join Room</button>
+    <button id="joinBtn">Join</button>
+    <button class="dark backBtn">← Back</button>
   </div>
-  <div class="glass">
-    <h2>Naya Room banao</h2>
-    <label>Kitne minus points pe elimination?
-      <select id="limit"><option value="5">-5</option><option value="10" selected>-10</option><option value="15">-15</option><option value="20">-20</option></select></label>
-    <label>Ek round kitne second ka?
+  <div id="createPanel" class="glass hidden">
+    <h2>Create a Room</h2>
+    <label>Eliminate a player at
+      <select id="limit"><option value="5">-5 points</option><option value="10" selected>-10 points</option><option value="15">-15 points</option><option value="20">-20 points</option></select></label>
+    <label>Seconds per round
       <select id="duration"><option>15</option><option>30</option><option selected>45</option><option>60</option><option>90</option><option>120</option></select></label>
-    <button id="createBtn">Create Room</button>
+    <button id="createBtn">Create</button>
+    <button class="dark backBtn">← Back</button>
   </div>
-  <button id="renameBtn" class="dark">Naam badlo</button>
 </section>
 
 <section id="s-lobby" class="hidden">
   <div class="glass">
     <div>Room Code</div><div id="lobbyCode" class="code"></div>
-    <button id="shareBtn" class="dark">🔗 Invite link share karo</button>
+    <button id="shareBtn" class="dark">🔗 Share invite link</button>
     <div id="lobbySettings"></div>
   </div>
   <div class="glass"><h2 id="lobbyCount"></h2><div id="lobbyList"></div></div>
@@ -108,13 +124,13 @@ th{background:rgba(255,77,77,.6)}
 
 <details class="glass">
   <summary><b>Game Rules</b></summary>
-  <p>0 se 100 ke beech number chuno. Sabke average × 0.8 = Answer.</p>
-  <p>Answer ke sabse paas wale ko +1, baaki sabko -1. Rules round mein bache players ke hisaab se lagte hain.</p>
-  <p><b>4 ya kam:</b> same number wale jeete to unko +1 ki jagah -1.</p>
-  <p><b>3 ya kam:</b> jeetne wale ka number Answer ke barabar ho to haarne walon ko -2.</p>
-  <p><b>2 players:</b> 0 vs 100 mein 100 wala jeetta hai. Lagaataar 3 haar par -2, phir -4, -8...</p>
-  <p><b>Reverse Mode</b> (2 se zyada players): Answer se sabse door wala jeetta hai.</p>
-  <p>Time khatam hone tak Confirm nahi kiya to random number. Lagaataar 2 round offline = eliminate.</p>
+  <p>Pick a number from 0 to 100. Answer = average of all numbers × 0.8.</p>
+  <p>Closest to the answer gets +1, everyone else gets -1. Special rules depend on how many players are left.</p>
+  <p><b>4 or fewer:</b> if winners picked the same number, they get -1 instead of +1.</p>
+  <p><b>3 or fewer:</b> if a winner's number equals the answer, losers get -2.</p>
+  <p><b>2 players:</b> in 0 vs 100, 100 wins. 3 losses in a row costs -2, then -4, -8...</p>
+  <p><b>Reverse Mode</b> (more than 2 players): farthest from the answer wins.</p>
+  <p>No confirmed number when time ends means a random number. Offline for 2 rounds in a row means elimination.</p>
 </details>
 
 <div id="winner" class="overlay hidden"></div>
@@ -139,7 +155,6 @@ const FIREBASE_CONFIG = {
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pick = a => a[Math.floor(Math.random() * a.length)];
-const signed = n => (n > 0 ? '+' : '') + n;
 
 const OUT_LINES = ["Aukaat Dikha Di Bhai Saab!","Popat Ho Gaya!","Moye Moye Moment!","Galti Se Mistake Ho Gaya!","Confidence Tha Par Zyada Ho Gaya!","Beta Tumse Na Ho Payega!","Mere baski nahi ye game!","late ho raha he, Me ja raha hu","System Failure!","Ghutno se nhi khelna tha!","Chalo to me chalta hu!"];
 const WIN_BADGES = ["👑 KING OF MIND","🔥 Unstoppable Champion","🎯 Master of Mind Games","⚡ Lightning Fast Thinker","🤖 AI-Level Genius","🎯 Precision King","🔮 Future Predictor","💡 Big Brain Time","😂 Apun hi j BHAGVAN he","😏 Sneaky Mastermind"];
@@ -153,32 +168,36 @@ function scoreRound(list, reverse) {
   const best = (reverse ? Math.max : Math.min)(...list.map(diff));
   let winners = list.filter(p => diff(p) === best);
   const rules = [];
-  if (reverse) rules.push("⚠️ Reverse Mode: Answer se sabse door wala jeeta.");
-  if (count === 2 && list.some(p => p.n === 0) && list.some(p => p.n === 100)) {
+  if (reverse) rules.push("⚠️ Reverse Mode: farthest from the answer wins.");
+  const zeroRule = count === 2 && list.some(p => p.n === 0) && list.some(p => p.n === 100);
+  if (zeroRule) {
     winners = list.filter(p => p.n === 100);
-    rules.push("🏆 2 Players: 0 vs 100, 100 wala jeeta.");
+    rules.push("🏆 2 Players: 0 vs 100, so 100 wins.");
   }
   const exact = count <= 3 && winners.some(p => p.n === answer);
-  if (exact) rules.push("🎯 Exact match: haarne walon ko -2.");
+  if (exact) rules.push("🎯 Exact match: losers lose 2 points.");
   let duplicate = false;
   const out = list.map(p => {
     const won = winners.includes(p);
     const streak = won ? 0 : (p.streak || 0) + 1;
-    let delta;
+    let delta, why;
     if (won) {
       const same = count <= 4 && list.filter(q => q.n === p.n).length > 1;
       if (same) duplicate = true;
       delta = same ? -1 : 1;
+      why = same ? 'Won, but picked the same number as another player' : zeroRule ? '0 vs 100 rule' : reverse ? 'Farthest from the answer' : 'Closest to the answer';
     } else {
       delta = exact ? -2 : -1;
+      why = exact ? 'A winner hit the exact answer' : reverse ? 'Not the farthest' : 'Not the closest';
       if (count === 2 && streak > 2) {
         delta = -Math.pow(2, streak - 3) * 2;
-        rules.push(`📉 ${p.name}: lagaataar ${streak} haar, ${delta} points.`);
+        why = `${streak} losses in a row`;
+        rules.push(`📉 ${p.name}: ${streak} losses in a row, ${delta} points.`);
       }
     }
-    return { id: p.id, won, delta, streak };
+    return { id: p.id, won, delta, streak, why };
   });
-  if (duplicate) rules.push("🚫 Same number wale winners ko +1 nahi, -1.");
+  if (duplicate) rules.push("🚫 Same number winners get -1 instead of +1.");
   return { answer, rows: out, rules };
 }
 
@@ -186,6 +205,7 @@ function scoreRound(list, reverse) {
 let db, uid, myName = '', code = null, R = null, roomRef = null;
 let offset = 0, connected = false, selected = null, gridKey = '', seenResult = '', seenReverse = '';
 let hostGoneSince = 0, busy = false, wakeLock = null;
+let revealed = false, revealTimer = null, afterKey = '', lastTick = 0, lobbySize = 0;
 
 const now = () => Date.now() + offset;
 const meta = () => R.meta;
@@ -216,6 +236,40 @@ const store = {
   set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }
 };
 
+/* ---------- Sounds (browser mein hi bante hain, koi file nahi) ---------- */
+let audio = null, muted = store.get('kom_mute') === '1';
+function unlockAudio() {
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state === 'suspended') audio.resume();
+  } catch (e) {}
+}
+// notes: [frequency, start second, length second]
+function play(notes, type = 'sine', volume = 0.18) {
+  if (muted || !audio || audio.state !== 'running') return;
+  notes.forEach(([f, at, len]) => {
+    const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + at;
+    o.type = type; o.frequency.value = f;
+    g.gain.setValueAtTime(volume, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + len);
+    o.connect(g); g.connect(audio.destination);
+    o.start(t); o.stop(t + len);
+  });
+}
+const SOUND = {
+  tap: () => play([[520, 0, .07]], 'triangle'),
+  lock: () => play([[660, 0, .1], [990, .09, .18]], 'triangle'),
+  join: () => play([[740, 0, .12]]),
+  round: () => play([[392, 0, .12], [523, .12, .12], [784, .24, .25]], 'triangle'),
+  tick: () => play([[1000, 0, .06]], 'square', .06),
+  calc: () => play([[440, 0, .15], [550, .5, .15], [700, 1, .25]]),
+  win: () => play([[523, 0, .15], [659, .13, .15], [784, .26, .15], [1047, .39, .45]], 'triangle', .22),
+  lose: () => play([[330, 0, .25], [262, .22, .25], [196, .44, .5]], 'sawtooth', .1),
+  out: () => play([[220, 0, .3], [165, .3, .3], [110, .6, .8]], 'square', .12),
+  reverse: () => play([[300, 0, .2], [900, .2, .2], [300, .4, .2], [900, .6, .2]], 'sawtooth', .1),
+  champion: () => play([[523, 0, .2], [523, .2, .2], [523, .4, .2], [698, .6, .5], [659, 1.1, .2], [698, 1.3, .2], [880, 1.5, .9]], 'triangle', .22)
+};
+
 /* ---------- Room ---------- */
 async function createRoom() {
   for (let i = 0; i < 30; i++) {
@@ -228,21 +282,21 @@ async function createRoom() {
     });
     return enter(c);
   }
-  toast('Room code nahi mila, dobara try karo.');
+  toast('Could not create a room code. Try again.');
 }
 
 async function joinRoom(c) {
-  if (!/^\d{4}$/.test(c)) return toast('4 digit code likho.');
+  if (!/^\d{4}$/.test(c)) return toast('Enter the 4 digit code.');
   const room = (await db.ref('rooms/' + c).once('value')).val();
-  if (!room || !room.meta) return toast('Ye room nahi mila.');
+  if (!room || !room.meta) return toast('Room not found.');
   const players = room.players || {};
   const mine = db.ref(`rooms/${c}/players/${uid}`);
   if (players[uid] && players[uid].name) {
     await mine.update({ online: true });          // wapas aaya player
   } else {
-    if (room.meta.phase !== 'lobby') return toast('Is room mein game chal raha hai. Khatam hone do.');
+    if (room.meta.phase !== 'lobby') return toast('A game is already running in this room. Wait for it to end.');
     if (Object.values(players).some(p => p.name && p.name.toLowerCase() === myName.toLowerCase()))
-      return toast('Ye naam room mein pehle se hai. Naam badlo.');
+      { show('name'); return toast('This name is already in the room. Change your name.'); }
     await mine.set({ name: myName, joined: now(), ready: true, online: true });
   }
   enter(c);
@@ -254,7 +308,7 @@ function enter(c) {
   roomRef = db.ref('rooms/' + c);
   roomRef.on('value', snap => {
     R = snap.val();
-    if (!R || !R.meta || !me()) return exit('Room band ho gaya.');
+    if (!R || !R.meta || !me()) return exit('The room was closed.');
     if (connected && me().online === false) goOnline();
     render();
   });
@@ -269,18 +323,19 @@ function goOnline() {
 
 function exit(msg) {
   if (roomRef) roomRef.off();
-  code = R = roomRef = null; gridKey = seenResult = seenReverse = '';
+  code = R = roomRef = null; gridKey = seenResult = seenReverse = afterKey = '';
+  clearTimeout(revealTimer); lobbySize = 0;
   document.body.className = '';
   ['winner','historyBox','popup','confirmBar'].forEach(i => $(i).classList.add('hidden'));
   clearConfetti();
   store.set('kom_room', '');
   history.replaceState(null, '', location.pathname);
-  show('home');
+  showHome();
   if (msg) toast(msg);
 }
 
 async function leaveRoom() {
-  if (!confirm('Room chhodna hai?')) return;
+  if (!confirm('Leave this room?')) return;
   const ref = roomRef, phase = meta().phase;
   const next = all().find(p => p.id !== uid && p.online);
   const mine = ref.child('players/' + uid);
@@ -295,8 +350,8 @@ async function leaveRoom() {
 /* ---------- Host actions ---------- */
 function startBlocker() {
   const online = all().filter(p => p.online);
-  if (online.length < 2) return 'Kam se kam 2 players chahiye.';
-  if (online.some(p => p.id !== meta().host && !p.ready)) return 'Sabke Ready hone ka wait...';
+  if (online.length < 2) return 'At least 2 players are needed.';
+  if (online.some(p => p.id !== meta().host && !p.ready)) return 'Waiting for everyone to be ready...';
   return '';
 }
 
@@ -336,7 +391,7 @@ async function calculate() {
     const k = `players/${p.id}/`;
     Object.assign(up, { [k+'score']: score, [k+'wins']: wins, [k+'losses']: losses, [k+'streak']: r.streak, [k+'missed']: missed });
     if (reason) up[k+'out'] = { round: m.round, reason, wins, losses, line: pick(OUT_LINES), badge: pick(OUT_BADGES) };
-    return { id: p.id, name: p.name, n: x.n, random: x.random, won: r.won, delta: r.delta, score, out: reason };
+    return { id: p.id, name: p.name, n: x.n, random: x.random, won: r.won, delta: r.delta, score, out: reason, why: r.why };
   });
   const last = { tag, round: m.round, answer: res.answer, reverse: !!m.reverse, rules: res.rules, rows };
   const left = rows.filter(r => !r.out);
@@ -379,7 +434,7 @@ async function confirmPick() {
   $('confirmBar').classList.add('hidden');
   await db.ref(`picks/${c}/${uid}`).set({ tag, n });
   await db.ref(`rooms/${c}/locked/${uid}`).set(tag);
-  toast(`✅ ${n} lock ho gaya`);
+  SOUND.lock(); toast(`✅ ${n} locked`);
 }
 
 /* Har 300ms: timer, auto result, naya host */
@@ -390,6 +445,7 @@ function tick() {
     const left = Math.max(0, Math.ceil((m.deadline - now()) / 1000));
     $('timer').textContent = '⏱ ' + left;
     $('timer').className = left <= 10 ? 'red' : '';
+    if (left && left <= 5 && left !== lastTick) { lastTick = left; SOUND.tick(); }
     if (!left) $('confirmBar').classList.add('hidden');
   }
   if (!connected) return;
@@ -415,25 +471,32 @@ function tick() {
 function render() {
   const m = meta();
   if (m.phase === 'lobby') return renderLobby();
+  lobbySize = 0;
   show('game');
-  $('winner').classList.toggle('hidden', m.phase !== 'over');
+  const done = (m.phase === 'result' || m.phase === 'over') && R.last;
+  if (done && seenResult !== R.last.tag) startReveal();
+  const pending = done && !revealed;      // calculation animation chal raha hai
+  $('winner').classList.toggle('hidden', m.phase !== 'over' || pending);
   const playing = m.phase === 'playing' || m.phase === 'calculating';
   const mine = me(), canPlay = mine.inGame && !mine.out;
 
   $('roundTitle').textContent = `Room ${code} · Round ${m.round} · Out at -${m.limit}`;
-  $('scores').innerHTML = alive().sort((a, b) => b.score - a.score).map(p =>
+  const board = pending
+    ? R.last.rows.map(r => ({ ...R.players[r.id], id: r.id, name: r.name, score: r.score - r.delta }))
+    : alive();
+  $('scores').innerHTML = board.sort((a, b) => b.score - a.score).map(p =>
     `<div class="row"><span>${p.online ? '🟢' : '📴'} ${esc(p.name)}${p.id === uid ? ' (you)' : ''}${p.id === m.host ? ' 👑' : ''}</span><b>${p.score}</b></div>`).join('');
 
   const reverse = playing && m.reverse;
   document.body.className = reverse ? 'reverse-mode' : '';
-  $('modeStatus').textContent = reverse ? '⚡ Reverse Mode Active! Sabse door wala jeetega' : '';
-  if (reverse && seenReverse !== roundTag()) { seenReverse = roundTag(); popup('⚠️ REVERSE MODE ACTIVATED ⚠️', 2500); }
+  $('modeStatus').textContent = reverse ? '⚡ Reverse Mode Active! Farthest number wins' : '';
+  if (reverse && seenReverse !== roundTag()) { seenReverse = roundTag(); popup('⚠️ REVERSE MODE ACTIVATED ⚠️', 2500); SOUND.reverse(); }
 
   $('playArea').classList.toggle('hidden', !playing);
   $('resultArea').classList.toggle('hidden', playing || !R.last);
   if (playing) renderPlay(canPlay); else { $('confirmBar').classList.add('hidden'); if (R.last) renderResult(); }
 
-  const gone = all().filter(p => p.out).sort((a, b) => a.out.round - b.out.round);
+  const gone = all().filter(p => p.out && !(pending && p.out.round === R.last.round)).sort((a, b) => a.out.round - b.out.round);
   $('outBox').classList.toggle('hidden', !gone.length);
   $('outBox').innerHTML = `<h2>❌ Eliminated</h2><table><tr><th>Player</th><th>Round</th><th>Wins</th><th>Losses</th></tr>${gone.map(p =>
     `<tr><td>${esc(p.name)}</td><td>${p.out.round}</td><td>${p.out.wins}</td><td>${p.out.losses}</td></tr>`).join('')}</table>`;
@@ -441,6 +504,9 @@ function render() {
 
 function renderLobby() {
   show('lobby');
+  const size = all().length;
+  if (lobbySize && size > lobbySize) SOUND.join();
+  lobbySize = size;
   ['winner','confirmBar'].forEach(i => $(i).classList.add('hidden'));
   clearConfetti();
   document.body.className = '';
@@ -454,10 +520,10 @@ function renderLobby() {
     return `<div class="row"><span>${esc(p.name)}${p.id === uid ? ' (you)' : ''}</span>${state}</div>`;
   }).join('');
   $('readyBtn').classList.toggle('hidden', isHost());
-  $('readyBtn').textContent = me().ready ? '✅ Ready (dabao: Not Ready)' : '❌ Not Ready (dabao: Ready)';
+  $('readyBtn').textContent = me().ready ? '✅ Ready (tap for Not Ready)' : '❌ Not Ready (tap for Ready)';
   $('startBtn').classList.toggle('hidden', !isHost());
   $('startBtn').disabled = !!startBlocker();
-  $('lobbyHint').textContent = isHost() ? startBlocker() : 'Host ke Start karne ka wait karo...';
+  $('lobbyHint').textContent = isHost() ? startBlocker() : 'Waiting for the host to start...';
 }
 
 function renderPlay(canPlay) {
@@ -465,10 +531,11 @@ function renderPlay(canPlay) {
   const online = list.filter(p => p.online);
   $('pickCount').textContent = `Selected: ${list.filter(p => hasLocked(p.id)).length} / ${list.length}`;
   $('status').innerHTML = list.map(p => `<div class="row"><span>${esc(p.name)}</span>${
-    hasLocked(p.id) ? '<span class="green">✅ Ho gaya</span>' : p.online ? '<span class="yellow">⏳ Baki</span>' : '<span>📴 Offline</span>'}</div>`).join('');
+    hasLocked(p.id) ? '<span class="green">✅ Selected</span>' : p.online ? '<span class="yellow">⏳ Waiting</span>' : '<span>📴 Offline</span>'}</div>`).join('');
 
   if (gridKey !== roundTag()) {
-    gridKey = roundTag(); selected = null;
+    gridKey = roundTag(); selected = null; lastTick = 0;
+    SOUND.round();
     $('popup').classList.add('hidden');
     $('grid').innerHTML = '';
     for (let i = 0; i <= 100; i++) {
@@ -476,6 +543,7 @@ function renderPlay(canPlay) {
       b.className = 'box'; b.textContent = i;
       b.onclick = () => {
         selected = i;
+        SOUND.tap();
         [...$('grid').children].forEach((x, j) => x.classList.toggle('sel', j === i));
         $('confirmBtn').textContent = `Confirm ${i} ✔`;
         $('confirmBar').classList.remove('hidden');
@@ -486,29 +554,65 @@ function renderPlay(canPlay) {
   const choosing = canPlay && !locked && open;
   $('grid').classList.toggle('hidden', !choosing);
   $('confirmBar').classList.toggle('hidden', !choosing || selected === null);
-  $('myStatus').textContent = !open ? 'Result ban raha hai...' : !canPlay ? '👀 Aap is game se bahar ho, bas dekh sakte ho.'
-    : locked ? `🔒 Aapka number ${selected === null ? '' : selected + ' '}lock ho gaya.` : 'Number chuno, phir Confirm dabao.';
+  $('myStatus').textContent = !open ? 'Calculating result...' : !canPlay ? '👀 You are out of this game. You can watch.'
+    : locked ? `🔒 Your number ${selected === null ? '' : selected + ' '}is locked.` : 'Pick a number, then tap Confirm.';
   $('revealBtn').classList.toggle('hidden', !(open && isHost() && online.every(p => hasLocked(p.id)) && online.length));
 }
 
-function renderResult() {
-  const L = R.last, over = meta().phase === 'over';
-  const rows = L.rows.map(r => `<div class="row"><span>${esc(r.name)}: <b>${r.n}</b>${r.random ? ' 🎲' : ''}${
-    r.out ? ` <span class="red">Eliminated${r.out === 'offline' ? ' (offline)' : ''}</span>` : ''}</span>
-    <span class="${r.delta > 0 ? 'green' : 'red'}">${signed(r.delta)} → ${r.score}</span></div>`).join('');
-  $('resultArea').innerHTML = `<h2>Answer: <span class="blue">${L.answer}</span></h2>
-    ${(L.rules || []).map(x => `<p class="yellow">${esc(x)}</p>`).join('')}
-    <p>🏆 Winners: <span class="green">${L.rows.filter(r => r.won).map(r => esc(r.name)).join(', ')}</span></p>
-    ${rows}<p><small>🎲 = time pe select nahi kiya, random number</small></p>
-    ${over ? '' : isHost() ? '<button id="nextBtn">→ Next Round</button>' : '<p>Host ke Next Round ka wait...</p>'}`;
-  if ($('nextBtn')) $('nextBtn').onclick = guard(nextRound);
+const points = n => `${Math.abs(n)} point${Math.abs(n) === 1 ? '' : 's'}`;
 
-  if (seenResult !== L.tag) {
-    seenResult = L.tag;
+function calcHtml(L, animate) {
+  const total = L.rows.reduce((s, r) => s + r.n, 0), count = L.rows.length;
+  const avg = total / count, raw = avg * 0.8;
+  const show2 = x => +x.toFixed(2);
+  const step = (delay, html) => `<div class="step${animate ? '' : ' done'}" style="animation-delay:${delay}s">${html}</div>`;
+  return `<h2>Round ${L.round} Calculation</h2>` +
+    step(0, L.rows.map(r => `<span class="chip">${esc(r.name)}: <b>${r.n}</b>${r.random ? ' 🎲' : ''}</span>`).join('')) +
+    step(.4, `Average = (${L.rows.map(r => r.n).join(' + ')}) ÷ ${count} = <b>${show2(avg)}</b>`) +
+    step(.75, `${show2(avg)} × 0.8 = <b>${show2(raw)}</b>`) +
+    step(1.1, `<span class="answer">Answer: <span class="blue">${L.answer}</span></span>`) +
+    (L.rows.some(r => r.random) ? '<small>🎲 = not selected in time, random number</small>' : '');
+}
+
+function startReveal() {
+  const L = R.last;
+  seenResult = L.tag; revealed = false; afterKey = '';
+  $('popup').classList.add('hidden');
+  $('resultArea').innerHTML = `<div id="calc">${calcHtml(L, true)}</div><div id="after"></div>`;
+  window.scrollTo(0, 0);
+  SOUND.calc();
+  clearTimeout(revealTimer);
+  revealTimer = setTimeout(() => {
+    if (!R || !R.last || R.last.tag !== L.tag) return;
+    revealed = true;
+    render();
+    const mine = L.rows.find(r => r.id === uid);
     const gone = L.rows.filter(r => r.out);
-    if (gone.length && !over) popup(gone.map(r => `${esc(r.name)}!<br>${esc(R.players[r.id] && R.players[r.id].out ? R.players[r.id].out.line : '')}`).join('<hr>'), 4000);
-    window.scrollTo(0, 0);
-  }
+    const over = meta().phase === 'over';
+    if (over) return SOUND.champion();
+    if (mine) (mine.delta > 0 ? SOUND.win : SOUND.lose)();
+    if (gone.length) setTimeout(() => {
+      SOUND.out();
+      popup(gone.map(r => `❌ ${esc(r.name)} is eliminated!<br>${esc(((R && R.players[r.id] || {}).out || {}).line || '')}`).join('<hr>'), 4000);
+    }, mine ? 1000 : 0);
+  }, 1500);
+}
+
+function renderResult() {
+  if (!revealed) return;
+  const L = R.last, over = meta().phase === 'over';
+  const key = [L.tag, over, isHost()].join();
+  if (afterKey === key) return;
+  afterKey = key;
+  const changes = L.rows.map(r => `<div class="change">
+    <div><b>${esc(r.name)}</b><span>Score: ${r.score - r.delta} → <b>${r.score}</b></span></div>
+    <small><span class="${r.delta > 0 ? 'green' : 'red'}">${r.delta > 0 ? 'Gained' : 'Lost'} ${points(r.delta)}</span> · ${esc(r.why || '')}</small>
+    ${r.out ? `<small class="red">❌ Eliminated${r.out === 'offline' ? ' (offline)' : ''}</small>` : ''}</div>`).join('');
+  $('after').innerHTML = `<h2>🏆 Winner: <span class="green">${L.rows.filter(r => r.won).map(r => esc(r.name)).join(', ')}</span></h2>
+    ${(L.rules || []).map(x => `<p class="yellow">${esc(x)}</p>`).join('')}
+    <h2>Score Changes</h2>${changes}
+    ${over ? '' : isHost() ? '<button id="nextBtn">→ Next Round</button>' : '<p>Waiting for the host to start the next round...</p>'}`;
+  if ($('nextBtn')) $('nextBtn').onclick = guard(nextRound);
   if (over) renderWinner(L);
 }
 
@@ -519,9 +623,9 @@ function renderWinner(L) {
   $('winner').innerHTML = `<h2>${L.champions.length > 1 ? 'Joint Winners' : 'KING OF MIND is'}</h2>
     <h1 class="glow">${L.champions.map(esc).join(' & ')}</h1><div style="font-size:4rem">🏆</div><h2>${esc(L.badge)}</h2>
     <div class="glass"><h2>Eliminated Players</h2>${gone.map(p => `<div class="row"><span><b>${esc(p.name)}</b> · Round ${p.out.round}
-      (W ${p.out.wins} / L ${p.out.losses})<br>${esc(p.out.badge)}</span></div>`).join('') || 'Koi nahi'}</div>
+      (W ${p.out.wins} / L ${p.out.losses})<br>${esc(p.out.badge)}</span></div>`).join('') || 'No one'}</div>
     <button id="finalHistory">🕒 Game History</button>
-    ${isHost() ? '<button id="againBtn">🔁 Restart Game</button>' : '<p>Host restart karega to lobby khulegi.</p>'}`;
+    ${isHost() ? '<button id="againBtn">🔁 Restart Game</button>' : '<p>The lobby opens when the host restarts.</p>'}`;
   $('finalHistory').onclick = showHistory;
   if ($('againBtn')) $('againBtn').onclick = guard(backToLobby);
   if (!document.querySelector('.confetti')) for (let i = 0; i < 50; i++) {
@@ -538,19 +642,29 @@ function showHistory() {
   $('historyList').innerHTML = rounds.map(h => `<div class="glass"><h2>Round ${h.round}${h.reverse ? ' (REVERSE)' : ''}</h2>
     <p>Answer: <span class="blue">${h.answer}</span></p>
     ${h.rows.map(r => `<div class="row"><span>${esc(r.name)}: <b>${r.n}</b>${r.random ? ' 🎲' : ''}${r.won ? ' 🏆' : ''}${r.out ? ' ❌' : ''}</span>
-      <span>${signed(r.delta)} → ${r.score}</span></div>`).join('')}</div>`).join('') || '<p>Abhi koi round khatam nahi hua.</p>';
+      <span>${r.score - r.delta} → <b>${r.score}</b> (${r.delta > 0 ? 'gained' : 'lost'} ${Math.abs(r.delta)})</span></div>`).join('')}</div>`).join('') || '<p>No rounds completed yet.</p>';
   $('historyBox').classList.remove('hidden');
 }
 
 /* ---------- Buttons ---------- */
+function showHome(panel) {
+  show('home');
+  ['homeMenu', 'joinPanel', 'createPanel'].forEach(id => $(id).classList.toggle('hidden', id !== (panel || 'homeMenu')));
+}
+$('showCreate').onclick = () => showHome('createPanel');
+$('showJoin').onclick = () => showHome('joinPanel');
+document.querySelectorAll('.backBtn').forEach(b => b.onclick = () => showHome());
+$('muteBtn').textContent = muted ? '🔇' : '🔊';
+$('muteBtn').onclick = () => { muted = !muted; store.set('kom_mute', muted ? '1' : '0'); $('muteBtn').textContent = muted ? '🔇' : '🔊'; };
+document.addEventListener('pointerdown', unlockAudio);
+document.addEventListener('keydown', unlockAudio);
 function saveName() {
   const v = $('name').value.trim();
-  if (!v) return toast('Naam likho.');
-  myName = v; store.set('kom_name', v); show('home');
+  if (!v) return toast('Enter your name.');
+  myName = v; store.set('kom_name', v); showHome($('joinCode').value ? 'joinPanel' : '');
 }
 $('nameBtn').onclick = saveName;
 $('name').onkeydown = e => { if (e.key === 'Enter') saveName(); };
-$('renameBtn').onclick = () => show('name');
 $('createBtn').onclick = guard(createRoom);
 $('joinBtn').onclick = guard(() => joinRoom($('joinCode').value.trim()));
 $('readyBtn').onclick = guard(() => roomRef.child(`players/${uid}/ready`).set(!me().ready));
@@ -565,7 +679,7 @@ $('shareBtn').onclick = async () => {
   const url = location.origin + location.pathname + '?room=' + code;
   try {
     if (navigator.share) await navigator.share({ title: 'KING OF MIND', text: 'Room code ' + code, url });
-    else { await navigator.clipboard.writeText(url); toast('Link copy ho gaya'); }
+    else { await navigator.clipboard.writeText(url); toast('Link copied'); }
   } catch (e) { if (e.name !== 'AbortError') toast(url); }
 };
 
@@ -584,7 +698,7 @@ guard(async () => {
   db.ref('.info/serverTimeOffset').on('value', s => offset = s.val() || 0);
   db.ref('.info/connected').on('value', s => {
     connected = !!s.val();
-    if (connected) goOnline(); else if (code) toast('📡 Internet connection toot gaya...');
+    if (connected) goOnline(); else if (code) toast('📡 Internet connection lost...');
   });
   let started = false;
   firebase.auth().onAuthStateChanged(async user => {
