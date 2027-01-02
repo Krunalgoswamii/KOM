@@ -37,8 +37,6 @@ th{background:rgba(255,77,77,.6)}
 #historyBox{z-index:150}
 .glow{animation:glow 1.5s infinite alternate}
 @keyframes glow{0%{text-shadow:0 0 10px #e61f1f,0 0 20px #ff7300}50%{text-shadow:0 0 10px #48ff00,0 0 20px #00fffb}100%{text-shadow:0 0 10px #8000ff,0 0 20px #f00}}
-.confetti{position:fixed;top:-10px;width:10px;height:10px;background:gold;z-index:120;pointer-events:none;animation:fall 3s linear infinite}
-@keyframes fall{to{transform:translateY(105vh)}}
 #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#000d;padding:12px 18px;border-radius:8px;z-index:300;width:90%;max-width:420px}
 .big{display:block;width:100%;margin:12px 0;padding:22px;font-size:1.6rem;font-weight:bold}
 #muteBtn{position:fixed;top:6px;left:8px;margin:0;padding:6px 10px;background:#32414a;z-index:160}
@@ -50,6 +48,57 @@ th{background:rgba(255,77,77,.6)}
 .change{padding:10px 4px;border-bottom:1px solid rgba(255,255,255,.2);text-align:left;animation:stepIn .4s both}
 .change div{display:flex;justify-content:space-between;gap:8px}
 .change small{display:block;margin-top:4px;opacity:.85}
+.av{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;font-size:1.25rem;border:2px solid rgba(255,255,255,.7);flex:none;vertical-align:middle}
+.row{align-items:center}
+.who{display:flex;align-items:center;gap:8px;min-width:0}
+button{box-shadow:0 4px 0 rgba(0,0,0,.28);transition:transform .1s,filter .2s}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.28)}
+button:hover:enabled{filter:brightness(1.12)}
+.box{transition:transform .12s}
+.box:active{transform:scale(.88)}
+.box.sel{box-shadow:0 0 16px #f1c40f}
+#timer{width:118px;height:118px;margin:10px auto;border-radius:50%;display:flex;align-items:center;justify-content:center;background:conic-gradient(var(--c,#6fe074) calc(var(--p,1)*1turn),rgba(255,255,255,.15) 0)}
+#timer b{width:96px;height:96px;border-radius:50%;background:#2e3b4e;display:flex;align-items:center;justify-content:center;font-size:2.6rem}
+#timer.red{animation:beat 1s infinite}
+@keyframes beat{15%{transform:scale(1.12)}40%{transform:scale(1)}}
+#status{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.tile{width:76px;font-size:.85rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tile .av{width:52px;height:52px;font-size:1.9rem;position:relative}
+.tile.wait .av{opacity:.45;animation:breathe 1.4s infinite}
+.tile i{display:block;font-style:normal}
+.tile.pop .av{animation:pop .5s}
+@keyframes breathe{50%{transform:scale(.9)}}
+@keyframes pop{50%{transform:scale(1.4) rotate(10deg)}}
+.line{position:relative;height:var(--h);margin:8px 18px 28px;border-bottom:4px solid rgba(255,255,255,.5);border-radius:4px}
+.pin{position:absolute;transform:translateX(-50%);animation:drop .45s both}
+@keyframes drop{from{opacity:0;margin-bottom:60px}to{opacity:1;margin-bottom:0}}
+.mark{position:absolute;top:0;bottom:-8px;width:4px;margin-left:-2px;background:#6cc4ff;box-shadow:0 0 12px #6cc4ff;animation:stepIn .4s 1.1s both}
+.mark span{position:absolute;top:100%;left:50%;transform:translateX(-50%);font-weight:bold;color:#6cc4ff}
+.done .pin,.done .mark{animation:none}
+.reacts{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:12px 0}
+.reacts button{margin:0;padding:6px 11px;font-size:1.5rem;background:rgba(0,0,0,.3)}
+.float{position:fixed;bottom:80px;z-index:400;pointer-events:none;font-size:2.6rem;animation:floatUp 2.4s ease-out forwards}
+.float small{display:block;font-size:.8rem;background:#0009;border-radius:6px;padding:2px 6px}
+@keyframes floatUp{from{opacity:1;transform:translateY(0) scale(.5)}20%{transform:translateY(-60px) scale(1.3)}to{opacity:0;transform:translateY(-55vh) scale(1)}}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:120}
+#winner{background:radial-gradient(circle at 50% 18%,#3b2a6b,#0b0d1c 70%)}
+.hero{position:relative;padding-top:6px}
+.rays{position:absolute;left:50%;top:120px;width:420px;height:420px;margin:-210px;border-radius:50%;background:repeating-conic-gradient(rgba(255,215,0,.2) 0 9deg,transparent 9deg 22deg);-webkit-mask:radial-gradient(#000 20%,transparent 70%);mask:radial-gradient(#000 20%,transparent 70%);animation:spin 18s linear infinite;pointer-events:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.crown{position:relative;font-size:4.5rem;animation:crown 1s .3s both cubic-bezier(.3,1.8,.5,1)}
+@keyframes crown{from{opacity:0;transform:translateY(-200px) rotate(-40deg)}to{opacity:1;transform:none}}
+.champ{position:relative;font-size:2.8rem;margin:4px 0;color:#ffd84a;overflow-wrap:anywhere}
+.podium{display:flex;justify-content:center;align-items:flex-end;gap:8px;max-width:420px;margin:18px auto 0}
+.pod{flex:1;min-width:0;animation:rise .7s both cubic-bezier(.3,1.4,.5,1)}
+.pod .av{width:58px;height:58px;font-size:2.1rem}
+.pod .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:bold;margin:4px 0}
+.pod .base{border-radius:10px 10px 0 0;font-size:2.4rem;padding-top:10px}
+@keyframes rise{from{opacity:0;transform:translateY(90px)}to{opacity:1;transform:none}}
+.awards{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:620px;margin:14px auto}
+.award{flex:1 1 150px;background:rgba(255,255,255,.1);border-radius:14px;padding:12px;animation:stepIn .5s both}
+.award div:first-child{font-size:2rem}
+.who>b{flex:none}
+.row>span:last-child{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -100,6 +149,7 @@ th{background:rgba(255,77,77,.6)}
   </div>
   <div class="glass"><h2 id="lobbyCount"></h2><div id="lobbyList"></div></div>
   <div id="lobbyHint"></div>
+  <div class="reacts"></div>
   <button id="readyBtn"></button>
   <button id="startBtn">▶ Start Game</button>
   <button class="dark leaveBtn">Leave Room</button>
@@ -116,6 +166,7 @@ th{background:rgba(255,77,77,.6)}
     <button id="revealBtn">⚡ Show Result Now</button>
   </div>
   <div id="resultArea" class="glass"></div>
+  <div class="reacts"></div>
   <div id="outBox" class="glass"></div>
   <button id="historyBtn">🕒 History</button>
   <button class="dark leaveBtn">Leave Room</button>
@@ -136,6 +187,7 @@ th{background:rgba(255,77,77,.6)}
 <div id="winner" class="overlay hidden"></div>
 <div id="historyBox" class="overlay hidden"><div class="glass"><button id="closeHistory" class="dark">✕ Close</button><h2>Game History</h2><div id="historyList"></div></div></div>
 <div id="popup" class="popup hidden"></div>
+<canvas id="fx"></canvas>
 <div id="toast" class="hidden"></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -244,31 +296,121 @@ function unlockAudio() {
     if (audio.state === 'suspended') audio.resume();
   } catch (e) {}
 }
-// notes: [frequency, start second, length second]
-function play(notes, type = 'sine', volume = 0.18) {
-  if (muted || !audio || audio.state !== 'running') return;
-  notes.forEach(([f, at, len]) => {
-    const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + at;
-    o.type = type; o.frequency.value = f;
-    g.gain.setValueAtTime(volume, t);
-    g.gain.exponentialRampToValueAtTime(0.001, t + len);
-    o.connect(g); g.connect(audio.destination);
-    o.start(t); o.stop(t + len);
+let bus = null;
+function output() {
+  if (bus) return bus;
+  const comp = audio.createDynamicsCompressor(), echo = audio.createDelay(), back = audio.createGain(), wet = audio.createGain(), dry = audio.createGain();
+  echo.delayTime.value = .16; back.gain.value = .28; wet.gain.value = .22;
+  dry.connect(comp); dry.connect(echo); echo.connect(back); back.connect(echo); echo.connect(wet); wet.connect(comp);
+  comp.connect(audio.destination);
+  return bus = dry;
+}
+const ready = () => !muted && audio && audio.state === 'running';
+const hz = n => 440 * Math.pow(2, (n - 69) / 12);   // MIDI note -> frequency
+// Ek note: 2 halke detune oscillators + soft attack
+function tone(note, at = 0, len = .2, { type = 'triangle', vol = .14, slide = 0 } = {}) {
+  if (!ready()) return;
+  const t = audio.currentTime + at, g = audio.createGain();
+  g.gain.setValueAtTime(.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol, t + .012);
+  g.gain.exponentialRampToValueAtTime(.0001, t + len);
+  g.connect(output());
+  [-6, 6].forEach(d => {
+    const o = audio.createOscillator();
+    o.type = type; o.detune.value = d;
+    o.frequency.setValueAtTime(hz(note), t);
+    if (slide) o.frequency.exponentialRampToValueAtTime(hz(note + slide), t + len);
+    o.connect(g); o.start(t); o.stop(t + len + .05);
   });
 }
+// Whoosh / clap / cymbal ke liye noise
+function noise(at = 0, len = .3, { from = 800, to = 4000, vol = .15 } = {}) {
+  if (!ready()) return;
+  const t = audio.currentTime + at, buf = audio.createBuffer(1, Math.ceil(audio.sampleRate * len), audio.sampleRate);
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  const src = audio.createBufferSource(), f = audio.createBiquadFilter(), g = audio.createGain();
+  src.buffer = buf; f.type = 'bandpass'; f.Q.value = 1.2;
+  f.frequency.setValueAtTime(from, t); f.frequency.exponentialRampToValueAtTime(to, t + len);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + len);
+  src.connect(f); f.connect(g); g.connect(output()); src.start(t);
+}
+const kick = (at = 0, vol = .4) => tone(40, at, .22, { type: 'sine', vol, slide: -14 });
+const chord = (notes, at, len, opt) => notes.forEach(n => tone(n, at, len, opt));
 const SOUND = {
-  tap: () => play([[520, 0, .07]], 'triangle'),
-  lock: () => play([[660, 0, .1], [990, .09, .18]], 'triangle'),
-  join: () => play([[740, 0, .12]]),
-  round: () => play([[392, 0, .12], [523, .12, .12], [784, .24, .25]], 'triangle'),
-  tick: () => play([[1000, 0, .06]], 'square', .06),
-  calc: () => play([[440, 0, .15], [550, .5, .15], [700, 1, .25]]),
-  win: () => play([[523, 0, .15], [659, .13, .15], [784, .26, .15], [1047, .39, .45]], 'triangle', .22),
-  lose: () => play([[330, 0, .25], [262, .22, .25], [196, .44, .5]], 'sawtooth', .1),
-  out: () => play([[220, 0, .3], [165, .3, .3], [110, .6, .8]], 'square', .12),
-  reverse: () => play([[300, 0, .2], [900, .2, .2], [300, .4, .2], [900, .6, .2]], 'sawtooth', .1),
-  champion: () => play([[523, 0, .2], [523, .2, .2], [523, .4, .2], [698, .6, .5], [659, 1.1, .2], [698, 1.3, .2], [880, 1.5, .9]], 'triangle', .22)
+  tap: () => tone(84, 0, .07, { type: 'sine', vol: .12, slide: 5 }),
+  pop: () => tone(72, 0, .1, { type: 'sine', vol: .1, slide: 12 }),
+  lock: () => { noise(0, .08, { from: 2500, to: 5000, vol: .12 }); tone(76, .02, .12); tone(83, .09, .3); },
+  join: () => { tone(72, 0, .1); tone(79, .08, .22); },
+  round: () => { noise(0, .35, { from: 300, to: 5000 }); kick(.32); chord([60, 67, 72], .32, .45, { vol: .09 }); },
+  tick: () => { tone(96, 0, .05, { type: 'sine', vol: .1 }); kick(0, .25); },
+  calc: () => { [0, .4, .75].forEach((t, i) => tone(69 + i * 3, t, .18, { vol: .12 })); noise(.75, .45, { from: 400, to: 6000, vol: .1 }); chord([76, 81], 1.1, .4, { vol: .1 }); },
+  win: () => { [72, 76, 79, 84].forEach((n, i) => tone(n, i * .085, .2)); chord([72, 76, 79, 84], .36, .8, { vol: .08 }); kick(.36); noise(.36, .6, { from: 6000, to: 9000, vol: .08 }); },
+  lose: () => { tone(64, 0, .22, { type: 'sine', vol: .18 }); tone(60, .18, .22, { type: 'sine', vol: .18 }); tone(55, .36, .6, { type: 'sine', vol: .2, slide: -3 }); },
+  out: () => { kick(0, .5); noise(0, .5, { from: 3000, to: 150, vol: .2 }); tone(57, .1, .9, { type: 'sawtooth', vol: .07, slide: -24 }); },
+  reverse: () => { noise(0, .6, { from: 200, to: 5000 }); [0, .2, .4].forEach(t => tone(50, t, .18, { type: 'sawtooth', vol: .08, slide: 19 })); },
+  champion: () => {
+    [[0, [60, 64, 67]], [.22, [60, 64, 67]], [.44, [60, 64, 67]], [.66, [65, 69, 72]], [1.05, [67, 71, 74]]].forEach(([t, c]) => { chord(c, t, .35, { vol: .09 }); kick(t); });
+    chord([72, 76, 79, 84], 1.45, 1.6, { vol: .09 }); kick(1.45, .5); noise(1.45, 1.4, { from: 7000, to: 10000, vol: .1 });
+    [84, 88, 91, 96, 91, 96].forEach((n, i) => tone(n, 1.65 + i * .09, .15, { type: 'sine', vol: .07 }));
+  }
 };
+
+/* ---------- Avatars, reactions, fireworks ---------- */
+const FACES = ['🦁','🐯','🦊','🐼','🐵','🐸','🐙','🦄','🐲','🦅','🐺','🐨','🐷','🦉','🐳','🐝'];
+const REACTS = ['😂','😎','🔥','😭','🤯','👏','🤡','👑'];
+function av(id) {
+  const i = Math.max(0, all().findIndex(p => p.id === id));
+  return `<span class="av" style="background:hsl(${(i * 67 + 200) % 360} 55% 42%)">${FACES[i % FACES.length]}</span>`;
+}
+let reactSeen = {}, lastReact = 0, lockedSeen = new Set(), fxParts = [], fxRunning = false;
+
+function sendReact(e) {
+  if (!code || Date.now() - lastReact < 1200) return;
+  lastReact = Date.now();
+  db.ref(`rooms/${code}/react/${uid}`).set({ e, t: now() }).catch(console.error);
+}
+function showReacts() {
+  Object.entries(R.react || {}).forEach(([id, r]) => {
+    if (reactSeen[id] === r.t) return;
+    reactSeen[id] = r.t;
+    const p = R.players[id];
+    if (!p || now() - r.t > 5000 || !REACTS.includes(r.e)) return;
+    const d = document.createElement('div');
+    d.className = 'float';
+    d.style.left = 8 + Math.random() * 70 + '%';
+    d.innerHTML = `${r.e}<small>${esc(p.name)}</small>`;
+    document.body.appendChild(d);
+    setTimeout(() => d.remove(), 2400);
+    SOUND.pop();
+  });
+}
+function burst(x, y) {
+  const hue = Math.random() * 360;
+  for (let i = 0; i < 46; i++) {
+    const a = Math.random() * Math.PI * 2, v = 1 + Math.random() * 5;
+    fxParts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, color: `hsl(${hue + Math.random() * 40} 95% 62%)` });
+  }
+}
+function fireworks(seconds) {
+  const c = $('fx'), g = c.getContext('2d'), until = Date.now() + seconds * 1000;
+  c.width = innerWidth; c.height = innerHeight;
+  if (fxRunning) return;
+  fxRunning = true;
+  let next = 0;
+  (function frame() {
+    const t = Date.now();
+    if (t < until && fxRunning && t > next) { next = t + 420; burst(c.width * (.12 + Math.random() * .76), c.height * (.08 + Math.random() * .42)); }
+    g.clearRect(0, 0, c.width, c.height);
+    fxParts = fxParts.filter(p => p.life > 0);
+    fxParts.forEach(p => {
+      p.x += p.vx; p.y += p.vy; p.vy += .06; p.vx *= .98; p.life -= .014;
+      g.globalAlpha = Math.max(0, p.life); g.fillStyle = p.color; g.fillRect(p.x, p.y, 4, 4);
+    });
+    g.globalAlpha = 1;
+    if (fxRunning && (t < until || fxParts.length)) requestAnimationFrame(frame); else fxRunning = false;
+  })();
+}
 
 /* ---------- Room ---------- */
 async function createRoom() {
@@ -310,6 +452,7 @@ function enter(c) {
     R = snap.val();
     if (!R || !R.meta || !me()) return exit('The room was closed.');
     if (connected && me().online === false) goOnline();
+    showReacts();
     render();
   });
   goOnline();
@@ -443,7 +586,9 @@ function tick() {
   const m = meta();
   if (m.phase === 'playing') {
     const left = Math.max(0, Math.ceil((m.deadline - now()) / 1000));
-    $('timer').textContent = '⏱ ' + left;
+    $('timer').innerHTML = `<b>${left}</b>`;
+    $('timer').style.setProperty('--p', Math.min(1, left / m.duration));
+    $('timer').style.setProperty('--c', left <= 5 ? '#ff5b4d' : left <= 10 ? '#ffd84a' : '#6fe074');
     $('timer').className = left <= 10 ? 'red' : '';
     if (left && left <= 5 && left !== lastTick) { lastTick = left; SOUND.tick(); }
     if (!left) $('confirmBar').classList.add('hidden');
@@ -485,7 +630,7 @@ function render() {
     ? R.last.rows.map(r => ({ ...R.players[r.id], id: r.id, name: r.name, score: r.score - r.delta }))
     : alive();
   $('scores').innerHTML = board.sort((a, b) => b.score - a.score).map(p =>
-    `<div class="row"><span>${p.online ? '🟢' : '📴'} ${esc(p.name)}${p.id === uid ? ' (you)' : ''}${p.id === m.host ? ' 👑' : ''}</span><b>${p.score}</b></div>`).join('');
+    `<div class="row"><span class="who">${av(p.id)} ${p.online ? '' : '📴 '}${esc(p.name)}${p.id === uid ? ' (you)' : ''}${p.id === m.host ? ' 👑' : ''}</span><b>${p.score}</b></div>`).join('');
 
   const reverse = playing && m.reverse;
   document.body.className = reverse ? 'reverse-mode' : '';
@@ -517,7 +662,7 @@ function renderLobby() {
   $('lobbyList').innerHTML = list.map(p => {
     const state = !p.online ? '<span>📴 Offline</span>' : p.id === m.host ? '<span class="yellow">👑 Host</span>'
       : p.ready ? '<span class="green">✅ Ready</span>' : '<span class="red">❌ Not Ready</span>';
-    return `<div class="row"><span>${esc(p.name)}${p.id === uid ? ' (you)' : ''}</span>${state}</div>`;
+    return `<div class="row"><span class="who">${av(p.id)} ${esc(p.name)}${p.id === uid ? ' (you)' : ''}</span>${state}</div>`;
   }).join('');
   $('readyBtn').classList.toggle('hidden', isHost());
   $('readyBtn').textContent = me().ready ? '✅ Ready (tap for Not Ready)' : '❌ Not Ready (tap for Ready)';
@@ -530,8 +675,15 @@ function renderPlay(canPlay) {
   const m = meta(), list = alive(), locked = hasLocked(uid), open = m.phase === 'playing';
   const online = list.filter(p => p.online);
   $('pickCount').textContent = `Selected: ${list.filter(p => hasLocked(p.id)).length} / ${list.length}`;
-  $('status').innerHTML = list.map(p => `<div class="row"><span>${esc(p.name)}</span>${
-    hasLocked(p.id) ? '<span class="green">✅ Selected</span>' : p.online ? '<span class="yellow">⏳ Waiting</span>' : '<span>📴 Offline</span>'}</div>`).join('');
+  let fresh = false;
+  $('status').innerHTML = list.map(p => {
+    const done = hasLocked(p.id), key = roundTag() + p.id;
+    const isNew = done && !lockedSeen.has(key);
+    if (isNew) { lockedSeen.add(key); if (p.id !== uid) fresh = true; }
+    return `<div class="tile${done ? '' : ' wait'}${isNew ? ' pop' : ''}">${av(p.id)}<div>${esc(p.name)}</div>${
+      done ? '<i class="green">✅ Selected</i>' : p.online ? '<i class="yellow">⏳ Waiting</i>' : '<i>📴 Offline</i>'}</div>`;
+  }).join('');
+  if (fresh) SOUND.pop();
 
   if (gridKey !== roundTag()) {
     gridKey = roundTag(); selected = null; lastTick = 0;
@@ -561,16 +713,30 @@ function renderPlay(canPlay) {
 
 const points = n => `${Math.abs(n)} point${Math.abs(n) === 1 ? '' : 's'}`;
 
+function numberLine(L, animate) {
+  const ends = [];
+  const pins = [...L.rows].sort((a, b) => a.n - b.n).map((r, i) => {
+    let level = ends.findIndex(x => r.n - x >= 11);
+    if (level < 0) level = ends.length;
+    ends[level] = r.n;
+    return { r, level, i };
+  });
+  return `<div class="${animate ? '' : 'done'}"><div class="line" style="--h:${ends.length * 38 + 12}px">
+    <div class="mark" style="left:${L.answer}%"><span>${L.answer}</span></div>
+    ${pins.map(({ r, level, i }) => `<div class="pin" style="left:${r.n}%;bottom:${level * 38 + 3}px;animation-delay:${Math.min(i * .06, .5)}s">${av(r.id)}</div>`).join('')}
+  </div></div>`;
+}
+
 function calcHtml(L, animate) {
   const total = L.rows.reduce((s, r) => s + r.n, 0), count = L.rows.length;
   const avg = total / count, raw = avg * 0.8;
   const show2 = x => +x.toFixed(2);
   const step = (delay, html) => `<div class="step${animate ? '' : ' done'}" style="animation-delay:${delay}s">${html}</div>`;
-  return `<h2>Round ${L.round} Calculation</h2>` +
+  return `<h2>Round ${L.round} Calculation</h2>` + numberLine(L, animate) +
     step(0, L.rows.map(r => `<span class="chip">${esc(r.name)}: <b>${r.n}</b>${r.random ? ' 🎲' : ''}</span>`).join('')) +
     step(.4, `Average = (${L.rows.map(r => r.n).join(' + ')}) ÷ ${count} = <b>${show2(avg)}</b>`) +
     step(.75, `${show2(avg)} × 0.8 = <b>${show2(raw)}</b>`) +
-    step(1.1, `<span class="answer">Answer: <span class="blue">${L.answer}</span></span>`) +
+    step(1.1, `<span class="answer">Answer: <span class="blue count">${L.answer}</span></span>`) +
     (L.rows.some(r => r.random) ? '<small>🎲 = not selected in time, random number</small>' : '');
 }
 
@@ -581,6 +747,14 @@ function startReveal() {
   $('resultArea').innerHTML = `<div id="calc">${calcHtml(L, true)}</div><div id="after"></div>`;
   window.scrollTo(0, 0);
   SOUND.calc();
+  const el = $('resultArea').querySelector('.count'), start = Date.now() + 1100;
+  el.textContent = '?';
+  const counter = setInterval(() => {
+    const k = Math.min(1, (Date.now() - start) / 350);
+    if (k < 0) return;
+    el.textContent = Math.round(L.answer * k);
+    if (k === 1) clearInterval(counter);
+  }, 30);
   clearTimeout(revealTimer);
   revealTimer = setTimeout(() => {
     if (!R || !R.last || R.last.tag !== L.tag) return;
@@ -591,6 +765,7 @@ function startReveal() {
     const over = meta().phase === 'over';
     if (over) return SOUND.champion();
     if (mine) (mine.delta > 0 ? SOUND.win : SOUND.lose)();
+    if (mine && mine.delta > 0) fireworks(1);
     if (gone.length) setTimeout(() => {
       SOUND.out();
       popup(gone.map(r => `❌ ${esc(r.name)} is eliminated!<br>${esc(((R && R.players[r.id] || {}).out || {}).line || '')}`).join('<hr>'), 4000);
@@ -616,25 +791,63 @@ function renderResult() {
   if (over) renderWinner(L);
 }
 
-function clearConfetti() { document.querySelectorAll('.confetti').forEach(c => c.remove()); }
+function clearConfetti() {
+  fxRunning = false; fxParts = [];
+  $('fx').getContext('2d').clearRect(0, 0, $('fx').width, $('fx').height);
+}
+
+function ranking(L) {
+  const won = p => L.champions.includes(p.name);
+  const lasted = p => p.out ? p.out.round : 9999;
+  return all().filter(p => p.inGame).sort((a, b) => won(b) - won(a) || lasted(b) - lasted(a) || b.score - a.score);
+}
+
+function awards() {
+  const rounds = Object.values(R.history || {});
+  const stat = {};
+  rounds.forEach(h => h.rows.forEach(r => {
+    const x = stat[r.id] || (stat[r.id] = { name: r.name, wins: 0, gap: 999, random: 0, high: 0, picks: 0 });
+    if (r.won) x.wins++;
+    if (r.random) x.random++;
+    else { x.gap = Math.min(x.gap, Math.abs(r.n - h.answer)); x.high += r.n; x.picks++; }
+  }));
+  const list = Object.entries(stat).map(([id, x]) => ({ id, ...x }));
+  const top = (score) => [...list].sort((a, b) => score(b) - score(a))[0];
+  const cards = [];
+  const add = (icon, title, x, text) => x && cards.push(`<div class="award" style="animation-delay:${1.6 + cards.length * .25}s"><div>${icon}</div><b>${title}</b><div>${av(x.id)} ${esc(x.name)}</div><small>${text}</small></div>`);
+  const w = top(x => x.wins); if (w && w.wins) add('🏅', 'Round Master', w, `${w.wins} round win${w.wins > 1 ? 's' : ''}`);
+  const g = top(x => -x.gap); if (g && g.gap < 999) add('🎯', 'Sharpest Mind', g, g.gap === 0 ? 'Hit the exact answer' : `Only ${g.gap} away from the answer`);
+  const h = top(x => x.picks ? x.high / x.picks : -1); if (h && h.picks) add('🚀', 'Sky High', h, `Average pick ${Math.round(h.high / h.picks)}`);
+  const z = top(x => x.random); if (z && z.random) add('😴', 'Sleepyhead', z, `Missed ${z.random} time${z.random > 1 ? 's' : ''}`);
+  return cards.join('');
+}
 
 function renderWinner(L) {
-  const gone = all().filter(p => p.out);
-  $('winner').innerHTML = `<h2>${L.champions.length > 1 ? 'Joint Winners' : 'KING OF MIND is'}</h2>
-    <h1 class="glow">${L.champions.map(esc).join(' & ')}</h1><div style="font-size:4rem">🏆</div><h2>${esc(L.badge)}</h2>
-    <div class="glass"><h2>Eliminated Players</h2>${gone.map(p => `<div class="row"><span><b>${esc(p.name)}</b> · Round ${p.out.round}
-      (W ${p.out.wins} / L ${p.out.losses})<br>${esc(p.out.badge)}</span></div>`).join('') || 'No one'}</div>
+  const rank = ranking(L), rounds = Object.keys(R.history || {}).length;
+  const champs = rank.filter(p => L.champions.includes(p.name));
+  // Podium order: 2nd, 1st, 3rd
+  const podium = [1, 0, 2].filter(i => rank[i]).map(i => {
+    const place = champs.includes(rank[i]) ? 0 : i;
+    return `<div class="pod" style="animation-delay:${[1.2, .9, .6][i]}s">${av(rank[i].id)}<div class="nm">${esc(rank[i].name)}</div>
+      <div class="base" style="height:${[110, 80, 60][place]}px;background:${['linear-gradient(#ffd84a,#b8860b)', 'linear-gradient(#d9dee6,#7d8794)', 'linear-gradient(#e0a06a,#8a4f24)'][place]}">${['🥇', '🥈', '🥉'][place]}</div></div>`;
+  }).join('');
+  $('winner').innerHTML = `<div class="hero"><div class="rays"></div><div class="crown">👑</div>
+      <div>${champs.length > 1 ? 'JOINT WINNERS' : 'THE KING OF MIND IS'}</div>
+      <h1 class="champ glow">${L.champions.map(esc).join(' & ')}</h1>
+      <h3>${esc(L.badge)}</h3></div>
+    <div class="podium">${podium}</div>
+    <div class="reacts">${REACTS.map(e => `<button data-react="${e}">${e}</button>`).join('')}</div>
+    <h2>Game Awards</h2><div class="awards">${awards()}</div>
+    <div class="glass"><h2>Final Standings · ${rounds} rounds</h2>${rank.map((p, i) => `<div class="row">
+      <span class="who"><b>${champs.includes(p) ? 1 : i + 1}.</b> ${av(p.id)} <span><b>${esc(p.name)}</b><br><small>${
+        p.out ? `Out in round ${p.out.round} · ${esc(p.out.badge)}` : 'Survived till the end'}</small></span></span>
+      <span>${p.score} pts<br><small>W ${p.wins} / L ${p.losses}</small></span></div>`).join('')}</div>
     <button id="finalHistory">🕒 Game History</button>
-    ${isHost() ? '<button id="againBtn">🔁 Restart Game</button>' : '<p>The lobby opens when the host restarts.</p>'}`;
+    ${isHost() ? '<button id="againBtn">🔁 Play Again</button>' : '<p>The lobby opens when the host taps Play Again.</p>'}`;
   $('finalHistory').onclick = showHistory;
   if ($('againBtn')) $('againBtn').onclick = guard(backToLobby);
-  if (!document.querySelector('.confetti')) for (let i = 0; i < 50; i++) {
-    const c = document.createElement('div');
-    c.className = 'confetti';
-    c.style.left = Math.random() * 100 + 'vw';
-    c.style.animationDuration = (Math.random() * 3 + 2) + 's';
-    document.body.appendChild(c);
-  }
+  $('winner').scrollTop = 0;
+  fireworks(8);
 }
 
 function showHistory() {
@@ -651,12 +864,15 @@ function showHome(panel) {
   show('home');
   ['homeMenu', 'joinPanel', 'createPanel'].forEach(id => $(id).classList.toggle('hidden', id !== (panel || 'homeMenu')));
 }
+document.querySelectorAll('.reacts').forEach(d => d.innerHTML = REACTS.map(e => `<button data-react="${e}">${e}</button>`).join(''));
+document.addEventListener('click', e => { const b = e.target.closest('[data-react]'); if (b) sendReact(b.dataset.react); });
 $('showCreate').onclick = () => showHome('createPanel');
 $('showJoin').onclick = () => showHome('joinPanel');
 document.querySelectorAll('.backBtn').forEach(b => b.onclick = () => showHome());
 $('muteBtn').textContent = muted ? '🔇' : '🔊';
 $('muteBtn').onclick = () => { muted = !muted; store.set('kom_mute', muted ? '1' : '0'); $('muteBtn').textContent = muted ? '🔇' : '🔊'; };
 document.addEventListener('pointerdown', unlockAudio);
+document.addEventListener('touchend', unlockAudio);
 document.addEventListener('keydown', unlockAudio);
 function saveName() {
   const v = $('name').value.trim();
