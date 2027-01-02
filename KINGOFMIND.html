@@ -1,1393 +1,608 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>KING OF MIND</title>
-    <style>
-        body {
-            font-family: 'Arial', sans-serif;
-            color: #e1e8f0;
-            text-align: center;
-            margin: 0;
-            padding: 20px;
-            overflow-x: hidden;
-        }
-		
-
-        h1 {
-            font-size: 3rem;
-            margin-bottom: 20px;
-            color: #d1e0e0;
-            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.2);
-            animation: fadeIn 2s ease-out;
-        }
-
-        @keyframes waveAnimation {
-            0% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-            100% { background-position: 0% 50%; }
-        }
-
-        body {
-            background: linear-gradient(270deg, #2e3b4e, #5f6a82, #7890a8, #2e3b4e);
-            background-size: 400% 400%;
-            animation: waveAnimation 10s infinite ease-in-out;
-        }
-
-        /* Reusable Glass Effect Container */
-        .glass-container {
-            background: rgba(255, 255, 255, 0.1);
-            backdrop-filter: blur(10px);
-            border-radius: 15px;
-            padding: 20px;
-            box-shadow: 0px 0px 20px rgba(255, 255, 255, 0.2);
-        }
-
-        @keyframes fadeIn {
-            from {
-                opacity: 0;
-                transform: translateY(-30px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        /* UPDATED: input-container now uses glass-container style */
-        .input-container {
-            margin: 20px auto;
-            padding: 20px;
-            /* Applying glass effect for consistency */
-            background: rgba(255, 255, 255, 0.1); 
-            backdrop-filter: blur(10px);
-            border-radius: 15px;
-            box-shadow: 0px 0px 20px rgba(255, 255, 255, 0.2);
-            width: 350px;
-            animation: slideIn 1.5s ease-out;
-        }
-
-        @keyframes slideIn {
-            from {
-                transform: translateY(-50px);
-                opacity: 0;
-            }
-            to {
-                transform: translateY(0);
-                opacity: 1;
-            }
-        }
-        .popup {
-            display: none;
-            position: fixed;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            background: rgba(0, 0, 0, 0.85);
-            color: white;
-            padding: 25px 50px;
-            font-size: 2rem;
-            font-weight: bold;
-            text-align: center;
-            border-radius: 10px;
-            border: 3px solid red;
-            box-shadow: 0px 0px 15px red, 0px 0px 20px white;
-            z-index: 9999;
-            animation: shake 0.3s infinite alternate;
-        }
-
-        /* ðŸ”¥ Fade-out Effect */
-        @keyframes fadeOut {
-            0% { opacity: 1; }
-            100% { opacity: 0; }
-        }
-
-        .box {
-            display: inline-block;
-            width: 60px;
-            height: 60px;
-            line-height: 60px;
-            margin: 8px;
-            background-color: #4f5d6b;
-            text-align: center;
-            border: 2px solid #32414a;
-            border-radius: 10px;
-            font-weight: bold;
-            color: #e1e8f0;
-            cursor: pointer;
-            transition: transform 0.3s ease, background-color 0.3s ease, box-shadow 0.3s ease;
-        }
-
-        .box:hover {
-            background-color: #3a4a59;
-            color: #ffffff;
-            transform: scale(1.1);
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
-        }
-
-        /* UPDATED: scoreboard now uses glass-container style */
-        .scoreboard {
-            margin-top: 20px;
-            padding: 20px;
-            /* Applying glass effect for consistency */
-            background: rgba(255, 255, 255, 0.1); 
-            backdrop-filter: blur(10px); 
-            border-radius: 15px;
-            display: inline-block;
-            box-shadow: 0px 0px 20px rgba(255, 255, 255, 0.2);
-            animation: fadeIn 2s ease-out;
-        }
-
-        .scoreboard h2 {
-            margin: 0 0 15px;
-            font-size: 1.8rem;
-        }
-
-        .scoreboard div {
-            font-size: 1.4rem;
-            margin: 10px 0;
-            animation: scoreChange 0.5s ease-in-out;
-        }
-
-        @keyframes scoreChange {
-            from {
-                opacity: 0;
-                transform: scale(0.9);
-            }
-            to {
-                opacity: 1;
-                transform: scale(1);
-            }
-        }
-
-        .result-box {
-            background: rgba(34, 34, 34, 0.3);
-            backdrop-filter: blur(10px); 
-            color: #fff;
-            padding: 15px;
-            border-radius: 10px;
-            box-shadow: 0 6px 15px rgba(255, 255, 255, 0.1); 
-            text-align: center;
-            font-size: 1.2rem;
-            display: inline-block; 
-            max-width: 80%;
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-        }
-
-        .result-box:hover {
-            transform: scale(1.02);
-            box-shadow: 0 10px 20px rgba(255, 255, 255, 0.2);
-        }
-
-        /* ðŸŽ­ Score Change Animation */
-        @keyframes scoreChange {
-            from { opacity: 0; transform: scale(0.9); }
-            to { opacity: 1; transform: scale(1); }
-        }
-
-        .score-changes li {
-            animation: scoreChange 0.4s ease-in-out;
-        }
-
-        /* âœ… Winner Green Glowing Effect */
-        .highlight-green {
-            color: #4CAF50;
-            font-weight: bold;
-            text-shadow: 0px 0px 10px rgba(76, 175, 80, 0.8);
-        }
-
-        /* â Œ Eliminated Red Glow */
-        .highlight-red {
-            color: #E74C3C;
-            font-weight: bold;
-            text-shadow: 0px 0px 10px rgba(231, 76, 60, 0.8);
-        }
-
-        /* âš  Yellow Glow for Warnings */
-        .highlight-yellow {
-            color: #F1C40F;
-            font-weight: bold;
-            text-shadow: 0px 0px 10px rgba(241, 196, 15, 0.8);
-        }
-
-        /* ðŸŽ¯ Blue for Target Answer */
-        .highlight-blue {
-            color: #3498DB;
-            font-weight: bold;
-            text-shadow: 0px 0px 10px rgba(52, 152, 219, 0.8);
-        }
-
-        /* ðŸ“œ Rules Box Soft Glass Effect */
-        .rules-box {
-            background: rgba(255, 255, 255, 0.1);
-            padding: 12px;
-            border-radius: 10px;
-            box-shadow: 0 2px 5px rgba(255, 255, 255, 0.1);
-            backdrop-filter: blur(8px);
-        }
-
-        /* ðŸŽ² Numbers & Score List Styling */
-        .selected-numbers, .score-changes {
-            max-height: 300px; 
-            overflow-y: auto; 
-        }
-
-        .selected-numbers li, .score-changes li {
-            padding: 6px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
-            font-size: 1.1rem;
-        }
-        #undo-btn, #history-btn {
-            background: linear-gradient(90deg, #4cafaf, #6684bb); 
-            color: white;
-            padding: 12px 18px;
-            font-size: 1.2rem;
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-            margin-top: 15px;
-            transition: transform 0.3s, box-shadow 0.3s;
-        }
-
-        #undo-btn:hover, #history-btn:hover {
-            transform: scale(1.05);
-            box-shadow: 0px 0px 15px rgba(76, 175, 80, 0.8);
-        }
-        
-        /* NEW: History button in final winner screen */
-        #history-final-btn {
-            background: linear-gradient(90deg, #6684bb, #4cafaf); 
-            color: white;
-            padding: 12px 18px;
-            font-size: 1.2rem;
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: transform 0.3s, box-shadow 0.3s;
-        }
-
-        #history-final-btn:hover {
-            transform: scale(1.05);
-            box-shadow: 0px 0px 15px rgba(76, 175, 80, 0.8);
-        }
-
-
-        /* âž¡ Next Button Animation */
-        .next-btn {
-            background: linear-gradient(90deg, #4cafaf, #6684bb);
-            color: white;
-            padding: 12px 18px;
-            font-size: 1.2rem;
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-            margin-top: 15px;
-            transition: transform 0.3s, box-shadow 0.3s;
-        }
-
-        .next-btn:hover {
-            transform: scale(1.05);
-            box-shadow: 0px 0px 15px rgba(76, 175, 80, 0.8);
-        }
-
-
-        button {
-            margin-top: 20px;
-            padding: 12px 30px;
-            font-size: 1.1rem;
-            color: #fff;
-            background-color: #32414a;
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: background-color 0.3s ease, transform 0.3s ease;
-        }
-
-        button:hover {
-            background-color: #2b3748;
-            transform: scale(1.05);
-        }
-
-        .player-name {
-            margin-bottom: 10px;
-        }
-
-        .rule-book {
-            margin-top: 30px;
-            padding: 15px;
-            background-color: #2e3b4e;
-            border-radius: 15px;
-            font-size: 1.2rem;
-            color: #e1e8f0;
-            animation: slideIn 1.5s ease-out;
-        }
-
-        .rule-book h3 {
-            font-size: 1.5rem;
-            margin-bottom: 15px;
-        }
-
-        .scoreboard div, .result p {
-            font-size: 1.6rem;
-        }
-        .selected-numbers li {
-            font-size: 1.8rem;
-            font-weight: bold;
-            color: #ffffff; 
-            text-shadow: 2px 2px 5px rgba(75, 241, 241, 0.116); 
-            padding: 10px 0; 
-        }
-        
-        /* UPDATED: eliminated-box now uses glass-container style (with red tint) */
-        #eliminated-box {
-            display: none;
-            background: rgba(255, 77, 77, 0.2); /* Light red transparent */
-            backdrop-filter: blur(10px); /* Added glass blur */
-            padding: 15px;
-            border-radius: 10px;
-            box-shadow: 0 4px 10px rgba(255, 0, 0, 0.3); /* Red glow effect */
-            text-align: center;
-            animation: fadeInScale 0.8s ease-in-out; 
-            transition: all 0.5s ease-in-out;
-        }
-
-        #eliminated-box h2 {
-            color: #ff4d4d; /* Bright red title */
-        }
-
-        #eliminated-table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-
-        #eliminated-table th, #eliminated-table td {
-            border: 1px solid rgba(255, 0, 0, 0.5);
-            padding: 8px;
-            text-align: center;
-            color: white;
-        }
-
-        #eliminated-table th {
-            background: rgba(255, 77, 77, 0.6);
-        }
-
-        @keyframes fadeInScale {
-            from {
-                opacity: 0;
-                transform: scale(0.8);
-            }
-            to {
-                opacity: 1;
-                transform: scale(1);
-            }
-        }
-
-        .reverse-popup {
-            display: none;
-            position: fixed;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%) scale(1);
-            background: rgba(0, 0, 0, 0.9);
-            color: white;
-            padding: 30px 60px;
-            font-size: 3.5rem;
-            font-weight: bold;
-            text-transform: uppercase;
-            text-align: center;
-            border: 5px solid rgba(255, 0, 0, 0.9);
-            box-shadow: 0px 0px 15px red, 0px 0px 20px blue;
-            z-index: 1000;
-            animation: glitchText 0.1s infinite alternate, shakeEffect 0.2s infinite alternate;
-        }
-
-        /* ðŸŒŸ Glitch Text Animation */
-        @keyframes glitchText {
-            0% { text-shadow: 3px 3px red, -3px -3px blue; transform: skewX(-10deg); }
-            50% { text-shadow: -3px 3px red, 3px -3px blue; transform: skewX(10deg); }
-            100% { text-shadow: 3px -3px red, -3px 3px blue; transform: skewX(-10deg); }
-        }
-
-        /* ðŸŒªï¸  Screen Shake Effect */
-        @keyframes shakeEffect {
-            0% { transform: translate(-50%, -50%) scale(1.05) rotate(2deg); }
-            50% { transform: translate(-50%, -50%) scale(1) rotate(-2deg); }
-            100% { transform: translate(-50%, -50%) scale(1.05) rotate(2deg); }
-        }
-
-        /* âš¡ Neon Flash Effect */
-        .reverse-flash {
-            animation: screenFlash 0.5s infinite alternate;
-        }
-
-        @keyframes screenFlash {
-            0% { background: rgba(255, 0, 0, 0.2); }
-            100% { background: rgba(0, 0, 255, 0.2); }
-        }
-
-        #winner-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.9);
-            color: white;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            flex-direction: column;
-            text-align: center;
-            font-size: 2.5rem;
-            font-family: Arial, sans-serif;
-            z-index: 9999;
-            opacity: 0;
-            visibility: hidden;
-            transition: opacity 1s ease-in-out, visibility 0.5s;
-            padding: 20px;
-        }
-
-        /* Show overlay with animation */
-        #winner-overlay.show {
-            opacity: 1;
-            visibility: visible;
-        }
-        #winner-text {
-            font-size: 3.5rem;
-            font-weight: bold;
-            text-transform: uppercase;
-        }
-
-        /* Glowing Winner Name */
-        .glow {
-            font-weight: bold;
-            animation: glowAnimation 1.5s infinite alternate;
-        }
-
-        @keyframes glowAnimation {
-            0% { text-shadow: 0 0 10px #e61f1f, 0 0 20px #ff7300; } 
-            20% { text-shadow: 0 0 10px #f79c51, 0 0 20px #e9e639; } 
-            40% { text-shadow: 0 0 10px #f8f661, 0 0 20px #48ff00; } 
-            60% { text-shadow: 0 0 10px #48ff00, 0 0 20px #00fffb; } 
-            80% { text-shadow: 0 0 10px #00fffb, 0 0 20px #8000ff; } 
-            100% { text-shadow: 0 0 10px #8000ff, 0 0 20px #ff0000; } 
-        }
-
-        /* Winner trophy */
-        .trophy {
-            font-size: 4rem;
-            margin-top: 10px;
-        }
-
-        /* Restart Button */
-        #restart-btn {
-            background: gold;
-            color: black;
-            border: none;
-            padding: 15px 30px;
-            font-size: 1.5rem;
-            cursor: pointer;
-            margin-top: 20px;
-            border-radius: 10px;
-            transition: 0.3s;
-        }
-
-        #restart-btn:hover {
-            background: darkgoldenrod;
-        }
-
-        /* Eliminated Players Section */
-        #eliminated-players {
-            margin-top: 20px;
-            font-size: 1.2rem;
-            text-align: left;
-        }
-
-        .eliminated-player {
-            margin: 5px 0;
-            padding: 5px;
-        }
-
-        .badge {
-            font-size: 1.5rem;
-            margin-left: 10px;
-        }
-        /* Confetti Animation */
-        @keyframes confetti {
-            0% { transform: translateY(0); }
-            100% { transform: translateY(100vh); }
-        }
-
-        .confetti {
-            position: absolute;
-            width: 10px;
-            height: 10px;
-            background: gold;
-            top: -10px;
-            opacity: 0.8;
-            animation: confetti 3s linear infinite;
-        }
-        .KG {
-            position: fixed;
-            font-family: 'Arial', sans-serif;
-            top: 10px;
-            right: 15px;
-            font-size: 1.1rem;
-            font-weight: bold;
-            color: rgba(255, 255, 255, 0.7);
-            text-shadow: 1px 1px 2px #000;
-            z-index: 9999;
-            pointer-events: none; 
-            font-family: 'Arial', sans-serif;
-            letter-spacing: 1px;
-        }
-        body.normal-mode {
-            background: linear-gradient(270deg, #2e3b4e, #5f6a82, #7890a8, #2e3b4e);
-            background-size: 400% 400%;
-            animation: waveAnimation 10s infinite ease-in-out;
-        }
-
-        /* ðŸŒªï¸  Reverse Mode Background (Glitchy Red-Blue Animation) */
-        body.reverse-mode {
-            background: linear-gradient(270deg, red, blue, purple, red);
-            background-size: 500% 500%;
-            animation: reverseWave 3s infinite ease-in-out;
-        }
-        @keyframes reverseWave {
-            0% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-            100% { background-position: 0% 50%; }
-        }
-
-        /* --- NEW HISTORY MODAL STYLES --- */
-        .history-modal-overlay {
-            display: none; 
-            position: fixed;
-            z-index: 10000; /* FIX: Increased Z-Index to be above #winner-overlay (9999) */
-            left: 0;
-            top: 0;
-            width: 100%;
-            height: 100%;
-            overflow: auto;
-            background-color: rgba(0,0,0,0.8); 
-            backdrop-filter: blur(5px);
-        }
-
-        .history-modal-content {
-            background: rgba(46, 59, 78, 0.95); /* Darker background */
-            margin: 5% auto; 
-            padding: 30px;
-            border-radius: 15px;
-            width: 80%;
-            max-width: 700px;
-            box-shadow: 0 5px 15px rgba(255, 255, 255, 0.2);
-            animation: slideInModal 0.5s ease-out;
-            text-align: left;
-        }
-
-        @keyframes slideInModal {
-            from { transform: translateY(-50px); opacity: 0; }
-            to { transform: translateY(0); opacity: 1; }
-        }
-
-        .close-btn {
-            color: #fff;
-            float: right;
-            font-size: 30px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-
-        .history-round {
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            padding: 15px;
-            margin-bottom: 15px;
-            border-radius: 10px;
-            background: rgba(255, 255, 255, 0.05);
-        }
-
-        .history-round h3 {
-            margin-top: 0;
-            color: #4CAF50;
-            text-shadow: 0 0 5px rgba(76, 175, 80, 0.5);
-        }
-
-        .history-round ul {
-            list-style: none;
-            padding: 0;
-        }
-        .history-round li {
-            padding: 5px 0;
-            border-bottom: 1px dashed rgba(255, 255, 255, 0.1);
-        }
-
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KING OF MIND</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;color:#e1e8f0;text-align:center;margin:0;padding:16px 16px 110px;min-height:100vh;
+ background:linear-gradient(270deg,#2e3b4e,#5f6a82,#7890a8,#2e3b4e);background-size:400% 400%;animation:wave 10s infinite ease-in-out}
+body.reverse-mode{background:linear-gradient(270deg,#b00,#00a,#707,#b00);background-size:500% 500%;animation:wave 3s infinite ease-in-out}
+@keyframes wave{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+h1{font-size:2.4rem;margin:26px 0 16px;color:#d1e0e0;text-shadow:3px 3px 6px rgba(0,0,0,.2)}
+h2{margin:6px 0 12px}
+.KG{position:fixed;top:8px;right:12px;font-weight:bold;color:rgba(255,255,255,.7);text-shadow:1px 1px 2px #000;z-index:20;pointer-events:none}
+.glass{background:rgba(255,255,255,.1);backdrop-filter:blur(10px);border-radius:15px;padding:16px;margin:14px auto;max-width:620px;box-shadow:0 0 20px rgba(255,255,255,.2)}
+.hidden{display:none!important}
+input,select{width:100%;padding:12px;margin:8px 0;font-size:1.15rem;border-radius:8px;border:none;text-align:center}
+button{margin:8px 4px 0;padding:12px 24px;font-size:1.1rem;color:#fff;border:none;border-radius:8px;cursor:pointer;background:linear-gradient(90deg,#4cafaf,#6684bb)}
+button.dark{background:#32414a}
+button:disabled{opacity:.45;cursor:default}
+.code{font-size:3rem;font-weight:bold;letter-spacing:10px}
+.row{display:flex;justify-content:space-between;gap:8px;padding:9px 4px;border-bottom:1px solid rgba(255,255,255,.2);text-align:left}
+.row span:first-child{overflow-wrap:anywhere}
+.green{color:#6fe074;font-weight:bold}.red{color:#ff7b6d;font-weight:bold}.yellow{color:#ffd84a;font-weight:bold}.blue{color:#6cc4ff;font-weight:bold}
+#timer{font-size:2.6rem;font-weight:bold}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:8px;max-width:760px;margin:0 auto}
+.box{height:52px;line-height:48px;background:#4f5d6b;border:2px solid #32414a;border-radius:10px;font-weight:bold;cursor:pointer;user-select:none}
+.box.sel{background:#f1c40f;color:#222;border-color:#fff;transform:scale(1.1)}
+#confirmBar{position:fixed;left:0;right:0;bottom:0;padding:10px;background:rgba(20,28,40,.95);z-index:30}
+#confirmBar button{min-width:220px;margin:0}
+table{width:100%;border-collapse:collapse}
+th,td{border:1px solid rgba(255,0,0,.5);padding:7px}
+th{background:rgba(255,77,77,.6)}
+.popup{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:88%;max-width:480px;background:rgba(0,0,0,.93);border:3px solid red;border-radius:12px;padding:24px;font-size:1.5rem;font-weight:bold;box-shadow:0 0 20px red;z-index:200}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.93);overflow:auto;padding:40px 16px;z-index:100}
+#historyBox{z-index:150}
+.glow{animation:glow 1.5s infinite alternate}
+@keyframes glow{0%{text-shadow:0 0 10px #e61f1f,0 0 20px #ff7300}50%{text-shadow:0 0 10px #48ff00,0 0 20px #00fffb}100%{text-shadow:0 0 10px #8000ff,0 0 20px #f00}}
+.confetti{position:fixed;top:-10px;width:10px;height:10px;background:gold;z-index:120;pointer-events:none;animation:fall 3s linear infinite}
+@keyframes fall{to{transform:translateY(105vh)}}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#000d;padding:12px 18px;border-radius:8px;z-index:300;width:90%;max-width:420px}
+</style>
 </head>
 <body>
-    <div id="winner-overlay">
-        <h1 id="winner-text"></h1>
-        <div class="trophy">🏆</div>
-        <p id="winner-badge"></p>
-        <div id="eliminated-players"></div>
-        <div style="margin-top: 20px;">
-            <button id="history-final-btn" onclick="showHistory()" style="margin-right: 15px;">🕒 Game History</button>
-            <button id="restart-btn" onclick="restartGame()">Restart Game</button>
-        </div>
-    </div>
-        
-    <h1>KING OF MIND</h1>
-	<div class="KG">By Krunal Goswami</div>
-	
-    <div id="playerSetup" class="input-container">
-        <h2>Enter Player Names</h2>
-        <div id="playerInputs"></div>
-        <label for="numPlayers">Number of Players:</label>
-        <input type="number" id="numPlayers" min="2" max="5" value="5">
-        <button onclick="startGame()">Start Game</button>
-    </div>
-    
-    <div style="margin-top: 20px;">
-        <button id="undo-btn" onclick="undoMove()" style="display:none;">⮪ Undo</button>
-        <button id="history-btn" onclick="showHistory()" style="display:none; margin-left: 10px;">🕒 History</button>
-    </div>
-
-    <div id="reverse-mode-popup" class="reverse-popup">⚠️ REVERSE MODE ACTIVATED ⚠️</div>
-    <div id="mode-status" style="font-size: 2rem; font-weight: bold; margin-top: 15px; color: red; text-shadow: 2px 2px 5px rgba(255,0,0,0.7);"></div>
-
-    <div style="display: flex; justify-content: center; gap: 20px;">
-        <div id="scoreboard" class="scoreboard"></div>
-        
-        <div id="eliminated-box" class="scoreboard" style="display: none;">
-            <h2>Eliminated Players</h2>
-            <table id="eliminated-table" border="1" style="width: 100%; color: white; text-align: left;">
-                <thead>
-                    <tr>
-                        <th>Player</th>
-                        <th>Round</th>
-                        <th>Wins</th>
-                        <th>Losses</th>
-                    </tr>
-                </thead>
-                <tbody></tbody>
-            </table>
-        </div>
-    </div>
-    
-    <div id="game"></div>
-    <div id="elimination-popup" class="popup">
-        <h2 id="elimination-message"></h2>
-    </div>
-
-    <div id="result" class="result" style="display: none;"></div>
-
-    <div class="rule-book">
-        <h2>Game Rules</h2>
-        <p>Players select a number between 0 and 100. The average of the selected numbers is calculated and multiplied by 0.8.</p>
-        <p>The player whose number is closest to the result wins and gains +1 point. Other players lose 1 point.</p>
-        <p>If a player's score reaches -10, they are eliminated from the game.</p>
-        <h4>Special Rules After Elimination</h4>
-        <p>4 players Playing: Agar 2 ya usse jyada logo ne same number select kiya he & wo hi number win hota he tobhi wo players ke -1 honge</p>
-        <p>3 players Playing: Agar Answer ka number & kosi 1 player ka number same aaya to , the loser penalty will doubled.</p>
-        <p>2 players Playing: If someone chooses 0, the player who chooses 100 is the winner</p>
-        <h4>Special Rules 2</h4>
-        <p>Reverse Mode: Farthest number from the answer wins this round</p>
-    </div>
-    
-    <div id="history-modal" class="history-modal-overlay" style="display: none;">
-        <div class="history-modal-content">
-            <span class="close-btn" onclick="closeHistoryModal()">&times;</span>
-            <h2>Game History</h2>
-            <div id="history-list">
-                </div>
-        </div>
-    </div>
-
-    <script>
-        let players = [];
-        let currentPlayerIndex = 0;
-        let allNumbersSelected = false;
-        let roundCount = 1;
-        let numPlayers = 5;
-        let reverseModeActive = false;
-        let normalRoundsBeforeReverse = Math.floor(Math.random() * 2) + 3;
-        let reverseRoundCount = 0;
-        let historyStack = [];
-        let winStreak = {};
-        let loseStreak = {};
-        let roundHistory = []; // NEW: Array to store completed round results
-        let eliminatedPlayers = []; // Global array to track eliminated players
-
-        function setNormalBackground() {
-            document.body.className = 'normal-mode';
-        }
-
-        function setReverseBackground() {
-            document.body.className = 'reverse-mode';
-        }
-        function checkReverseMode() {
-            const modeStatus = document.getElementById('mode-status');
-            if (players.length > 2) { 
-                if (reverseModeActive) {
-                    reverseModeActive = false;
-                    reverseRoundCount = 0;
-                    normalRoundsBeforeReverse = Math.floor(Math.random() * 2) + 3;
-                    modeStatus.innerHTML = "";
-                } else if (roundCount % normalRoundsBeforeReverse === 0 && reverseRoundCount === 0) {
-                    reverseModeActive = true;
-                    reverseRoundCount = 1;
-                    showReverseModePopup();
-                    modeStatus.innerHTML = "⚡ Reverse Mode Active!";
-                }
-            } else {
-                reverseModeActive = false;
-                modeStatus.innerHTML = ""; 
-            }
-        }
-        function undoMove() {
-            if (historyStack.length === 0) {
-                alert("⚠️ Nothing to undo!");
-                return;
-            }
-
-            let lastState = historyStack.pop();
-
-            players = JSON.parse(JSON.stringify(lastState.playersState));
-            currentPlayerIndex = lastState.currentPlayerIndex;
-            roundCount = lastState.roundCount;
-            allNumbersSelected = lastState.allNumbersSelected;
-            winStreak = JSON.parse(JSON.stringify(lastState.winStreakState)); 
-            loseStreak = JSON.parse(JSON.stringify(lastState.loseStreakState));
-            eliminatedPlayers = JSON.parse(JSON.stringify(lastState.eliminatedPlayersState));
-            roundHistory = JSON.parse(JSON.stringify(lastState.roundHistoryState));
-
-            
-            if (historyStack.length === 0) {
-                document.getElementById('undo-btn').style.display = 'none';
-            }
-
-            document.getElementById('result').style.display = 'none';
-            updateEliminatedTable(); 
-            renderGame();
-        }
-
-        function showReverseModePopup() {
-            let popup = document.getElementById('reverse-mode-popup');
-            setReverseBackground();
-            
-            document.body.classList.add("reverse-flash");
-            
-            popup.style.display = "block";
-            setTimeout(() => {
-                popup.style.display = "none";
-                document.body.classList.remove("reverse-flash"); // Remove flash effect
-                setNormalBackground();
-            }, 3000);
-        }
-        
-        function generatePlayerInputs() {
-            const playerInputsDiv = document.getElementById('playerInputs');
-            playerInputsDiv.innerHTML = ''; 
-            numPlayers = document.getElementById('numPlayers').value;
-
-            for (let i = 1; i <= numPlayers; i++) {
-                const inputDiv = document.createElement('div');
-                inputDiv.classList.add('player-name');
-                inputDiv.innerHTML = ` 
-                    <label for="player${i}">Player ${i} Name:</label>
-                    <input type="text" id="player${i}" placeholder="Enter Player ${i} Name">
-                `;
-                playerInputsDiv.appendChild(inputDiv);
-            }
-        }
-
-        document.getElementById('numPlayers').addEventListener('change', generatePlayerInputs);
-        generatePlayerInputs(); 
-
-        function startGame() {
-            players = [];
-            const playerNames = new Set();
-            let duplicateFound = false;
-
-            for (let i = 1; i <= numPlayers; i++) {
-                const playerName = document.getElementById(`player${i}`).value.trim();
-                
-                if (playerName) {
-                    if (playerNames.has(playerName)) {
-                        duplicateFound = true;
-                        break;
-                    }
-                    playerNames.add(playerName);
-
-                    players.push({ 
-                        id: i, 
-                        name: playerName, 
-                        score: 0, 
-                        selectedNumber: null, 
-                        wins: 0, 
-                        losses: 0 
-                    });
-                }
-            }
-
-            if (duplicateFound) {
-                alert('⚠️ Please enter unique names for all players.');
-                return;
-            }
-
-            players.forEach(player => {
-                winStreak[player.name] = 0;
-                loseStreak[player.name] = 0;
-            });
-
-            if (players.length < 2) {
-                alert('Please enter at least 2 players');
-                return;
-            }
-
-            document.getElementById('playerSetup').style.display = 'none';
-            renderGame();
-        }
-
-        function renderGame() {
-            const gameDiv = document.getElementById('game');
-            gameDiv.innerHTML = '';
-
-            const currentPlayer = players[currentPlayerIndex];
-            const playerDiv = document.createElement('div');
-            playerDiv.classList.add('player');
-            playerDiv.innerHTML = `<h2>${currentPlayer.name}'s Turn</h2>`;
-            for (let i = 0; i <= 100; i++) {
-                const box = document.createElement('div');
-                box.classList.add('box');
-                box.textContent = i;
-                box.onclick = () => selectNumber(i);
-                
-                // Highlight selected number if it was selected in the current turn before undo
-                if (players.some(p => p.selectedNumber === i)) {
-                    // This logic is complex for partial undo, keeping it simple for now
-                    // You might want to grey out numbers that have ALREADY been picked by ANY player
-                }
-
-                playerDiv.appendChild(box);
-            }
-
-            gameDiv.appendChild(playerDiv);
-            renderScoreboard();
-        }
-
-        function renderScoreboard() {
-            const scoreboardDiv = document.getElementById('scoreboard');
-            scoreboardDiv.innerHTML = `<h2>Scoreboard (Round ${roundCount})</h2>`;
-
-            players.forEach(player => {
-                const scoreDiv = document.createElement('div');
-                scoreDiv.textContent = `${player.name}: ${player.score}`;
-                scoreboardDiv.appendChild(scoreDiv);
-            });
-        }
-
-        function selectNumber(number) {
-            if (allNumbersSelected) return;
-            const currentPlayer = players[currentPlayerIndex];
-            
-            // Push current state before making the move
-            historyStack.push({
-                playersState: JSON.parse(JSON.stringify(players)), 
-                currentPlayerIndex: currentPlayerIndex,
-                roundCount: roundCount,
-                allNumbersSelected: allNumbersSelected,
-                winStreakState: JSON.parse(JSON.stringify(winStreak)), 
-                loseStreakState: JSON.parse(JSON.stringify(loseStreak)),
-                eliminatedPlayersState: JSON.parse(JSON.stringify(eliminatedPlayers)),
-                roundHistoryState: JSON.parse(JSON.stringify(roundHistory))
-            });
-
-            currentPlayer.selectedNumber = number;
-
-            document.getElementById('undo-btn').style.display = 'inline-block';
-
-            currentPlayerIndex++;
-            if (currentPlayerIndex >= players.length) {
-                allNumbersSelected = true;
-                showResultButton();
-            } else {
-                renderGame();
-            }
-        }
-
-        function showResultButton() {
-            const resultDiv = document.getElementById('result');
-            resultDiv.style.display = 'block';
-            resultDiv.innerHTML = `
-                <button onclick="showResults()">Show Results</button>
-            `;
-        }
-        
-
-        function showResults() {
-            const selectedNumbers = players.map(p => p.selectedNumber);
-            const average = selectedNumbers.reduce((sum, num) => sum + num, 0) / players.length;
-            const Answer = Math.round(average * 0.8);
-            let winners = [];
-            let sameNumberCounts = {};
-            let rulesApplied = [];
-            let scoreChanges = [];
-            let bestDifference = reverseModeActive ? -Infinity : Infinity;
-            if (reverseModeActive) {
-                rulesApplied.push("⚠️ <strong>Reverse Mode:</strong> <span class='highlight-red'>Farthest number from the answer wins this round!</span>");
-            }
-
-            // Count occurrences of selected numbers
-            selectedNumbers.forEach(num => {
-                sameNumberCounts[num] = (sameNumberCounts[num] || 0) + 1;
-            });
-            
-            // Find closest players to the Answer
-            players.forEach(player => {
-                const diff = Math.abs(player.selectedNumber - Answer);
-                
-                if (reverseModeActive) { 
-                    if (diff > bestDifference) {
-                        bestDifference = diff;
-                        winners = [player];
-                    } else if (diff === bestDifference) {
-                        winners.push(player);
-                    }
-                } else { 
-                    if (diff < bestDifference) {
-                        bestDifference = diff;
-                        winners = [player];
-                    } else if (diff === bestDifference) {
-                        winners.push(player);
-                    }
-                }
-            });
-            let penaltyMultiplier = 1; 
-
-            // Store player data before score changes for history
-            const currentPlayersSnapshot = players.map(p => ({ 
-                ...p, 
-                // Deep copy wins/losses at this moment
-                winsBefore: p.wins, 
-                lossesBefore: p.losses 
-            })); 
-
-            // --- APPLY RULES BASED ON PLAYER COUNT ---
-            if (players.length === 2) {
-                const playerWithZero = players.find(p => p.selectedNumber === 0);
-                const playerWithHundred = players.find(p => p.selectedNumber === 100);
-
-                if (playerWithZero && playerWithHundred) {
-                    winners = [playerWithHundred];
-                    rulesApplied.push("🏆 <strong>Rule (2 Players):</strong> <span class='highlight-green'>100 wins automatically (0 vs 100)</span>.");
-                    // No score change applied here, applied below in winners loop.
-                } else if (winners.some(player => player.selectedNumber === Answer)) {
-                    penaltyMultiplier = 2;
-                    rulesApplied.push("⚠️ <strong>Rule (2 Players):</strong> <span class='highlight-yellow'>Exact match → Loser penalty doubled.</span>");
-                }
-            }
-
-            // Update streaks
-            players.forEach(player => {
-                if (winners.includes(player)) {
-                    winStreak[player.name]++;
-                    loseStreak[player.name] = 0; 
-                } else {
-                    winStreak[player.name] = 0;
-                    loseStreak[player.name] += 1; 
-                }
-            });
-
-            if (players.length <= 3) {
-                if (winners.some(player => player.selectedNumber === Answer)) {
-                    penaltyMultiplier = 2;
-                    rulesApplied.push("⚠️ <strong>Rule (3 Players):</strong> <span class='highlight-yellow'>Exact match → Loser penalty doubled.</span>");
-                }
-            }
-            
-            let duplicateWinnerPenaltyApplied = false;
-            let playersPenalizedForDuplicate = [];
-
-            if (players.length <= 4) {
-                Object.keys(sameNumberCounts).forEach(num => {
-                    if (sameNumberCounts[num] > 1) {
-                        let playersWithDuplicate = players.filter(p => p.selectedNumber == num);
-                        let anyWinner = playersWithDuplicate.some(p => winners.includes(p));
-
-                        if (anyWinner) {
-                            playersPenalizedForDuplicate.push(...playersWithDuplicate);
-                            duplicateWinnerPenaltyApplied = true;
-                        }
-                    }
-                });
-            }
-
-            // Apply +1 to winners (Only non-duplicate winners get +1 here)
-            winners.forEach(winner => {
-                let isPenalized = playersPenalizedForDuplicate.includes(winner);
-                if (!isPenalized) {
-                    winner.score += 1;
-                    winner.wins += 1;
-                    scoreChanges.push(`✅ <span class='highlight-green'>${winner.name} gained 1 point (Closest to Answer)</span>`);
-                }
-            });
-
-            // Apply -2 point penalty to duplicate winners
-            if (duplicateWinnerPenaltyApplied) {
-                rulesApplied.push("🚫 <strong>Rule (4 Players):</strong> <span class='highlight-red'>Duplicate number winner → -2 points penalty.</span>");
-                playersPenalizedForDuplicate.forEach(player => {
-                    if (winners.includes(player)) { // Only if they were a winner
-                        player.score -= 2;
-                        player.wins += 1; // Count as win but negative points
-                        scoreChanges.push(`❌ <span class='highlight-red'>${player.name} lost 2 point (Duplicate Winner Rule)</span>`);
-                    }
-                });
-            }
-            
-
-            // Apply penalties to losers
-            players.forEach(player => {
-                if (!winners.includes(player) && player.selectedNumber !== null) {
-                    let penalty = 1; // Default normal penalty
-                    let penaltyText = "";
-
-                    if (penaltyMultiplier === 2) { 
-                        penalty = 2;
-                        penaltyText = " (Exact Match Double Penalty)";
-                    }
-
-                    if (players.length === 2 && loseStreak[player.name] > 2) {
-                         penalty = Math.pow(2, loseStreak[player.name] - 3) * 2; 
-                         penaltyText = " (Lose Streak Compounding Penalty)";
-                    }
-                    
-                    player.score -= penalty;
-                    player.losses += 1;
-
-                    scoreChanges.push(`⚠ <span class='highlight-yellow'>${player.name} lost ${penalty} point(s)${penaltyText}</span>`);
-                }
-            });
-
-            // Store player scores from the moment of calculation (before potential elimination)
-            let roundEndScores = players.map(p => ({ 
-                name: p.name, 
-                score: p.score 
-            }));
-
-
-            // --- NEW: History Storage ---
-            const winnerNames = winners.map(w => w.name);
-            const finalScoreChanges = scoreChanges.map(change => {
-                // Keep only the player name and the change description (without HTML tags)
-                let text = change.replace(/<[^>]+>/g, '').trim();
-                let match = text.match(/^(.*?) (gained|lost) (.*)/);
-                if(match) {
-                    return { name: match[1], change: (match[2] === 'gained' ? '+' : '-') + match[3].split('point')[0].trim() };
-                }
-                return { name: text.split(':')[0], change: "" }; // Fallback
-            });
-
-            let currentPlayersHistoryData = currentPlayersSnapshot.map(p => {
-                let scoreInfo = finalScoreChanges.find(c => c.name === p.name);
-                let scoreChange = scoreInfo ? scoreInfo.change : '±0';
-
-                // Check for current elimination status before filtering
-                let isEliminatedInThisRound = false;
-                if (roundEndScores.find(rs => rs.name === p.name).score <= -10) {
-                     isEliminatedInThisRound = true;
-                }
-
-                return {
-                    name: p.name,
-                    selectedNumber: p.selectedNumber,
-                    finalScore: roundEndScores.find(rs => rs.name === p.name).score,
-                    scoreChange: scoreChange,
-                    eliminated: isEliminatedInThisRound ? true : false,
-                };
-            });
-            
-            const currentRoundData = {
-                round: roundCount,
-                answer: Answer.toFixed(2),
-                isReverseMode: reverseModeActive,
-                winners: winnerNames,
-                rules: rulesApplied.map(rule => rule.replace(/<[^>]+>/g, '')), 
-                players: currentPlayersHistoryData
-            };
-            roundHistory.push(currentRoundData);
-            // --- END History Storage ---
-
-            // Track and Remove eliminated players
-            currentPlayersSnapshot.forEach(player => {
-                if (roundEndScores.find(rs => rs.name === player.name).score <= -10) {
-                    // Check if already eliminated (shouldn't happen, but good practice)
-                    if(!eliminatedPlayers.some(ep => ep.name === player.name)) {
-                        // Use the final wins/losses which were updated above
-                        const eliminatedFinalState = players.find(p => p.name === player.name);
-                        
-                        eliminatedPlayers.push({
-                            name: player.name,
-                            roundEliminated: roundCount,
-                            wins: eliminatedFinalState.wins,
-                            losses: eliminatedFinalState.losses
-                        });
-                        showEliminationPopup(player.name); 
-                    }
-                }
-            });
-
-            players = players.filter(player => player.score > -10);
-            
-            if (players.length <= 1) {
-                showFinalResults();
-                return;
-            }
-
-            // Update UI with new scoreboard
-            const resultDiv = document.getElementById('result');
-            resultDiv.innerHTML = `
-                <div class="result-box">
-                    <h2><strong>Answer:</strong> <span class="highlight-blue">${Answer.toFixed(2)}</span></h2>
-                    <div class="rules-box">
-                        ${rulesApplied.length ?
-                        rulesApplied.map(rule => `<p>${rule}</p>`).join('') : `<p>No special rule applied.</p>`}
-                    </div>
-
-                    <p><strong>🏆 Winners:</strong> <span class="highlight-green">${winners.map(w => w.name).join(', ')}</span></p>
-
-                    <h3><ul class="selected-numbers">
-                        ${currentPlayersSnapshot.map(p => `<li><strong>${p.name}:</strong> ${p.selectedNumber}</li>`).join('')}
-                    </ul></h3>
-
-                    <p><strong>Score Changes:</strong></p>
-                    <ul class="score-changes">
-                        ${scoreChanges.map(change => `<li>${change}</li>`).join('')}
-                    </ul>
-
-                    ${eliminatedPlayers.length > 0 ?
-                    `
-                        <div class="eliminated-box">
-                            <h3>❌ Eliminated Players</h3>
-                            <ul>
-                                ${eliminatedPlayers.map(ep => `
-                                <li>
-                                    <strong>${ep.name}</strong> (Round ${ep.roundEliminated}) <br>
-                                </li>
-                                `).join('')}
-                            </ul>
-                        </div>
-                    ` : ''}
-
-                    <button class="next-btn" onclick="nextRound()">→ Next Round</button>
-                </div>
-            `;
-            updateEliminatedTable(); // Update the sidebar table
-            renderScoreboard();
-        }
-
-        function showEliminationPopup(playerName) {
-            if (players.length <= 1) return;
-            let funnyAchievements = [
-                "Aukaat Dikha Di Bhai Saab!",
-                "Popat Ho Gaya!",
-                "Moye Moye Moment!",
-                "Galti Se Mistake Ho Gaya!",
-                "Confidence Tha Par Zyada Ho Gaya!",
-                "Beta Tumse Na Ho Payega!",
-                "Mere baski nahi ye game!",
-                "late ho raha he, Me ja raha hu",
-                "System Failure!",
-                "Ghutno se nhi khelna tha!",
-                "Chalo to me chalta hu!"
-            ];
-
-            let randomAchievement = funnyAchievements[Math.floor(Math.random() * funnyAchievements.length)];
-            let message = ` ${playerName}! <br> ${randomAchievement}`;
-
-            let popup = document.getElementById("elimination-popup");
-            popup.innerHTML = `<h2>${message}</h2>`;
-            popup.style.display = "block";
-
-            popup.onclick = function () {
-                popup.style.display = "none";
-            };
-        }
-        function updateEliminatedTable() {
-            const eliminatedBox = document.getElementById("eliminated-box");
-            const eliminatedTable = document.getElementById("eliminated-table").getElementsByTagName("tbody")[0];
-
-            if (eliminatedPlayers.length > 0) {
-                eliminatedBox.style.display = "block"; 
-                eliminatedBox.style.opacity = "0"; 
-                setTimeout(() => {
-                    eliminatedBox.style.opacity = "1"; 
-                    eliminatedBox.style.transform = "scale(1)";
-                }, 100); 
-            } else {
-                eliminatedBox.style.display = "none";
-            }
-
-            eliminatedTable.innerHTML = ""; 
-
-            eliminatedPlayers.forEach(player => {
-                let row = eliminatedTable.insertRow();
-                row.innerHTML = `
-                    <td>${player.name}</td>
-                    <td>${player.roundEliminated}</td>
-                    <td>${player.wins}</td>
-                    <td>${player.losses}</td>
-                `;
-            });
-        }
-
-        function nextRound() {
-            currentPlayerIndex = 0;
-            allNumbersSelected = false;
-            players.forEach(player => player.selectedNumber = null);
-            roundCount++; 
-            checkReverseMode();
-            document.getElementById('result').style.display = 'none';
-            document.getElementById('history-btn').style.display = 'inline-block'; // Show history button after first round
-            renderGame();
-        }
-
-        function showFinalResults() {
-            // Check if there is exactly one winner left
-            if (players.length !== 1) {
-                // This case should ideally not happen if elimination logic is perfect, 
-                // but handles a scenario where all players are eliminated simultaneously.
-                // Or if the last remaining player somehow has score <= -10 (which is filtered out)
-                alert("Game ended, but winner could not be determined. Restarting.");
-                restartGame();
-                return;
-            }
-
-            const winner = players[0]; // The only player remaining is the winner
-            const overlay = document.getElementById('winner-overlay');
-            const winnerText = document.getElementById('winner-text');
-            const winnerBadge = document.getElementById('winner-badge');
-            const eliminatedPlayersDiv = document.getElementById('eliminated-players');
-            
-            const winnerAchievements = [
-                { title: "🏆 KING OF MIND", emoji: "👑" },
-                { title: "🔥 Unstoppable Champion", emoji: "🔥" },
-                { title: "🎯 Master of Mind Games", emoji: "🎯" },
-                { title: "⚡ Lightning Fast Thinker", emoji: "⚡" },
-                { title: "🤖 AI-Level Genius", emoji: "🤖" },
-                { title: "🎯 Precision King", emoji: "🎯" },
-                { title: "🔮 Future Predictor", emoji: "🔮" },
-                { title: "💡 Big Brain Time", emoji: "💡" },
-                { title: "😂 Apun hi j BHAGVAN he", emoji: "😂" },
-                { title: "😏 Sneaky Mastermind", emoji: "😏" }
-            ];
-            const eliminatedAchievements = [
-                { title: "👻 Aapse Nahi Hoga", emoji: "👻" },
-                { title: "😂 The Joker", emoji: "😂" },
-                { title: "🚀 Shuru Hote hi Khatam", emoji: "🚀" },
-                { title: "🎯 King of Bad Luck", emoji: "🎯" },
-                { title: "🕵️‍♂️ Mysterious Player", emoji: "🕵️‍♂️" },
-                { title: "🧠 Dimag se Khelna he Ghutno se Nahi", emoji: "🧠" },
-                { title: "😂 Sunday Aana Mast Nah Dhoh ke", emoji: "😂" },
-                { title: "🐒 Bandar Kya Jane Adrak ka Swad", emoji: "🐒" },
-                { title: "😭 Ajeeb bezzati hai yaar!", emoji: "😭" },
-                { title: "😂 Confidence tha par zyada ho gaya!", emoji: "😂" }
-
-            ];
-            let randomWinnerBadge = winnerAchievements[Math.floor(Math.random() * winnerAchievements.length)];
-            winnerBadge.innerHTML = `${randomWinnerBadge.emoji} <b>${randomWinnerBadge.title}</b>`;
-            
-            winnerText.innerHTML = `KING OF MIND is <span class="glow">${winner.name}</span>!`;
-            
-            // Only list players who were eliminated due to score <= -10
-            let eliminatedHTML = "<h2>Eliminated Players (By Score)</h2><ul>";
-            if (eliminatedPlayers.length === 0) {
-                 eliminatedHTML += "<li>No players were eliminated during the game.</li>";
-            } else {
-                eliminatedPlayers.forEach(player => {
-                    let randomEliminatedBadge = eliminatedAchievements[Math.floor(Math.random() * eliminatedAchievements.length)];
-                    // UPDATED: Added Wins and Losses count
-                    eliminatedHTML += `<li><strong>${player.name}</strong> - Round ${player.roundEliminated} <br> (Wins: <span class='highlight-green'>${player.wins}</span>, Losses: <span class='highlight-red'>${player.losses}</span>) (${randomEliminatedBadge.emoji} ${randomEliminatedBadge.title})</li>`;
-                });
-            }
-            eliminatedHTML += "</ul>";
-
-            eliminatedPlayersDiv.innerHTML = eliminatedHTML;
-            overlay.classList.add('show');
-
-            for (let i = 0; i < 50; i++) {
-                let confetti = document.createElement("div");
-                confetti.classList.add("confetti");
-                confetti.style.left = Math.random() * 100 + "vw";
-                confetti.style.animationDuration = (Math.random() * 3 + 2) + "s";
-                document.body.appendChild(confetti);
-            }
-        }
-
-
-        function restartGame() {
-            location.reload();
-        }
-
-        // --- NEW HISTORY FUNCTIONS ---
-
-        function showHistory() {
-            const historyList = document.getElementById('history-list');
-            const historyModal = document.getElementById('history-modal');
-            historyList.innerHTML = '';
-
-            // History is displayed from latest to oldest
-            const reversedHistory = [...roundHistory].reverse(); 
-
-            if (reversedHistory.length === 0) {
-                historyList.innerHTML = '<p>No rounds have been completed yet.</p>';
-            } else {
-                reversedHistory.forEach(round => {
-                    let playerList = round.players.map(p => {
-                        let scoreText = p.scoreChange; 
-                        let colorClass = 'highlight-yellow'; 
-                        let eliminatedBadge = '';
-
-                        if (scoreText.includes('+')) {
-                             colorClass = 'highlight-green';
-                        } else if (scoreText.includes('-')) {
-                             colorClass = 'highlight-red';
-                        }
-                        
-                        // Check if player was eliminated in this round
-                        if (p.eliminated) {
-                            eliminatedBadge = ' ❌ <span class="highlight-red">Eliminated!</span>';
-                        }
-                        
-                        // New logic: Only show score change if it's not "±0"
-                        let changeDisplay = scoreText === '±0' ? '' : `(Change: <span class="${colorClass}">${scoreText.split('point')[0].trim()}</span>)`;
-
-
-                        return `<li><strong>${p.name}:</strong> ${p.selectedNumber} (Score: ${p.finalScore}) ${changeDisplay} ${eliminatedBadge}</li>`;
-                    }).join('');
-                    
-                    const reverseText = round.isReverseMode ? ' (REVERSE MODE)' : '';
-                    const winnerText = round.winners.length > 0 ? `<p><strong>Winner(s):</strong> <span class="highlight-green">${round.winners.join(', ')}</span></p>` : `<p><strong>Winner(s):</strong> <span class="highlight-yellow">No Clear Winner</span></p>`;
-
-                    historyList.innerHTML += `
-                        <div class="history-round">
-                            <h3>Round ${round.round} ${reverseText}</h3>
-                            <p><strong>Answer:</strong> <span class="highlight-blue">${round.answer}</span></p>
-                            ${winnerText}
-                            <h4>Player Selections:</h4>
-                            <ul>${playerList}</ul>
-                        </div>
-                    `;
-                });
-            }
-
-            historyModal.style.display = 'block';
-        }
-
-        function closeHistoryModal() {
-            document.getElementById('history-modal').style.display = 'none';
-        }
-
-    </script>
+<div class="KG">By Krunal Goswami</div>
+<h1>KING OF MIND</h1>
+
+<section id="s-load" class="glass">Connecting...</section>
+
+<section id="s-setup" class="glass hidden">
+  <h2>⚙️ Firebase setup baki hai</h2>
+  <p>Is file mein <b>FIREBASE_CONFIG</b> ki jagah apna config paste karo.</p>
+</section>
+
+<section id="s-name" class="glass hidden">
+  <h2>Apna naam likho</h2>
+  <input id="name" maxlength="14" placeholder="Your name" autocomplete="off">
+  <button id="nameBtn">Aage badho →</button>
+</section>
+
+<section id="s-home" class="hidden">
+  <div class="glass">
+    <h2>Room Join karo</h2>
+    <input id="joinCode" inputmode="numeric" maxlength="4" placeholder="4 digit room code" autocomplete="off">
+    <button id="joinBtn">Join Room</button>
+  </div>
+  <div class="glass">
+    <h2>Naya Room banao</h2>
+    <label>Kitne minus points pe elimination?
+      <select id="limit"><option value="5">-5</option><option value="10" selected>-10</option><option value="15">-15</option><option value="20">-20</option></select></label>
+    <label>Ek round kitne second ka?
+      <select id="duration"><option>15</option><option>30</option><option selected>45</option><option>60</option><option>90</option><option>120</option></select></label>
+    <button id="createBtn">Create Room</button>
+  </div>
+  <button id="renameBtn" class="dark">Naam badlo</button>
+</section>
+
+<section id="s-lobby" class="hidden">
+  <div class="glass">
+    <div>Room Code</div><div id="lobbyCode" class="code"></div>
+    <button id="shareBtn" class="dark">🔗 Invite link share karo</button>
+    <div id="lobbySettings"></div>
+  </div>
+  <div class="glass"><h2 id="lobbyCount"></h2><div id="lobbyList"></div></div>
+  <div id="lobbyHint"></div>
+  <button id="readyBtn"></button>
+  <button id="startBtn">▶ Start Game</button>
+  <button class="dark leaveBtn">Leave Room</button>
+</section>
+
+<section id="s-game" class="hidden">
+  <div class="glass"><h2 id="roundTitle"></h2><div id="scores"></div></div>
+  <div id="modeStatus" class="yellow"></div>
+  <div id="playArea">
+    <div id="timer"></div>
+    <div class="glass"><h2 id="pickCount"></h2><div id="status"></div></div>
+    <div id="myStatus" class="glass"></div>
+    <div id="grid"></div>
+    <button id="revealBtn">⚡ Show Result Now</button>
+  </div>
+  <div id="resultArea" class="glass"></div>
+  <div id="outBox" class="glass"></div>
+  <button id="historyBtn">🕒 History</button>
+  <button class="dark leaveBtn">Leave Room</button>
+  <div id="confirmBar" class="hidden"><button id="confirmBtn"></button></div>
+</section>
+
+<details class="glass">
+  <summary><b>Game Rules</b></summary>
+  <p>0 se 100 ke beech number chuno. Sabke average × 0.8 = Answer.</p>
+  <p>Answer ke sabse paas wale ko +1, baaki sabko -1. Rules round mein bache players ke hisaab se lagte hain.</p>
+  <p><b>4 ya kam:</b> same number wale jeete to unko +1 ki jagah -1.</p>
+  <p><b>3 ya kam:</b> jeetne wale ka number Answer ke barabar ho to haarne walon ko -2.</p>
+  <p><b>2 players:</b> 0 vs 100 mein 100 wala jeetta hai. Lagaataar 3 haar par -2, phir -4, -8...</p>
+  <p><b>Reverse Mode</b> (2 se zyada players): Answer se sabse door wala jeetta hai.</p>
+  <p>Time khatam hone tak Confirm nahi kiya to random number. Lagaataar 2 round offline = eliminate.</p>
+</details>
+
+<div id="winner" class="overlay hidden"></div>
+<div id="historyBox" class="overlay hidden"><div class="glass"><button id="closeHistory" class="dark">✕ Close</button><h2>Game History</h2><div id="historyList"></div></div></div>
+<div id="popup" class="popup hidden"></div>
+<div id="toast" class="hidden"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+/* ===== Apna Firebase config yahan paste karo ===== */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBGI8G8-5Pl1bneXEIo7w_x1nTgZTtr0Rk",
+  authDomain: "king-of-mind-6c697.firebaseapp.com",
+  databaseURL: "https://king-of-mind-6c697-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "king-of-mind-6c697",
+  appId: "1:924151739623:web:eb55710ccbcc218e4a5e42"
+};
+/* ================================================= */
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const signed = n => (n > 0 ? '+' : '') + n;
+
+const OUT_LINES = ["Aukaat Dikha Di Bhai Saab!","Popat Ho Gaya!","Moye Moye Moment!","Galti Se Mistake Ho Gaya!","Confidence Tha Par Zyada Ho Gaya!","Beta Tumse Na Ho Payega!","Mere baski nahi ye game!","late ho raha he, Me ja raha hu","System Failure!","Ghutno se nhi khelna tha!","Chalo to me chalta hu!"];
+const WIN_BADGES = ["👑 KING OF MIND","🔥 Unstoppable Champion","🎯 Master of Mind Games","⚡ Lightning Fast Thinker","🤖 AI-Level Genius","🎯 Precision King","🔮 Future Predictor","💡 Big Brain Time","😂 Apun hi j BHAGVAN he","😏 Sneaky Mastermind"];
+const OUT_BADGES = ["👻 Aapse Nahi Hoga","😂 The Joker","🚀 Shuru Hote hi Khatam","🎯 King of Bad Luck","🕵️ Mysterious Player","🧠 Dimag se Khelna he Ghutno se Nahi","😂 Sunday Aana Mast Nah Dhoh ke","🐒 Bandar Kya Jane Adrak ka Swad","😭 Ajeeb bezzati hai yaar!","😂 Confidence tha par zyada ho gaya!"];
+
+/* ---------- Game rules (players = round mein bache hue) ---------- */
+function scoreRound(list, reverse) {
+  const count = list.length;
+  const answer = Math.round(list.reduce((s, p) => s + p.n, 0) / count * 0.8);
+  const diff = p => Math.abs(p.n - answer);
+  const best = (reverse ? Math.max : Math.min)(...list.map(diff));
+  let winners = list.filter(p => diff(p) === best);
+  const rules = [];
+  if (reverse) rules.push("⚠️ Reverse Mode: Answer se sabse door wala jeeta.");
+  if (count === 2 && list.some(p => p.n === 0) && list.some(p => p.n === 100)) {
+    winners = list.filter(p => p.n === 100);
+    rules.push("🏆 2 Players: 0 vs 100, 100 wala jeeta.");
+  }
+  const exact = count <= 3 && winners.some(p => p.n === answer);
+  if (exact) rules.push("🎯 Exact match: haarne walon ko -2.");
+  let duplicate = false;
+  const out = list.map(p => {
+    const won = winners.includes(p);
+    const streak = won ? 0 : (p.streak || 0) + 1;
+    let delta;
+    if (won) {
+      const same = count <= 4 && list.filter(q => q.n === p.n).length > 1;
+      if (same) duplicate = true;
+      delta = same ? -1 : 1;
+    } else {
+      delta = exact ? -2 : -1;
+      if (count === 2 && streak > 2) {
+        delta = -Math.pow(2, streak - 3) * 2;
+        rules.push(`📉 ${p.name}: lagaataar ${streak} haar, ${delta} points.`);
+      }
+    }
+    return { id: p.id, won, delta, streak };
+  });
+  if (duplicate) rules.push("🚫 Same number wale winners ko +1 nahi, -1.");
+  return { answer, rows: out, rules };
+}
+
+/* ---------- State ---------- */
+let db, uid, myName = '', code = null, R = null, roomRef = null;
+let offset = 0, connected = false, selected = null, gridKey = '', seenResult = '', seenReverse = '';
+let hostGoneSince = 0, busy = false, wakeLock = null;
+
+const now = () => Date.now() + offset;
+const meta = () => R.meta;
+const all = () => Object.entries(R.players || {}).filter(([, p]) => p.name).map(([id, p]) => ({ id, ...p })).sort((a, b) => a.joined - b.joined || a.id.localeCompare(b.id));
+const alive = () => all().filter(p => p.inGame && !p.out);
+const me = () => (R.players || {})[uid];
+const isHost = () => R && R.meta.host === uid;
+const roundTag = () => meta().game + '-' + meta().round;
+const hasLocked = id => (R.locked || {})[id] === roundTag();
+
+function show(screen) {
+  ['load','setup','name','home','lobby','game'].forEach(s => $('s-' + s).classList.toggle('hidden', s !== screen));
+}
+let toastTimer;
+function toast(msg) {
+  $('toast').textContent = msg; $('toast').classList.remove('hidden');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').classList.add('hidden'), 3500);
+}
+function popup(html, ms) {
+  $('popup').innerHTML = html; $('popup').classList.remove('hidden');
+  clearTimeout(popup.t); popup.t = setTimeout(() => $('popup').classList.add('hidden'), ms);
+}
+const guard = fn => async (...a) => {
+  try { await fn(...a); } catch (e) { console.error(e); toast('❌ ' + e.message); }
+};
+const store = {
+  get: k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } },
+  set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }
+};
+
+/* ---------- Room ---------- */
+async function createRoom() {
+  for (let i = 0; i < 30; i++) {
+    const c = String(1000 + Math.floor(Math.random() * 9000));
+    const old = (await db.ref('rooms/' + c).once('value')).val();
+    if (old && old.meta && old.meta.created > now() - 43200000) continue;
+    await db.ref('rooms/' + c).set({
+      meta: { host: uid, created: now(), phase: 'lobby', round: 0, game: 0, limit: +$('limit').value, duration: +$('duration').value, reverse: false },
+      players: { [uid]: { name: myName, joined: now(), ready: true, online: true } }
+    });
+    return enter(c);
+  }
+  toast('Room code nahi mila, dobara try karo.');
+}
+
+async function joinRoom(c) {
+  if (!/^\d{4}$/.test(c)) return toast('4 digit code likho.');
+  const room = (await db.ref('rooms/' + c).once('value')).val();
+  if (!room || !room.meta) return toast('Ye room nahi mila.');
+  const players = room.players || {};
+  const mine = db.ref(`rooms/${c}/players/${uid}`);
+  if (players[uid] && players[uid].name) {
+    await mine.update({ online: true });          // wapas aaya player
+  } else {
+    if (room.meta.phase !== 'lobby') return toast('Is room mein game chal raha hai. Khatam hone do.');
+    if (Object.values(players).some(p => p.name && p.name.toLowerCase() === myName.toLowerCase()))
+      return toast('Ye naam room mein pehle se hai. Naam badlo.');
+    await mine.set({ name: myName, joined: now(), ready: true, online: true });
+  }
+  enter(c);
+}
+
+function enter(c) {
+  code = c; store.set('kom_room', c);
+  history.replaceState(null, '', '?room=' + c);
+  roomRef = db.ref('rooms/' + c);
+  roomRef.on('value', snap => {
+    R = snap.val();
+    if (!R || !R.meta || !me()) return exit('Room band ho gaya.');
+    if (connected && me().online === false) goOnline();
+    render();
+  });
+  goOnline();
+}
+
+function goOnline() {
+  if (!code) return;
+  const r = db.ref(`rooms/${code}/players/${uid}/online`);
+  r.onDisconnect().set(false).then(() => r.set(true));
+}
+
+function exit(msg) {
+  if (roomRef) roomRef.off();
+  code = R = roomRef = null; gridKey = seenResult = seenReverse = '';
+  document.body.className = '';
+  ['winner','historyBox','popup','confirmBar'].forEach(i => $(i).classList.add('hidden'));
+  clearConfetti();
+  store.set('kom_room', '');
+  history.replaceState(null, '', location.pathname);
+  show('home');
+  if (msg) toast(msg);
+}
+
+async function leaveRoom() {
+  if (!confirm('Room chhodna hai?')) return;
+  const ref = roomRef, phase = meta().phase;
+  const next = all().find(p => p.id !== uid && p.online);
+  const mine = ref.child('players/' + uid);
+  const wasHost = isHost();
+  ref.off(); roomRef = null;
+  await mine.child('online').onDisconnect().cancel();
+  if (wasHost && next) await ref.child('meta/host').set(next.id);
+  if (phase === 'lobby') await mine.remove(); else await mine.update({ online: false });
+  exit();
+}
+
+/* ---------- Host actions ---------- */
+function startBlocker() {
+  const online = all().filter(p => p.online);
+  if (online.length < 2) return 'Kam se kam 2 players chahiye.';
+  if (online.some(p => p.id !== meta().host && !p.ready)) return 'Sabke Ready hone ka wait...';
+  return '';
+}
+
+async function startGame() {
+  if (!isHost() || startBlocker()) return;
+  const t = now();
+  const up = { 'meta/phase': 'playing', 'meta/round': 1, 'meta/game': t, 'meta/deadline': t + meta().duration * 1000,
+    'meta/reverse': false, 'meta/revEvery': 3 + Math.floor(Math.random() * 2), locked: null, last: null, history: null };
+  all().forEach(p => {
+    const k = `players/${p.id}/`;
+    Object.assign(up, { [k+'inGame']: !!p.online, [k+'score']: 0, [k+'wins']: 0, [k+'losses']: 0, [k+'streak']: 0, [k+'missed']: 0, [k+'out']: null });
+  });
+  await roomRef.update(up);
+}
+
+async function endRound() {
+  if (!isHost() || meta().phase !== 'playing') return;
+  await roomRef.update({ 'meta/phase': 'calculating' });
+}
+
+async function calculate() {
+  const m = meta(), tag = roundTag(), list = alive();
+  const input = await Promise.all(list.map(async p => {
+    const d = (await db.ref(`picks/${code}/${p.id}`).once('value')).val();
+    const ok = d && d.tag === tag && Number.isInteger(d.n) && d.n >= 0 && d.n <= 100;
+    return { id: p.id, name: p.name, streak: p.streak, n: ok ? d.n : Math.floor(Math.random() * 101), random: !ok };
+  }));
+  if (!R || !isHost() || meta().phase !== 'calculating' || roundTag() !== tag) return;
+  const res = scoreRound(input, !!m.reverse);
+  const up = {};
+  const rows = res.rows.map((r, i) => {
+    const p = list[i], x = input[i];
+    const score = p.score + r.delta;
+    const missed = (!p.online && x.random) ? (p.missed || 0) + 1 : 0;
+    const reason = score <= -m.limit ? 'score' : missed >= 2 ? 'offline' : '';
+    const wins = p.wins + (r.won ? 1 : 0), losses = p.losses + (r.won ? 0 : 1);
+    const k = `players/${p.id}/`;
+    Object.assign(up, { [k+'score']: score, [k+'wins']: wins, [k+'losses']: losses, [k+'streak']: r.streak, [k+'missed']: missed });
+    if (reason) up[k+'out'] = { round: m.round, reason, wins, losses, line: pick(OUT_LINES), badge: pick(OUT_BADGES) };
+    return { id: p.id, name: p.name, n: x.n, random: x.random, won: r.won, delta: r.delta, score, out: reason };
+  });
+  const last = { tag, round: m.round, answer: res.answer, reverse: !!m.reverse, rules: res.rules, rows };
+  const left = rows.filter(r => !r.out);
+  if (left.length <= 1) {
+    const top = Math.max(...rows.map(r => r.score));
+    last.champions = (left.length ? left : rows.filter(r => r.score === top)).map(r => r.name);
+    last.badge = pick(WIN_BADGES);
+  }
+  up['meta/phase'] = left.length <= 1 ? 'over' : 'result';
+  up.last = last;
+  up['history/r' + m.round] = last;
+  await roomRef.update(up);
+}
+
+async function nextRound() {
+  if (!isHost() || meta().phase !== 'result') return;
+  const m = meta(), round = m.round + 1;
+  let reverse = false, every = m.revEvery;
+  if (alive().length > 2) {
+    if (m.reverse) every = 3 + Math.floor(Math.random() * 2);
+    else reverse = round % every === 0;
+  }
+  await roomRef.update({ 'meta/phase': 'playing', 'meta/round': round, 'meta/reverse': reverse, 'meta/revEvery': every,
+    'meta/deadline': now() + m.duration * 1000, locked: null });
+}
+
+async function backToLobby() {
+  if (!isHost()) return;
+  const up = { 'meta/phase': 'lobby', 'meta/round': 0, 'meta/reverse': false, locked: null, last: null, history: null };
+  Object.entries(R.players || {}).forEach(([id, p]) => {
+    if (!p.online || !p.name) up['players/' + id] = null;
+    else Object.assign(up, { [`players/${id}/ready`]: true, [`players/${id}/inGame`]: false, [`players/${id}/out`]: null });
+  });
+  await roomRef.update(up);
+}
+
+async function confirmPick() {
+  if (selected === null || meta().phase !== 'playing' || now() > meta().deadline) return;
+  const n = selected, tag = roundTag(), c = code;
+  $('confirmBar').classList.add('hidden');
+  await db.ref(`picks/${c}/${uid}`).set({ tag, n });
+  await db.ref(`rooms/${c}/locked/${uid}`).set(tag);
+  toast(`✅ ${n} lock ho gaya`);
+}
+
+/* Har 300ms: timer, auto result, naya host */
+function tick() {
+  if (!R || !code) return;
+  const m = meta();
+  if (m.phase === 'playing') {
+    const left = Math.max(0, Math.ceil((m.deadline - now()) / 1000));
+    $('timer').textContent = '⏱ ' + left;
+    $('timer').className = left <= 10 ? 'red' : '';
+    if (!left) $('confirmBar').classList.add('hidden');
+  }
+  if (!connected) return;
+  const host = (R.players || {})[m.host];
+  if (!host || !host.online) {
+    hostGoneSince = hostGoneSince || Date.now();
+    const first = all().find(p => p.online);
+    if (Date.now() - hostGoneSince > 6000 && first && first.id === uid) {
+      hostGoneSince = 0;
+      roomRef.child('meta/host').set(uid).catch(console.error);
+    }
+    return;
+  }
+  hostGoneSince = 0;
+  if (!isHost() || busy) return;
+  let job = null;
+  if (m.phase === 'playing' && now() > m.deadline + 1200) job = endRound;
+  else if (m.phase === 'calculating') job = calculate;
+  if (job) { busy = true; guard(job)().finally(() => busy = false); }
+}
+
+/* ---------- Screen ---------- */
+function render() {
+  const m = meta();
+  if (m.phase === 'lobby') return renderLobby();
+  show('game');
+  $('winner').classList.toggle('hidden', m.phase !== 'over');
+  const playing = m.phase === 'playing' || m.phase === 'calculating';
+  const mine = me(), canPlay = mine.inGame && !mine.out;
+
+  $('roundTitle').textContent = `Room ${code} · Round ${m.round} · Out at -${m.limit}`;
+  $('scores').innerHTML = alive().sort((a, b) => b.score - a.score).map(p =>
+    `<div class="row"><span>${p.online ? '🟢' : '📴'} ${esc(p.name)}${p.id === uid ? ' (you)' : ''}${p.id === m.host ? ' 👑' : ''}</span><b>${p.score}</b></div>`).join('');
+
+  const reverse = playing && m.reverse;
+  document.body.className = reverse ? 'reverse-mode' : '';
+  $('modeStatus').textContent = reverse ? '⚡ Reverse Mode Active! Sabse door wala jeetega' : '';
+  if (reverse && seenReverse !== roundTag()) { seenReverse = roundTag(); popup('⚠️ REVERSE MODE ACTIVATED ⚠️', 2500); }
+
+  $('playArea').classList.toggle('hidden', !playing);
+  $('resultArea').classList.toggle('hidden', playing || !R.last);
+  if (playing) renderPlay(canPlay); else { $('confirmBar').classList.add('hidden'); if (R.last) renderResult(); }
+
+  const gone = all().filter(p => p.out).sort((a, b) => a.out.round - b.out.round);
+  $('outBox').classList.toggle('hidden', !gone.length);
+  $('outBox').innerHTML = `<h2>❌ Eliminated</h2><table><tr><th>Player</th><th>Round</th><th>Wins</th><th>Losses</th></tr>${gone.map(p =>
+    `<tr><td>${esc(p.name)}</td><td>${p.out.round}</td><td>${p.out.wins}</td><td>${p.out.losses}</td></tr>`).join('')}</table>`;
+}
+
+function renderLobby() {
+  show('lobby');
+  ['winner','confirmBar'].forEach(i => $(i).classList.add('hidden'));
+  clearConfetti();
+  document.body.className = '';
+  const m = meta(), list = all();
+  $('lobbyCode').textContent = code;
+  $('lobbySettings').textContent = `Elimination: -${m.limit} · Round: ${m.duration} sec`;
+  $('lobbyCount').textContent = `Players (${list.length})`;
+  $('lobbyList').innerHTML = list.map(p => {
+    const state = !p.online ? '<span>📴 Offline</span>' : p.id === m.host ? '<span class="yellow">👑 Host</span>'
+      : p.ready ? '<span class="green">✅ Ready</span>' : '<span class="red">❌ Not Ready</span>';
+    return `<div class="row"><span>${esc(p.name)}${p.id === uid ? ' (you)' : ''}</span>${state}</div>`;
+  }).join('');
+  $('readyBtn').classList.toggle('hidden', isHost());
+  $('readyBtn').textContent = me().ready ? '✅ Ready (dabao: Not Ready)' : '❌ Not Ready (dabao: Ready)';
+  $('startBtn').classList.toggle('hidden', !isHost());
+  $('startBtn').disabled = !!startBlocker();
+  $('lobbyHint').textContent = isHost() ? startBlocker() : 'Host ke Start karne ka wait karo...';
+}
+
+function renderPlay(canPlay) {
+  const m = meta(), list = alive(), locked = hasLocked(uid), open = m.phase === 'playing';
+  const online = list.filter(p => p.online);
+  $('pickCount').textContent = `Selected: ${list.filter(p => hasLocked(p.id)).length} / ${list.length}`;
+  $('status').innerHTML = list.map(p => `<div class="row"><span>${esc(p.name)}</span>${
+    hasLocked(p.id) ? '<span class="green">✅ Ho gaya</span>' : p.online ? '<span class="yellow">⏳ Baki</span>' : '<span>📴 Offline</span>'}</div>`).join('');
+
+  if (gridKey !== roundTag()) {
+    gridKey = roundTag(); selected = null;
+    $('popup').classList.add('hidden');
+    $('grid').innerHTML = '';
+    for (let i = 0; i <= 100; i++) {
+      const b = document.createElement('div');
+      b.className = 'box'; b.textContent = i;
+      b.onclick = () => {
+        selected = i;
+        [...$('grid').children].forEach((x, j) => x.classList.toggle('sel', j === i));
+        $('confirmBtn').textContent = `Confirm ${i} ✔`;
+        $('confirmBar').classList.remove('hidden');
+      };
+      $('grid').appendChild(b);
+    }
+  }
+  const choosing = canPlay && !locked && open;
+  $('grid').classList.toggle('hidden', !choosing);
+  $('confirmBar').classList.toggle('hidden', !choosing || selected === null);
+  $('myStatus').textContent = !open ? 'Result ban raha hai...' : !canPlay ? '👀 Aap is game se bahar ho, bas dekh sakte ho.'
+    : locked ? `🔒 Aapka number ${selected === null ? '' : selected + ' '}lock ho gaya.` : 'Number chuno, phir Confirm dabao.';
+  $('revealBtn').classList.toggle('hidden', !(open && isHost() && online.every(p => hasLocked(p.id)) && online.length));
+}
+
+function renderResult() {
+  const L = R.last, over = meta().phase === 'over';
+  const rows = L.rows.map(r => `<div class="row"><span>${esc(r.name)}: <b>${r.n}</b>${r.random ? ' 🎲' : ''}${
+    r.out ? ` <span class="red">Eliminated${r.out === 'offline' ? ' (offline)' : ''}</span>` : ''}</span>
+    <span class="${r.delta > 0 ? 'green' : 'red'}">${signed(r.delta)} → ${r.score}</span></div>`).join('');
+  $('resultArea').innerHTML = `<h2>Answer: <span class="blue">${L.answer}</span></h2>
+    ${(L.rules || []).map(x => `<p class="yellow">${esc(x)}</p>`).join('')}
+    <p>🏆 Winners: <span class="green">${L.rows.filter(r => r.won).map(r => esc(r.name)).join(', ')}</span></p>
+    ${rows}<p><small>🎲 = time pe select nahi kiya, random number</small></p>
+    ${over ? '' : isHost() ? '<button id="nextBtn">→ Next Round</button>' : '<p>Host ke Next Round ka wait...</p>'}`;
+  if ($('nextBtn')) $('nextBtn').onclick = guard(nextRound);
+
+  if (seenResult !== L.tag) {
+    seenResult = L.tag;
+    const gone = L.rows.filter(r => r.out);
+    if (gone.length && !over) popup(gone.map(r => `${esc(r.name)}!<br>${esc(R.players[r.id] && R.players[r.id].out ? R.players[r.id].out.line : '')}`).join('<hr>'), 4000);
+    window.scrollTo(0, 0);
+  }
+  if (over) renderWinner(L);
+}
+
+function clearConfetti() { document.querySelectorAll('.confetti').forEach(c => c.remove()); }
+
+function renderWinner(L) {
+  const gone = all().filter(p => p.out);
+  $('winner').innerHTML = `<h2>${L.champions.length > 1 ? 'Joint Winners' : 'KING OF MIND is'}</h2>
+    <h1 class="glow">${L.champions.map(esc).join(' & ')}</h1><div style="font-size:4rem">🏆</div><h2>${esc(L.badge)}</h2>
+    <div class="glass"><h2>Eliminated Players</h2>${gone.map(p => `<div class="row"><span><b>${esc(p.name)}</b> · Round ${p.out.round}
+      (W ${p.out.wins} / L ${p.out.losses})<br>${esc(p.out.badge)}</span></div>`).join('') || 'Koi nahi'}</div>
+    <button id="finalHistory">🕒 Game History</button>
+    ${isHost() ? '<button id="againBtn">🔁 Restart Game</button>' : '<p>Host restart karega to lobby khulegi.</p>'}`;
+  $('finalHistory').onclick = showHistory;
+  if ($('againBtn')) $('againBtn').onclick = guard(backToLobby);
+  if (!document.querySelector('.confetti')) for (let i = 0; i < 50; i++) {
+    const c = document.createElement('div');
+    c.className = 'confetti';
+    c.style.left = Math.random() * 100 + 'vw';
+    c.style.animationDuration = (Math.random() * 3 + 2) + 's';
+    document.body.appendChild(c);
+  }
+}
+
+function showHistory() {
+  const rounds = Object.values((R && R.history) || {}).sort((a, b) => b.round - a.round);
+  $('historyList').innerHTML = rounds.map(h => `<div class="glass"><h2>Round ${h.round}${h.reverse ? ' (REVERSE)' : ''}</h2>
+    <p>Answer: <span class="blue">${h.answer}</span></p>
+    ${h.rows.map(r => `<div class="row"><span>${esc(r.name)}: <b>${r.n}</b>${r.random ? ' 🎲' : ''}${r.won ? ' 🏆' : ''}${r.out ? ' ❌' : ''}</span>
+      <span>${signed(r.delta)} → ${r.score}</span></div>`).join('')}</div>`).join('') || '<p>Abhi koi round khatam nahi hua.</p>';
+  $('historyBox').classList.remove('hidden');
+}
+
+/* ---------- Buttons ---------- */
+function saveName() {
+  const v = $('name').value.trim();
+  if (!v) return toast('Naam likho.');
+  myName = v; store.set('kom_name', v); show('home');
+}
+$('nameBtn').onclick = saveName;
+$('name').onkeydown = e => { if (e.key === 'Enter') saveName(); };
+$('renameBtn').onclick = () => show('name');
+$('createBtn').onclick = guard(createRoom);
+$('joinBtn').onclick = guard(() => joinRoom($('joinCode').value.trim()));
+$('readyBtn').onclick = guard(() => roomRef.child(`players/${uid}/ready`).set(!me().ready));
+$('startBtn').onclick = guard(startGame);
+$('confirmBtn').onclick = guard(confirmPick);
+$('revealBtn').onclick = guard(endRound);
+$('historyBtn').onclick = showHistory;
+$('closeHistory').onclick = () => $('historyBox').classList.add('hidden');
+$('popup').onclick = () => $('popup').classList.add('hidden');
+document.querySelectorAll('.leaveBtn').forEach(b => b.onclick = guard(leaveRoom));
+$('shareBtn').onclick = async () => {
+  const url = location.origin + location.pathname + '?room=' + code;
+  try {
+    if (navigator.share) await navigator.share({ title: 'KING OF MIND', text: 'Room code ' + code, url });
+    else { await navigator.clipboard.writeText(url); toast('Link copy ho gaya'); }
+  } catch (e) { if (e.name !== 'AbortError') toast(url); }
+};
+
+/* Screen band na ho, warna phone offline ho jata hai */
+async function keepAwake() {
+  try { if (navigator.wakeLock && document.visibilityState === 'visible') wakeLock = await navigator.wakeLock.request('screen'); } catch (e) {}
+}
+document.addEventListener('visibilitychange', keepAwake);
+document.addEventListener('click', () => { if (!wakeLock || wakeLock.released) keepAwake(); });
+
+/* ---------- Start ---------- */
+guard(async () => {
+  if (FIREBASE_CONFIG.apiKey === 'PASTE_HERE') return show('setup');
+  firebase.initializeApp(FIREBASE_CONFIG);
+  db = firebase.database();
+  db.ref('.info/serverTimeOffset').on('value', s => offset = s.val() || 0);
+  db.ref('.info/connected').on('value', s => {
+    connected = !!s.val();
+    if (connected) goOnline(); else if (code) toast('📡 Internet connection toot gaya...');
+  });
+  let started = false;
+  firebase.auth().onAuthStateChanged(async user => {
+    if (!user || started) return;
+    started = true; uid = user.uid;
+    const invite = new URLSearchParams(location.search).get('room') || '';
+    $('joinCode').value = invite;
+    myName = store.get('kom_name'); $('name').value = myName;
+    // Refresh ke baad seedha wapas room mein
+    if (invite && myName && invite === store.get('kom_room')) {
+      const old = (await db.ref(`rooms/${invite}/players/${uid}`).once('value')).val();
+      if (old && old.name) return joinRoom(invite);
+    }
+    show('name');
+  });
+  await firebase.auth().signInAnonymously();
+  setInterval(tick, 300);
+})();
+</script>
 </body>
 </html>
