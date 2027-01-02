@@ -858,12 +858,48 @@ html[data-theme="dark"]{color-scheme:dark;--bg:#0b0f17;--sidebar:#080b12;--card:
     </div>
     <h3 style="font-size:.85rem;margin-bottom:8px">Master Scripts</h3>
     <div style="background:#f1f5f9;padding:14px;border-radius:12px;margin-bottom:14px">
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px">
-        <input type="text" id="setScriptName" placeholder="Script (e.g. NIFTY)">
-        <input type="number" id="setMultiplier" placeholder="Multiplier (e.g. 50)" step="any" oninput="testScriptCalc()">
+      <div class="form-grid" style="gap:8px;margin-bottom:8px">
+        <div>
+          <label>Script</label>
+          <input type="text" id="setScriptName" placeholder="e.g. NIFTY" oninput="calcMasterFromTrade()">
+        </div>
+        <div>
+          <label>Side</label>
+          <select id="setSide" onchange="calcMasterFromTrade()">
+            <option value="BUY">BUY</option>
+            <option value="SELL">SELL</option>
+          </select>
+        </div>
+        <div>
+          <label>Open Price</label>
+          <input type="number" id="setOpenP" step="any" inputmode="decimal" placeholder="e.g. 24100" oninput="calcMasterFromTrade()">
+        </div>
+        <div>
+          <label>Close Price</label>
+          <input type="number" id="setCloseP" step="any" inputmode="decimal" placeholder="e.g. 24120" oninput="calcMasterFromTrade()">
+        </div>
+        <div>
+          <label>Lot</label>
+          <input type="number" id="setLot" step="any" inputmode="decimal" value="1" oninput="calcMasterFromTrade()">
+        </div>
+        <div>
+          <label>Broker PnL</label>
+          <input type="number" id="setBrokerPnl" step="any" inputmode="decimal" placeholder="e.g. 1000 or -500" oninput="calcMasterFromTrade()">
+        </div>
+        <div class="span2">
+          <label>Multiplier (Auto or Manual)</label>
+          <input type="number" id="setMultiplier" placeholder="Multiplier (e.g. 50)" step="any" oninput="masterManual=true;testScriptCalc()">
+        </div>
+        <div class="span2 chips">
+          <button type="button" class="chip" onclick="setMasterMulti(1)">1</button>
+          <button type="button" class="chip" onclick="setMasterMulti(10)">10</button>
+          <button type="button" class="chip" onclick="setMasterMulti(100)">100</button>
+          <button type="button" class="chip" onclick="setMasterMulti(1000)">1000</button>
+          <button type="button" class="chip" onclick="setMasterMulti(100000)">100000</button>
+        </div>
       </div>
       <div id="testResult" style="font-size:.75rem;color:var(--primary);margin-bottom:8px;font-weight:700"></div>
-      <button class="btn btn-primary" style="width:100%" onclick="saveScriptToMaster()">Save / Update Script</button>
+      <button type="button" class="btn btn-primary" style="width:100%" onclick="saveScriptToMaster()">Save / Update Script</button>
     </div>
     <div style="max-height:220px;overflow-y:auto;border:1px solid #eee;border-radius:8px">
       <table style="min-width:0"><thead><tr><th>Script</th><th>Multiplier</th><th style="text-align:center">Action</th></tr></thead><tbody id="masterScriptList"></tbody></table>
@@ -1831,6 +1867,8 @@ function openSettings() {
   $('setTz').innerHTML = opts; $('setBrokerTz').innerHTML = opts;
   $('setTz').value = S.tz; $('setBrokerTz').value = S.brokerTz; $('setCur').value = S.cur;
   renderSettingsAccounts();
+  masterManual = false;
+if ($('setLot')) $('setLot').value = '1';
   renderMasterScripts(); testScriptCalc(); showTzNow(); openModal('settingsModal');
 }
 function showTzNow() { const p = tzParts(Date.now()); $('tzNow').textContent = `Current time in this timezone: ${p.day}/${p.month}/${p.year} ${p.hour}:${p.minute}`; }
@@ -1846,15 +1884,73 @@ function renderMasterScripts() {
       <button onclick="deleteMaster('${esc(s)}')" style="color:var(--danger);background:none;border:none;cursor:pointer">Delete</button></td></tr>`).join('');
   renderSymbolChips();
 }
-function saveScriptToMaster() {
-  const name = $('setScriptName').value.toUpperCase().trim(), multi = parseFloat($('setMultiplier').value);
-  if (!name || !(multi > 0)) return toast('Enter script name and multiplier', 'err');
-  scriptConfig[name] = multi; saveLS('tj_scripts', scriptConfig); renderMasterScripts();
-  $('setScriptName').value = ''; $('setMultiplier').value = ''; testScriptCalc();
+let masterManual = false;
+
+function setMasterMulti(v) {
+  masterManual = true;
+  $('setMultiplier').value = v;
+  testScriptCalc();
 }
-function deleteMaster(s) { if (confirm('Delete ' + s + '?')) { delete scriptConfig[s]; saveLS('tj_scripts', scriptConfig); renderMasterScripts(); } }
-function editMaster(s) { $('setScriptName').value = s; $('setMultiplier').value = scriptConfig[s]; testScriptCalc(); }
-function testScriptCalc() { $('testResult').textContent = `Example: 10 Points x 1 Lot = ${money(10 * (parseFloat($('setMultiplier').value) || 0))}`; }
+
+function calcMasterFromTrade() {
+  const side = $('setSide')?.value || 'BUY';
+  const op = parseFloat($('setOpenP')?.value);
+  const cp = parseFloat($('setCloseP')?.value);
+  const lot = parseFloat($('setLot')?.value);
+  const broker = parseFloat($('setBrokerPnl')?.value);
+
+  const ready = op > 0 && cp > 0 && lot > 0;
+  const points = ready ? (side === 'BUY' ? cp - op : op - cp) : 0;
+
+  if (!masterManual && ready && points !== 0 && !isNaN(broker) && broker !== 0) {
+    const autoMulti = +(Math.abs(broker) / (Math.abs(points) * lot)).toFixed(6);
+    if (autoMulti > 0) $('setMultiplier').value = autoMulti;
+  }
+  testScriptCalc();
+}
+
+function saveScriptToMaster() {
+  const name = $('setScriptName').value.toUpperCase().trim();
+  const multi = parseFloat($('setMultiplier').value);
+  if (!name || !(multi > 0)) return toast('Enter script name and valid multiplier', 'err');
+  scriptConfig[name] = multi;
+  saveLS('tj_scripts', scriptConfig);
+  renderMasterScripts();
+  $('setScriptName').value = '';
+  $('setOpenP').value = '';
+  $('setCloseP').value = '';
+  $('setBrokerPnl').value = '';
+  $('setLot').value = '1';
+  $('setMultiplier').value = '';
+  masterManual = false;
+  testScriptCalc();
+  toast(`${name} saved (${multi}) ✓`);
+}
+
+function editMaster(s) {
+  masterManual = true;
+  $('setScriptName').value = s;
+  $('setMultiplier').value = scriptConfig[s];
+  testScriptCalc();
+}
+
+function testScriptCalc() {
+  const multi = parseFloat($('setMultiplier').value) || 0;
+  const side = $('setSide')?.value || 'BUY';
+  const op = parseFloat($('setOpenP')?.value);
+  const cp = parseFloat($('setCloseP')?.value);
+  const lot = parseFloat($('setLot')?.value) || 1;
+  const broker = parseFloat($('setBrokerPnl')?.value);
+
+  if (op > 0 && cp > 0 && lot > 0) {
+    const pts = side === 'BUY' ? cp - op : op - cp;
+    const calc = pts * lot * multi;
+    const diffTxt = !isNaN(broker) ? ` | Broker: ${money(broker)}` : '';
+    $('testResult').textContent = `Points: ${+pts.toFixed(5)} | Calc PnL: ${money(calc)}${diffTxt}`;
+  } else {
+    $('testResult').textContent = `Example: 10 Points x 1 Lot = ${money(10 * multi)}`;
+  }
+}
 
 /* =====================================================================
    IMPORT / EXPORT
@@ -2024,7 +2120,7 @@ function startSync() {
           if (gone || known[id] === stable(data.v)) return;
           known[id] = stable(data.v); changed = true;
           if (id === 'config') config = Object.assign({ target: 5000 }, data.v);
-          if (id === 'settings') S = Object.assign(defaultSettings(), data.v);
+          if (id === 'settings') { S = Object.assign(defaultSettings(), data.v); if (data.v && 'funded' in data.v) S.funded = !!data.v.funded; }
           if (id === 'scripts') scriptConfig = data.v;
           return;
         }
@@ -2488,38 +2584,7 @@ function askName(msg, now) {
   if (name && accounts.some(a => a.name.toLowerCase() === name.toLowerCase() && a.name !== now)) { toast('This account name already exists', 'err'); return ''; }
   return name;
 }
-async function addAccount() {
-  if (!appReady) return;
-  const name = askName('New trading account name:', `Account ${accounts.length + 1}`);
-  if (!name) return;
-  const id = 'a' + uid();
-  const meta = udoc().collection('accounts').doc(id).collection('meta');
-  track(meta.doc('scripts').set({ v: clone(scriptConfig) }));          // scripts dobara add na karne pade
-  track(meta.doc('settings').set({ v: { tz: S.tz, brokerTz: S.brokerTz, cur: S.cur } }));
-  accounts.push({ id, name }); saveAccountList();
-  await switchAccount(id);
-}
-function renameAccount() {
-  if (!appReady) return;
-  const name = askName('Account name:', accName());
-  if (!name) return;
-  accounts.find(a => a.id === accId).name = name; saveAccountList(); renderAccounts();
-  if ($('setAccName')) $('setAccName').textContent = name;
-}
-async function deleteAccount() {
-  if (!appReady || accId === 'main') return;
-  if (!navigator.onLine) return toast('Go online to delete an account', 'err');
-  const typed = prompt(`Delete "${accName()}" with ALL its trades, notes and screenshots? This cannot be undone.\nType the account name to confirm:`);
-  if (typed === null) return;
-  if (typed.trim() !== accName()) return toast('Name did not match, nothing was deleted', 'err');
-  appReady = false; unsubs.forEach(u => u()); unsubs = [];
-  try {
-    for (const c of ['trades', 'reviews', 'meta', 'images'])
-      for (const d of (await adoc().collection(c).get()).docs) await d.ref.delete();
-    accounts = accounts.filter(a => a.id !== accId); await listDoc().set({ list: clone(accounts) });
-  } catch (e) { console.error(e); alert('Delete did not finish: ' + (e.code || e.message)); return location.reload(); }
-  await switchAccount('main');
-}
+
 
 /* =====================================================================
    BACKUP REMINDER  (every 7 days)
