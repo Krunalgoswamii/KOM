@@ -350,6 +350,13 @@ html[data-theme="dark"]{color-scheme:dark;--bg:#0b0f17;--sidebar:#080b12;--card:
 .txt-title{display:flex;justify-content:space-between;align-items:center;margin:14px 0 6px}
 .txt-ex{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px;font-size:.72rem;line-height:1.7;overflow-x:auto;white-space:pre;user-select:all}
 .txt-notes{margin:12px 0 0 18px;font-size:.8rem;line-height:1.7;color:var(--text-muted)}
+
+/* ---------- Compact settings ---------- */
+.mini-row{display:flex;gap:10px}
+.mini-row>div:first-child{flex:0 1 150px}
+.mini-row>div:last-child{flex:0 0 80px}
+.mini-row select,.mini-row input{width:100%;padding:6px 8px;font-size:.8rem}
+.open-scripts{width:100%;display:flex;justify-content:space-between;align-items:center;padding:12px 14px}
 </style>
 </head>
 <body>
@@ -406,7 +413,7 @@ html[data-theme="dark"]{color-scheme:dark;--bg:#0b0f17;--sidebar:#080b12;--card:
       <li>Spaces around <b>|</b> are optional</li>
       <li>Date: DD/MM/YY or YYYY-MM-DD, time in 24-hour</li>
       <li>Script left empty is saved as GOLD</li>
-      <li>Times are read in your Broker timezone (<b id="txtTz"></b>)</li>
+      <li>Times are read in your timezone from Settings (<b id="txtTz"></b>)</li>
     </ul>
   </div>
 </div>
@@ -686,7 +693,7 @@ html[data-theme="dark"]{color-scheme:dark;--bg:#0b0f17;--sidebar:#080b12;--card:
 
         <div class="span2">
           <div style="display:flex;gap:10px;align-items:flex-end">
-            <div style="flex:1;min-width:0">
+            <div id="brokerWrap" style="flex:1;min-width:0;display:none">
               <label>Broker PnL (use minus for a loss, e.g. -48.45)</label>
               <input type="number" id="tPnl" step="any" placeholder="Leave empty to auto calculate" oninput="calcLive()" style="width:100%">
             </div>
@@ -835,17 +842,15 @@ html[data-theme="dark"]{color-scheme:dark;--bg:#0b0f17;--sidebar:#080b12;--card:
 
     <div class="form-grid" style="margin-bottom:18px">
       <div class="span2">
-        <label>Display / Entry Timezone</label>
+        <label>Timezone</label>
         <select id="setTz" onchange="saveSettings()"></select>
         <small id="tzNow"></small>
+        <small style="display:block">Used for trade entry and Import TXT.</small>
       </div>
-      <div class="span2">
-        <label>Broker (Import TXT) Timezone</label>
-        <select id="setBrokerTz" onchange="saveSettings()"></select>
-        <small>Times in TXT imports are read in this timezone. Trades are stored in UTC, so changing the timezone does not damage your data.</small>
+      <div class="span2 mini-row">
+        <div><label>Theme</label><select id="setTheme" onchange="setTheme(this.value)"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></div>
+        <div><label>Currency</label><input type="text" id="setCur" maxlength="3" oninput="saveSettings()"></div>
       </div>
-      <div><label>Theme</label><select id="setTheme" onchange="setTheme(this.value)"><option value="auto">Auto (same as phone)</option><option value="light">Light</option><option value="dark">Dark</option></select></div>
-      <div><label>Currency Symbol</label><input type="text" id="setCur" maxlength="3" oninput="saveSettings()"></div>
     </div>
 
     <h3 style="font-size:.85rem;margin-bottom:8px">Trading Accounts</h3>
@@ -856,7 +861,17 @@ html[data-theme="dark"]{color-scheme:dark;--bg:#0b0f17;--sidebar:#080b12;--card:
       </div>
       <div id="setAccList" style="display:flex;flex-direction:column;gap:8px"></div>
     </div>
-    <h3 style="font-size:.85rem;margin-bottom:8px">Master Scripts</h3>
+    <button type="button" class="btn btn-outline open-scripts" onclick="openScripts()"><span>📜 Master Scripts</span><span>›</span></button>
+  </div>
+</div>
+
+<!-- ================= MASTER SCRIPTS ================= -->
+<div id="scriptsModal" class="modal">
+  <div class="modal-content" style="max-width:520px">
+    <div class="modal-head">
+      <h2>📜 Master Scripts</h2>
+      <button type="button" class="btn btn-sm btn-outline" onclick="closeModal('scriptsModal')" title="Close">✕</button>
+    </div>
     <div style="background:#f1f5f9;padding:14px;border-radius:12px;margin-bottom:14px">
       <div class="form-grid" style="gap:8px;margin-bottom:8px">
         <div>
@@ -901,7 +916,7 @@ html[data-theme="dark"]{color-scheme:dark;--bg:#0b0f17;--sidebar:#080b12;--card:
       <div id="testResult" style="font-size:.75rem;color:var(--primary);margin-bottom:8px;font-weight:700"></div>
       <button type="button" class="btn btn-primary" style="width:100%" onclick="saveScriptToMaster()">Save / Update Script</button>
     </div>
-    <div style="max-height:220px;overflow-y:auto;border:1px solid #eee;border-radius:8px">
+    <div style="overflow-x:auto;border:1px solid #eee;border-radius:8px">
       <table style="min-width:0"><thead><tr><th>Script</th><th>Multiplier</th><th style="text-align:center">Action</th></tr></thead><tbody id="masterScriptList"></tbody></table>
     </div>
   </div>
@@ -1658,10 +1673,12 @@ function openScriptBox(edit) {
   if (edit && !scriptConfig[sym]) return toast('Select a saved script first', 'err');
   $('qsName').value = edit ? sym : ''; $('qsName').readOnly = edit;
   $('qsMulti').value = edit ? scriptConfig[sym] : ''; qsManual = edit;
-  $('scriptBox').style.display = 'block'; calcLive();
+  $('scriptBox').style.display = 'block'; syncBrokerBox(); calcLive();
   $(edit ? 'qsMulti' : 'qsName').focus();
 }
-function closeScriptBox() { $('scriptBox').style.display = 'none'; calcLive(); }
+function closeScriptBox() { $('scriptBox').style.display = 'none'; syncBrokerBox(); calcLive(); }
+/* Broker PnL box: sirf New / Edit script ke time, ya jab is trade me pehle se value ho */
+function syncBrokerBox() { $('brokerWrap').style.display = $('scriptBox').style.display !== 'none' || $('tPnl').value !== '' ? 'block' : 'none'; }
 function setQuickMulti(v) { qsManual = true; $('qsMulti').value = v; calcLive(); }
 function scriptPreview() {
   if ($('scriptBox').style.display === 'none') return;
@@ -1726,7 +1743,7 @@ function fillForm(t) {
   $('tOpenPrice').value = t.openPrice ?? ''; $('tClosePrice').value = t.closePrice ?? '';
   $('tOpen').value = tsToInput(t.openTs); $('tClose').value = tsToInput(t.closeTs ?? t.openTs); lastOpenVal = $('tOpen').value;
   $('tReason').value = t.reason || ''; $('tTag').value = t.tag || 'Perfect Entry'; $('tMistakeDetail').value = t.mistakeDetail || '';
-  syncChips(); calcLive();
+  syncBrokerBox(); syncChips(); calcLive();
 }
 function openTradeModal() {
   editId = null; formImages = []; renderThumbs(); setTzLabels(); renderSymbolChips(); renderStratList();
@@ -1802,6 +1819,7 @@ async function saveTrade(close, running = false) {
   else {                                             // next trade: keep symbol/strategy/time, clear the rest
     editId = null; formImages = []; renderThumbs(); renderStratList(); closeScriptBox();
     $('tOpenPrice').value = ''; $('tClosePrice').value = ''; $('tPnl').value = ''; $('tCharges').value = ''; $('tReason').value = ''; $('tMistakeDetail').value = '';
+    syncBrokerBox();
     $('tTag').value = 'Perfect Entry'; $('modalTitle').textContent = titleWithAcc('New Trade');
     syncChips(); calcLive(); toast('Saved ✓ — enter the next trade'); $('tOpenPrice').focus();
   }
@@ -1864,16 +1882,19 @@ function tzList() {
 }
 function openSettings() {
   const opts = tzList().map(z => `<option value="${z}">${z}</option>`).join('');
-  $('setTz').innerHTML = opts; $('setBrokerTz').innerHTML = opts;
-  $('setTz').value = S.tz; $('setBrokerTz').value = S.brokerTz; $('setCur').value = S.cur;
+  $('setTz').innerHTML = opts;
+  $('setTz').value = S.tz; $('setCur').value = S.cur;
   renderSettingsAccounts();
+  showTzNow(); openModal('settingsModal');
+}
+function openScripts() {
   masterManual = false;
-if ($('setLot')) $('setLot').value = '1';
-  renderMasterScripts(); testScriptCalc(); showTzNow(); openModal('settingsModal');
+  $('setLot').value = '1';
+  renderMasterScripts(); testScriptCalc(); openModal('scriptsModal');
 }
 function showTzNow() { const p = tzParts(Date.now()); $('tzNow').textContent = `Current time in this timezone: ${p.day}/${p.month}/${p.year} ${p.hour}:${p.minute}`; }
 function saveSettings() {
-  S.tz = $('setTz').value; S.brokerTz = $('setBrokerTz').value; S.cur = $('setCur').value || '$';
+  S.tz = S.brokerTz = $('setTz').value; S.cur = $('setCur').value || '$';
   persistSettings(); setTzLabels(); showTzNow(); testScriptCalc(); refreshView();
 }
 function renderMasterScripts() {
@@ -1957,7 +1978,7 @@ function testScriptCalc() {
    IMPORT / EXPORT
    ===================================================================== */
 const sig = t => [t.openTs, t.symbol, t.type, t.lot, t.openPrice, t.closePrice].join('|');
-function openTxtImport() { closeSidebar(); $('txtTz').textContent = S.brokerTz; openModal('txtModal'); }
+function openTxtImport() { closeSidebar(); $('txtTz').textContent = S.tz; openModal('txtModal'); }
 async function copyText(id) {
   try { await navigator.clipboard.writeText($(id).textContent); toast('Format copied ✓'); }
   catch { getSelection().selectAllChildren($(id)); toast('Text selected, copy it'); }
@@ -1976,7 +1997,7 @@ function importFromTxt(ev) {
       if (!line.includes('|')) return;
       const p = line.split('|').map(x => x.trim());
       if (/^open\s*time$/i.test(p[0])) return;          // heading line
-      const openTs = parseTimeString(p[0], S.brokerTz), closeTs = parseTimeString(p[1], S.brokerTz);
+      const openTs = parseTimeString(p[0], S.tz), closeTs = parseTimeString(p[1], S.tz);
       const type = (p[2] || '').toUpperCase(), lot = parseFloat(p[3]), op = parseFloat(p[4]), cp = parseFloat(p[5]);
       const symbol = (p[6] || 'GOLD').toUpperCase();
       if (isNaN(openTs) || isNaN(closeTs) || !['BUY', 'SELL'].includes(type) || !(lot > 0) || isNaN(op) || isNaN(cp)) { skip++; return; }
