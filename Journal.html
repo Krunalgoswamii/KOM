@@ -1927,6 +1927,7 @@ function saveScriptToMaster() {
   toast(`${name} saved (${multi}) ✓`);
 }
 
+function deleteMaster(s) { if (confirm('Delete ' + s + '?')) { delete scriptConfig[s]; saveLS('tj_scripts', scriptConfig); renderMasterScripts(); } }
 function editMaster(s) {
   masterManual = true;
   $('setScriptName').value = s;
