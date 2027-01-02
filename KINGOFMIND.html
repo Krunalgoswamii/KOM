@@ -99,6 +99,20 @@ button:hover:enabled{filter:brightness(1.12)}
 .award div:first-child{font-size:2rem}
 .who>b{flex:none}
 .row>span:last-child{white-space:nowrap}
+.row.used-shield,.row.used-double{padding:9px 8px;border-radius:10px;margin:4px 0}
+.row.used-shield{background:linear-gradient(90deg,rgba(0,190,255,.55),rgba(0,90,255,.2))}
+.row.used-double{background:linear-gradient(90deg,rgba(255,140,0,.65),rgba(255,40,80,.2))}
+.row.now{animation:powerGlow .9s infinite alternate}
+@keyframes powerGlow{from{box-shadow:0 0 2px #fff}to{box-shadow:0 0 18px #fff}}
+.tag{font-size:.7rem;font-weight:bold;background:#000a;border-radius:6px;padding:2px 6px;white-space:nowrap}
+.tile.used-shield .av{box-shadow:0 0 0 4px #00beff}.tile.used-double .av{box-shadow:0 0 0 4px #ff8c00}
+#powerBox button{display:inline-block;min-width:130px}
+#shieldBtn{background:linear-gradient(90deg,#0099dd,#2255ee)}
+#doubleBtn{background:linear-gradient(90deg,#ff8c00,#e6294f)}
+#banner{position:fixed;inset:0;z-index:180;pointer-events:none;display:flex;align-items:center;justify-content:center;animation:wash 2s forwards}
+#banner div{background:#000d;border-radius:16px;padding:18px 26px;font-size:1.6rem;font-weight:bold;max-width:88%;border:3px solid #fff;animation:stepIn .4s}
+#banner.shield{background:rgba(0,150,255,.35)}#banner.double{background:rgba(255,110,0,.38)}
+@keyframes wash{0%,75%{opacity:1}100%{opacity:0}}
 </style>
 </head>
 <body>
@@ -148,6 +162,11 @@ button:hover:enabled{filter:brightness(1.12)}
     <div id="lobbySettings"></div>
   </div>
   <div class="glass"><h2 id="lobbyCount"></h2><div id="lobbyList"></div></div>
+  <div id="botBox" class="glass">
+    <b>🤖 Play with Bots</b>
+    <select id="botLevel"><option value="smart">Smart bot</option><option value="easy">Easy bot</option></select>
+    <button id="addBotBtn">+ Add Bot</button><button id="removeBotBtn" class="dark">− Remove Bot</button>
+  </div>
   <div id="lobbyHint"></div>
   <div class="reacts"></div>
   <button id="readyBtn"></button>
@@ -161,6 +180,11 @@ button:hover:enabled{filter:brightness(1.12)}
   <div id="playArea">
     <div id="timer"></div>
     <div class="glass"><h2 id="pickCount"></h2><div id="status"></div></div>
+    <div id="powerBox" class="glass">
+      <b>⚡ Power Card (only one per game)</b><br>
+      <button id="shieldBtn">🛡️ Shield</button><button id="doubleBtn">✖2 Double</button>
+      <div><small>Shield: lose no points this round. Double: win or lose, points ×2.</small></div>
+    </div>
     <div id="myStatus" class="glass"></div>
     <div id="grid"></div>
     <button id="revealBtn">⚡ Show Result Now</button>
@@ -181,6 +205,8 @@ button:hover:enabled{filter:brightness(1.12)}
   <p><b>3 or fewer:</b> if a winner's number equals the answer, losers get -2.</p>
   <p><b>2 players:</b> in 0 vs 100, 100 wins. 3 losses in a row costs -2, then -4, -8...</p>
   <p><b>Reverse Mode</b> (more than 2 players): farthest from the answer wins.</p>
+  <p><b>Power Card</b> (one per player per game, use it before you confirm): <b>Shield</b> means no points lost this round. <b>Double</b> doubles what you win or lose. Everyone sees who used it.</p>
+  <p><b>Bots:</b> the host can add bots in the lobby.</p>
   <p>No confirmed number when time ends means a random number. Offline for 2 rounds in a row means elimination.</p>
 </details>
 
@@ -188,6 +214,7 @@ button:hover:enabled{filter:brightness(1.12)}
 <div id="historyBox" class="overlay hidden"><div class="glass"><button id="closeHistory" class="dark">✕ Close</button><h2>Game History</h2><div id="historyList"></div></div></div>
 <div id="popup" class="popup hidden"></div>
 <canvas id="fx"></canvas>
+<div id="banner" class="hidden"><div></div></div>
 <div id="toast" class="hidden"></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -349,6 +376,7 @@ const SOUND = {
   lose: () => { tone(64, 0, .22, { type: 'sine', vol: .18 }); tone(60, .18, .22, { type: 'sine', vol: .18 }); tone(55, .36, .6, { type: 'sine', vol: .2, slide: -3 }); },
   out: () => { kick(0, .5); noise(0, .5, { from: 3000, to: 150, vol: .2 }); tone(57, .1, .9, { type: 'sawtooth', vol: .07, slide: -24 }); },
   reverse: () => { noise(0, .6, { from: 200, to: 5000 }); [0, .2, .4].forEach(t => tone(50, t, .18, { type: 'sawtooth', vol: .08, slide: 19 })); },
+  power: () => { noise(0, .5, { from: 200, to: 7000, vol: .18 }); [55, 62, 67, 74, 79].forEach((n, i) => tone(n, i * .07, .25, { type: 'sawtooth', vol: .05 })); chord([67, 74, 79], .4, .7, { vol: .09 }); kick(.4, .5); },
   champion: () => {
     [[0, [60, 64, 67]], [.22, [60, 64, 67]], [.44, [60, 64, 67]], [.66, [65, 69, 72]], [1.05, [67, 71, 74]]].forEach(([t, c]) => { chord(c, t, .35, { vol: .09 }); kick(t); });
     chord([72, 76, 79, 84], 1.45, 1.6, { vol: .09 }); kick(1.45, .5); noise(1.45, 1.4, { from: 7000, to: 10000, vol: .1 });
@@ -361,7 +389,7 @@ const FACES = ['🦁','🐯','🦊','🐼','🐵','🐸','🐙','🦄','🐲','�
 const REACTS = ['😂','😎','🔥','😭','🤯','👏','🤡','👑'];
 function av(id) {
   const i = Math.max(0, all().findIndex(p => p.id === id));
-  return `<span class="av" style="background:hsl(${(i * 67 + 200) % 360} 55% 42%)">${FACES[i % FACES.length]}</span>`;
+  return `<span class="av" style="background:hsl(${(i * 67 + 200) % 360} 55% 42%)">${(R.players[id] || {}).bot ? '🤖' : FACES[i % FACES.length]}</span>`;
 }
 let reactSeen = {}, lastReact = 0, lockedSeen = new Set(), fxParts = [], fxRunning = false;
 
@@ -412,6 +440,78 @@ function fireworks(seconds) {
   })();
 }
 
+/* ---------- Power cards ---------- */
+const POWER = { shield: '🛡️ SHIELD', double: '✖2 DOUBLE' };
+const powerOf = id => { const x = (R.power || {})[id]; return x && x.game === meta().game && POWER[x.type] ? x : null; };
+const applyPower = (delta, type) => type === 'double' ? delta * 2 : type === 'shield' ? Math.max(0, delta) : delta;
+let powerSeen = new Set();
+
+function showPowers() {
+  if (R.meta.phase !== 'playing') return;
+  Object.entries(R.power || {}).forEach(([id, x]) => {
+    const key = [x.game, x.round, id].join();
+    if (x.game !== meta().game || x.round !== meta().round || powerSeen.has(key) || !POWER[x.type]) return;
+    powerSeen.add(key);
+    const b = $('banner');
+    b.className = 'hidden'; void b.offsetWidth; b.className = x.type;
+    b.firstChild.innerHTML = `⚡ ${esc((R.players[id] || {}).name || '')} used<br>${POWER[x.type]}!`;
+    clearTimeout(showPowers.t); showPowers.t = setTimeout(() => b.classList.add('hidden'), 2000);
+    SOUND.power();
+  });
+}
+
+async function usePower(type) {
+  if (meta().phase !== 'playing' || now() > meta().deadline || powerOf(uid) || hasLocked(uid)) return;
+  if (!confirm(`Use ${POWER[type]} now? You only get one power card per game.`)) return;
+  if (meta().phase !== 'playing' || now() > meta().deadline) return toast('Too late, time is up.');
+  await roomRef.child('power/' + uid).set({ game: meta().game, round: meta().round, type });
+}
+
+/* ---------- Bots (host ka phone chalata hai) ---------- */
+const BOT_NAMES = ['Max', 'Zara', 'Bruno', 'Pixel', 'Nova', 'Tara', 'Rocky', 'Luna', 'Jojo', 'Chintu'];
+const botDue = {};
+
+async function addBot() {
+  if (!isHost() || meta().phase !== 'lobby') return;
+  const used = all().map(p => p.name.toLowerCase());
+  const name = BOT_NAMES.map(n => 'Bot ' + n).find(n => !used.includes(n.toLowerCase()));
+  if (!name) return toast('Maximum bots added.');
+  await roomRef.child('players/bot' + Date.now()).set({ name, bot: $('botLevel').value, joined: now(), ready: true, online: true });
+}
+async function removeBot() {
+  const bot = all().filter(p => p.bot).pop();
+  if (isHost() && meta().phase === 'lobby' && bot) await roomRef.child('players/' + bot.id).remove();
+}
+
+// Bot sirf pichle rounds dekhta hai, kisi ka abhi wala number nahi
+function botNumber(level) {
+  const between = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  if (level === 'easy') return between(0, 100);
+  const last = R.last, reverse = !!meta().reverse, count = alive().length;
+  if (reverse) return Math.random() < .85 ? between(80, 100) : between(0, 100);
+  if (count === 2) return pick([0, 100, between(0, 3), between(1, 25)]);
+  const guess = last && !last.reverse ? last.answer * .85 : 30;
+  return Math.max(0, Math.min(100, Math.round(guess) + between(-7, 9)));
+}
+
+// Har bot thodi der soch kar "Selected" hota hai, kabhi power bhi use karta hai
+function runBots() {
+  const m = meta(), tag = roundTag();
+  alive().filter(p => p.bot && !hasLocked(p.id)).forEach(p => {
+    const key = code + tag + p.id;
+    if (!botDue[key]) botDue[key] = Date.now() + 2000 + Math.random() * Math.min(9000, m.duration * 500);
+    if (Date.now() < botDue[key]) return;
+    botDue[key] = Infinity;
+    const up = { ['locked/' + p.id]: tag };
+    if (!powerOf(p.id) && m.round > 1) {
+      const danger = p.score <= -m.limit / 2;
+      if (Math.random() < (danger ? .45 : .08))
+        up['power/' + p.id] = { game: m.game, round: m.round, type: danger && Math.random() < .75 ? 'shield' : 'double' };
+    }
+    roomRef.update(up).catch(e => { delete botDue[key]; console.error(e); });
+  });
+}
+
 /* ---------- Room ---------- */
 async function createRoom() {
   for (let i = 0; i < 30; i++) {
@@ -453,6 +553,7 @@ function enter(c) {
     if (!R || !R.meta || !me()) return exit('The room was closed.');
     if (connected && me().online === false) goOnline();
     showReacts();
+    showPowers();
     render();
   });
   goOnline();
@@ -469,7 +570,7 @@ function exit(msg) {
   code = R = roomRef = null; gridKey = seenResult = seenReverse = afterKey = '';
   clearTimeout(revealTimer); lobbySize = 0;
   document.body.className = '';
-  ['winner','historyBox','popup','confirmBar'].forEach(i => $(i).classList.add('hidden'));
+  ['winner','historyBox','popup','confirmBar','banner'].forEach(i => $(i).classList.add('hidden'));
   clearConfetti();
   store.set('kom_room', '');
   history.replaceState(null, '', location.pathname);
@@ -480,7 +581,7 @@ function exit(msg) {
 async function leaveRoom() {
   if (!confirm('Leave this room?')) return;
   const ref = roomRef, phase = meta().phase;
-  const next = all().find(p => p.id !== uid && p.online);
+  const next = all().find(p => p.id !== uid && p.online && !p.bot);
   const mine = ref.child('players/' + uid);
   const wasHost = isHost();
   ref.off(); roomRef = null;
@@ -502,7 +603,7 @@ async function startGame() {
   if (!isHost() || startBlocker()) return;
   const t = now();
   const up = { 'meta/phase': 'playing', 'meta/round': 1, 'meta/game': t, 'meta/deadline': t + meta().duration * 1000,
-    'meta/reverse': false, 'meta/revEvery': 3 + Math.floor(Math.random() * 2), locked: null, last: null, history: null };
+    'meta/reverse': false, 'meta/revEvery': 3 + Math.floor(Math.random() * 2), locked: null, power: null, last: null, history: null };
   all().forEach(p => {
     const k = `players/${p.id}/`;
     Object.assign(up, { [k+'inGame']: !!p.online, [k+'score']: 0, [k+'wins']: 0, [k+'losses']: 0, [k+'streak']: 0, [k+'missed']: 0, [k+'out']: null });
@@ -518,6 +619,7 @@ async function endRound() {
 async function calculate() {
   const m = meta(), tag = roundTag(), list = alive();
   const input = await Promise.all(list.map(async p => {
+    if (p.bot) return { id: p.id, name: p.name, streak: p.streak, n: botNumber(p.bot), random: false };
     const d = (await db.ref(`picks/${code}/${p.id}`).once('value')).val();
     const ok = d && d.tag === tag && Number.isInteger(d.n) && d.n >= 0 && d.n <= 100;
     return { id: p.id, name: p.name, streak: p.streak, n: ok ? d.n : Math.floor(Math.random() * 101), random: !ok };
@@ -527,14 +629,17 @@ async function calculate() {
   const up = {};
   const rows = res.rows.map((r, i) => {
     const p = list[i], x = input[i];
-    const score = p.score + r.delta;
+    const used = powerOf(p.id);
+    const power = used && used.round === m.round ? used.type : '';
+    const delta = applyPower(r.delta, power);
+    const score = p.score + delta;
     const missed = (!p.online && x.random) ? (p.missed || 0) + 1 : 0;
     const reason = score <= -m.limit ? 'score' : missed >= 2 ? 'offline' : '';
     const wins = p.wins + (r.won ? 1 : 0), losses = p.losses + (r.won ? 0 : 1);
     const k = `players/${p.id}/`;
     Object.assign(up, { [k+'score']: score, [k+'wins']: wins, [k+'losses']: losses, [k+'streak']: r.streak, [k+'missed']: missed });
     if (reason) up[k+'out'] = { round: m.round, reason, wins, losses, line: pick(OUT_LINES), badge: pick(OUT_BADGES) };
-    return { id: p.id, name: p.name, n: x.n, random: x.random, won: r.won, delta: r.delta, score, out: reason, why: r.why };
+    return { id: p.id, name: p.name, n: x.n, random: x.random, won: r.won, delta, score, out: reason, why: r.why, power };
   });
   const last = { tag, round: m.round, answer: res.answer, reverse: !!m.reverse, rules: res.rules, rows };
   const left = rows.filter(r => !r.out);
@@ -563,7 +668,7 @@ async function nextRound() {
 
 async function backToLobby() {
   if (!isHost()) return;
-  const up = { 'meta/phase': 'lobby', 'meta/round': 0, 'meta/reverse': false, locked: null, last: null, history: null };
+  const up = { 'meta/phase': 'lobby', 'meta/round': 0, 'meta/reverse': false, locked: null, power: null, last: null, history: null };
   Object.entries(R.players || {}).forEach(([id, p]) => {
     if (!p.online || !p.name) up['players/' + id] = null;
     else Object.assign(up, { [`players/${id}/ready`]: true, [`players/${id}/inGame`]: false, [`players/${id}/out`]: null });
@@ -597,7 +702,7 @@ function tick() {
   const host = (R.players || {})[m.host];
   if (!host || !host.online) {
     hostGoneSince = hostGoneSince || Date.now();
-    const first = all().find(p => p.online);
+    const first = all().find(p => p.online && !p.bot);
     if (Date.now() - hostGoneSince > 6000 && first && first.id === uid) {
       hostGoneSince = 0;
       roomRef.child('meta/host').set(uid).catch(console.error);
@@ -605,7 +710,9 @@ function tick() {
     return;
   }
   hostGoneSince = 0;
-  if (!isHost() || busy) return;
+  if (!isHost()) return;
+  if (m.phase === 'playing' && now() <= m.deadline) runBots();
+  if (busy) return;
   let job = null;
   if (m.phase === 'playing' && now() > m.deadline + 1200) job = endRound;
   else if (m.phase === 'calculating') job = calculate;
@@ -629,8 +736,11 @@ function render() {
   const board = pending
     ? R.last.rows.map(r => ({ ...R.players[r.id], id: r.id, name: r.name, score: r.score - r.delta }))
     : alive();
-  $('scores').innerHTML = board.sort((a, b) => b.score - a.score).map(p =>
-    `<div class="row"><span class="who">${av(p.id)} ${p.online ? '' : '📴 '}${esc(p.name)}${p.id === uid ? ' (you)' : ''}${p.id === m.host ? ' 👑' : ''}</span><b>${p.score}</b></div>`).join('');
+  $('scores').innerHTML = board.sort((a, b) => b.score - a.score).map(p => {
+    const used = powerOf(p.id), x = used && used.round === m.round ? used : null;   // sirf usi round mein
+    return `<div class="row${x ? ' used-' + x.type : ''}${x && playing ? ' now' : ''}"><span class="who">${av(p.id)} <span>${p.online ? '' : '📴 '}${esc(p.name)}${p.id === uid ? ' (you)' : ''}${p.id === m.host ? ' 👑' : ''}${
+      x ? `<br><span class="tag">⚡ POWER USED: ${POWER[x.type]}</span>` : ''}</span></span><b>${p.score}</b></div>`;
+  }).join('');
 
   const reverse = playing && m.reverse;
   document.body.className = reverse ? 'reverse-mode' : '';
@@ -661,9 +771,11 @@ function renderLobby() {
   $('lobbyCount').textContent = `Players (${list.length})`;
   $('lobbyList').innerHTML = list.map(p => {
     const state = !p.online ? '<span>📴 Offline</span>' : p.id === m.host ? '<span class="yellow">👑 Host</span>'
-      : p.ready ? '<span class="green">✅ Ready</span>' : '<span class="red">❌ Not Ready</span>';
+      : p.bot ? `<span class="blue">🤖 ${p.bot === 'easy' ? 'Easy' : 'Smart'}</span>` : p.ready ? '<span class="green">✅ Ready</span>' : '<span class="red">❌ Not Ready</span>';
     return `<div class="row"><span class="who">${av(p.id)} ${esc(p.name)}${p.id === uid ? ' (you)' : ''}</span>${state}</div>`;
   }).join('');
+  $('botBox').classList.toggle('hidden', !isHost());
+  $('removeBotBtn').disabled = !list.some(p => p.bot);
   $('readyBtn').classList.toggle('hidden', isHost());
   $('readyBtn').textContent = me().ready ? '✅ Ready (tap for Not Ready)' : '❌ Not Ready (tap for Ready)';
   $('startBtn').classList.toggle('hidden', !isHost());
@@ -680,7 +792,8 @@ function renderPlay(canPlay) {
     const done = hasLocked(p.id), key = roundTag() + p.id;
     const isNew = done && !lockedSeen.has(key);
     if (isNew) { lockedSeen.add(key); if (p.id !== uid) fresh = true; }
-    return `<div class="tile${done ? '' : ' wait'}${isNew ? ' pop' : ''}">${av(p.id)}<div>${esc(p.name)}</div>${
+    const x = powerOf(p.id), active = x && x.round === m.round ? ' used-' + x.type : '';
+    return `<div class="tile${done ? '' : ' wait'}${isNew ? ' pop' : ''}${active}">${av(p.id)}<div>${esc(p.name)}</div>${
       done ? '<i class="green">✅ Selected</i>' : p.online ? '<i class="yellow">⏳ Waiting</i>' : '<i>📴 Offline</i>'}</div>`;
   }).join('');
   if (fresh) SOUND.pop();
@@ -704,6 +817,7 @@ function renderPlay(canPlay) {
     }
   }
   const choosing = canPlay && !locked && open;
+  $('powerBox').classList.toggle('hidden', !choosing || !!powerOf(uid));
   $('grid').classList.toggle('hidden', !choosing);
   $('confirmBar').classList.toggle('hidden', !choosing || selected === null);
   $('myStatus').textContent = !open ? 'Calculating result...' : !canPlay ? '👀 You are out of this game. You can watch.'
@@ -764,7 +878,7 @@ function startReveal() {
     const gone = L.rows.filter(r => r.out);
     const over = meta().phase === 'over';
     if (over) return SOUND.champion();
-    if (mine) (mine.delta > 0 ? SOUND.win : SOUND.lose)();
+    if (mine) (mine.delta > 0 ? SOUND.win : mine.delta < 0 ? SOUND.lose : SOUND.lock)();
     if (mine && mine.delta > 0) fireworks(1);
     if (gone.length) setTimeout(() => {
       SOUND.out();
@@ -781,7 +895,8 @@ function renderResult() {
   afterKey = key;
   const changes = L.rows.map(r => `<div class="change">
     <div><b>${esc(r.name)}</b><span>Score: ${r.score - r.delta} → <b>${r.score}</b></span></div>
-    <small><span class="${r.delta > 0 ? 'green' : 'red'}">${r.delta > 0 ? 'Gained' : 'Lost'} ${points(r.delta)}</span> · ${esc(r.why || '')}</small>
+    <small><span class="${r.delta > 0 ? 'green' : r.delta ? 'red' : 'blue'}">${r.delta > 0 ? 'Gained ' + points(r.delta) : r.delta ? 'Lost ' + points(r.delta) : 'No points lost'}</span> · ${esc(r.why || '')}</small>
+    ${r.power ? `<small class="yellow">⚡ ${POWER[r.power]} used</small>` : ''}
     ${r.out ? `<small class="red">❌ Eliminated${r.out === 'offline' ? ' (offline)' : ''}</small>` : ''}</div>`).join('');
   $('after').innerHTML = `<h2>🏆 Winner: <span class="green">${L.rows.filter(r => r.won).map(r => esc(r.name)).join(', ')}</span></h2>
     ${(L.rules || []).map(x => `<p class="yellow">${esc(x)}</p>`).join('')}
@@ -855,7 +970,7 @@ function showHistory() {
   $('historyList').innerHTML = rounds.map(h => `<div class="glass"><h2>Round ${h.round}${h.reverse ? ' (REVERSE)' : ''}</h2>
     <p>Answer: <span class="blue">${h.answer}</span></p>
     ${h.rows.map(r => `<div class="row"><span>${esc(r.name)}: <b>${r.n}</b>${r.random ? ' 🎲' : ''}${r.won ? ' 🏆' : ''}${r.out ? ' ❌' : ''}</span>
-      <span>${r.score - r.delta} → <b>${r.score}</b> (${r.delta > 0 ? 'gained' : 'lost'} ${Math.abs(r.delta)})</span></div>`).join('')}</div>`).join('') || '<p>No rounds completed yet.</p>';
+      <span>${r.score - r.delta} → <b>${r.score}</b> (${r.delta > 0 ? 'gained ' + r.delta : r.delta ? 'lost ' + -r.delta : 'no change'}${r.power ? ', ' + POWER[r.power] : ''})</span></div>`).join('')}</div>`).join('') || '<p>No rounds completed yet.</p>';
   $('historyBox').classList.remove('hidden');
 }
 
@@ -885,6 +1000,10 @@ $('createBtn').onclick = guard(createRoom);
 $('joinBtn').onclick = guard(() => joinRoom($('joinCode').value.trim()));
 $('readyBtn').onclick = guard(() => roomRef.child(`players/${uid}/ready`).set(!me().ready));
 $('startBtn').onclick = guard(startGame);
+$('addBotBtn').onclick = guard(addBot);
+$('removeBotBtn').onclick = guard(removeBot);
+$('shieldBtn').onclick = guard(() => usePower('shield'));
+$('doubleBtn').onclick = guard(() => usePower('double'));
 $('confirmBtn').onclick = guard(confirmPick);
 $('revealBtn').onclick = guard(endRound);
 $('historyBtn').onclick = showHistory;
